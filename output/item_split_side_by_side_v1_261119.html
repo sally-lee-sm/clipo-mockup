@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<!--
+  2-3 가진 자료를 그대로 올리면 문항 단위로 나눠 원문과 나란히 (v1, 2026-11-19 · 11-20 노션 개편으로 「가진 파일 그대로 올리기 · 종류 알아보기」를 앞에 더함 · 11-24 노션 번호 2-4 → 2-3)
+  기준 화면: 설계 = 레퍼런스화면/task_direct_write_v1_260729.html (#design) — 상단바 · 좌측 NB · 탭 밴드 · 푸터는 이 파일에서만 복제해 두 장면이 함께 쓴다.
+            채점 = 레퍼런스화면/task_ocr_v3_260623.html (#scoring) 의 채점 흐름. 문항별 '확인 필요' 문구 · 학생 명단은 레퍼런스화면/scoring_secondary_v1_260708.html 에서 가져옴.
+
+  케이스 → 해시
+  [설계 · 자료 올려 설계 채우기]
+    #design        자료 올리기 전 (평가 자료 칸 비어 있음)
+    #design-sorted 가진 파일 2개를 그대로 올림 — 종류를 알아보고(시험지 · 작년 채점기준표) 채울 곳을 보여 줌. 종류는 선생님이 바꿀 수 있음
+    #design-split  자료를 문항 4개로 나눈 결과 — 문항마다 원본 · 인식 결과 · 성취기준 후보 한 줄 (예외: 3번 글자, 4번 문항 경계 '확인 필요')
+    #design-check  '확인 필요' 문항만 보기 (위 결과에서 [확인 필요] 탭)
+  [채점 · 문항별 채점]
+    #scoring        1-1반 10101 김서윤 — 문항마다 원본을 옆에 두고 인식 결과 · 채점 대조 (확인 필요 없음)
+    #scoring-check  1-1반 10102 이준호 — 3번 답안에 '확인 필요' 글자 있음 (예외)
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="../clipo/레퍼런스화면/clipo_favicon.png">
+  <title>가진 자료로 설계 · 문항별 원문 대조 (CLIPO)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
+  <link rel="stylesheet" href="../clipo/ds/clipo_tokens.css">
+  <link rel="stylesheet" href="../clipo/ds/clipo_components.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    *{ font-family:'Pretendard GOV',-apple-system,sans-serif; box-sizing:border-box; }
+    body{ margin:0; background:var(--gray-50); color:var(--text-default); font-size:16px; min-width:1280px; }
+    a{ text-decoration:none; color:inherit; }
+    button{ font-family:inherit; }
+
+    /* ===== 상단바 · 좌측 NB · 탭 밴드 — task_direct_write_v1_260729 그대로 복제 ===== */
+    .g-hd { height: 58px; background: #fff; border-bottom: 1px solid var(--border-default); display: flex; align-items: center; padding: 0 20px 0 9px; position: fixed; top: 0; left: 0; right: 0; z-index: 200; }
+    .gh-menu-btn { width:40px; height:40px; border:none; background:none; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:var(--gray-700); margin-right:9px; line-height:1; vertical-align:middle; }
+    .gh-menu-btn:hover { background:var(--gray-50); }
+    .g-hd-r { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 15px; color: var(--text-default); }
+    .hd-plan { display: flex; align-items: center; gap: 8px; }
+    .plan-badge { display: inline-flex; align-items: center; height: 20px; background: #e9f2ff; border: 1px solid var(--blue-200); color: var(--blue-700); font-size: 12px; font-weight: 500; padding: 0 6px; border-radius: 6px; line-height: 1; }
+    .credit-wrap { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--text-default); }
+    .user-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 36px; padding: 0 12px; border: 1px solid var(--border-emphasized); border-radius: 9999px; background: none; font-size: 14px; color: var(--gray-800); cursor: pointer; line-height: 1; vertical-align:middle; font-weight: 500; }
+
+    .icon-sb { width:56px; background:#fff; border-right:1px solid #d9d9d9; position:fixed; top:58px; bottom:0; left:0; display:flex; flex-direction:column; padding:8px 0; z-index:150; transition:width .2s ease; }
+    .icon-sb.expanded { width:200px; }
+    .si { height:40px; display:flex; align-items:center; border-radius:8px; color:#6d7381; cursor:pointer; margin:0 8px 2px; position:relative; padding:0 4px 0 8px; gap:10px; white-space:nowrap; flex-shrink:0; }
+    .si:hover { background:var(--gray-100); }
+    .si.active { background:#e9f2ff; color:var(--blue-500); }
+    .si-icon { width:24px; height:24px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .si-label { font-size:13px; font-weight:500; opacity:0; transition:opacity .1s; overflow:hidden; }
+    .icon-sb.expanded .si-label { opacity:1; }
+    .si-tip { position:absolute; left:48px; top:50%; transform:translateY(-50%); background:#222631; color:#fff; font-size:11px; padding:3px 8px; border-radius:4px; white-space:nowrap; display:none; z-index:300; pointer-events:none; }
+    .si:hover .si-tip { display:block; }
+    .icon-sb.expanded .si-tip { display:none !important; }
+    .nav-bottom { margin-top:auto; width:100%; }
+    .nav-div { height:1px; background:var(--gray-100); margin:4px 8px; }
+
+    html{ scrollbar-gutter:stable; }
+    .main-wrap{ padding-top:58px; padding-left:56px; transition:padding-left .2s; min-height:100vh; display:flex; flex-direction:column; }
+    body.nav-expanded .main-wrap{ padding-left:200px; }
+
+    .tab-band{ background:white; border-bottom:1px solid var(--border-default); }
+    .tab-band-inner{ max-width:1240px; margin:0 auto; padding:0 32px; display:flex; gap:8px; }
+    .sub-tab{ padding:18px 14px; font-size:16px; font-weight:500; color:var(--gray-700); border:none; background:none; cursor:pointer; font-family:inherit; border-bottom:2px solid transparent; margin-bottom:-1px; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; }
+    .sub-tab:hover{ color:var(--text-default); }
+    .sub-tab.on{ color:var(--blue-500); border-bottom:2px solid var(--blue-500); }
+
+    /* ===== 페이지 (task_direct_write 복제) ===== */
+    .screen{ display:none; flex:1; flex-direction:column; }
+    .screen.active{ display:flex; }
+    .page-wrap{ max-width:1240px; width:100%; margin:0 auto; padding:24px 32px 0; flex:1; display:flex; flex-direction:column; }
+    .back-link{ display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; gap:4px; font-size:15px; font-weight:600; color:var(--text-default); background:none; border:none; cursor:pointer; font-family:inherit; padding:0; margin-bottom:14px; align-self:flex-start; }
+    .back-link svg{ color:var(--blue-500); }
+    .page-h1{ font-size:22px; font-weight:700; margin:0 0 8px; }
+    .page-sub{ font-size:16px; color:var(--text-muted); margin:0 0 24px; line-height:1.55; }
+
+    .sec{ background:#fff; border-radius:12px; padding:24px; box-shadow:0 0 1px #2226314D, 0 2px 8px #0000000F; margin-bottom:20px; }
+    .sec-hd{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; }
+    .sec-title{ font-size:18px; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
+    .sec-desc{ font-size:14px; color:var(--text-muted); margin:0 0 18px; line-height:1.55; }
+    .sec-count{ font-size:14px; font-weight:600; color:var(--blue-500); }
+    .fld-label{ display:block; font-size:14px; font-weight:500; color:var(--text-muted); margin:0 0 8px; }
+    .fld-label.mt{ margin-top:22px; }
+    .fld-help{ font-size:14px; color:var(--text-muted); margin:10px 0 0; line-height:1.55; }
+    .inp{ width:100%; height:48px; border:1px solid var(--border-emphasized); border-radius:8px; padding:0 14px; font-size:16px; font-family:inherit; color:var(--text-default); outline:none; background:#fff; }
+    .inp:focus{ border-color:var(--blue-500); }
+    .sel{ width:100%; height:48px; border:1px solid var(--border-emphasized); border-radius:8px; padding:0 40px 0 14px; font-size:16px; font-family:inherit; color:var(--text-default); background:#fff; cursor:pointer; appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>"); background-repeat:no-repeat; background-position:right 12px center; text-overflow:ellipsis; }
+    .sel.sm{ height:40px; font-size:15px; }
+
+    /* 기준 카드 · 수준 표 · 채점요소 (task_direct_write 복제) */
+    .crit{ border:1px solid var(--border-default); border-radius:10px; padding:18px; margin-bottom:14px; }
+    .crit-hd{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:10px; }
+    .crit-name{ font-size:15px; font-weight:600; color:var(--gray-700); }
+    .crit-from{ display:inline-flex; gap:6px; margin-left:8px; }
+    .crit-x{ width:28px; height:28px; border:none; background:none; cursor:pointer; color:var(--text-subtle); border-radius:6px; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; }
+    .crit-x:hover{ background:var(--gray-50); color:var(--red-600); }
+    .crit-tools{ display:flex; gap:8px; margin-top:12px; }
+    .lv-tbl{ width:100%; border:1px solid var(--border-default); border-radius:8px; overflow:hidden; margin-top:12px; }
+    .lv-row{ display:flex; align-items:stretch; border-bottom:1px solid var(--gray-100); }
+    .lv-row:last-child{ border-bottom:none; }
+    .lv-tag{ width:56px; flex-shrink:0; background:var(--gray-50); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:600; color:var(--gray-700); border-right:1px solid var(--gray-100); }
+    .lv-desc{ flex:1; padding:12px 14px; font-size:16px; color:var(--text-default); line-height:1.55; }
+    .rub-elem{ flex:0 0 200px; border:1px solid var(--border-emphasized); border-radius:8px; padding:14px; font-size:16px; color:var(--text-default); line-height:1.55; background:#fff; }
+    .sc-tbl{ flex:1; border:1px solid var(--border-default); border-radius:8px; overflow:hidden; }
+    .sc-row{ display:flex; align-items:stretch; border-bottom:1px solid var(--gray-100); }
+    .sc-row:last-child{ border-bottom:none; }
+    .sc-score{ width:64px; flex-shrink:0; border-right:1px solid var(--gray-100); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:600; min-height:48px; }
+    .sc-desc{ flex:1; padding:12px 14px; font-size:16px; line-height:1.55; }
+    .ai-promo{ border:1px dashed var(--blue-300); background:var(--blue-50); border-radius:10px; padding:22px; text-align:center; margin-bottom:16px; }
+    .ai-promo-title{ font-size:16px; font-weight:700; margin:0 0 6px; }
+    .ai-promo-desc{ font-size:14px; color:var(--text-muted); margin:0 0 16px; }
+    .ai-promo-actions{ display:flex; align-items:center; justify-content:center; gap:12px; }
+    .promo-or{ font-size:14px; color:var(--text-subtle); }
+    .btn-add{ width:100%; }
+    .ach-empty{ border:1px dashed var(--border-emphasized); border-radius:10px; padding:28px 20px; text-align:center; font-size:16px; color:var(--text-muted); margin-bottom:14px; line-height:1.55; }
+
+    .score-tbl{ border:1px solid var(--border-default); border-radius:8px; overflow:hidden; max-width:420px; margin-top:16px; }
+    .score-tbl-row{ display:flex; }
+    .score-cell{ flex:1; border-right:1px solid var(--gray-100); display:flex; align-items:center; justify-content:center; height:52px; font-size:16px; font-weight:600; }
+    .score-cell:last-child{ border-right:none; }
+    .score-tbl-row.head .score-cell{ background:var(--gray-50); color:var(--gray-700); font-size:14px; height:44px; }
+
+    .up-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px; }
+    .up-card{ border:1.5px solid var(--border-default); border-radius:10px; padding:18px; cursor:pointer; position:relative; }
+    .up-card.on{ border-color:var(--blue-500); background:var(--blue-50); }
+    .up-card-radio{ position:absolute; top:16px; right:16px; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--border-emphasized); background:#fff; }
+    .up-card.on .up-card-radio{ border:6.5px solid var(--blue-500); }
+    .up-card-title{ font-size:16px; font-weight:700; margin:0 0 8px; padding-right:28px; }
+    .up-card-desc{ font-size:14px; color:var(--text-muted); line-height:1.55; margin:0; }
+    .next-box{ display:flex; align-items:center; gap:16px; background:var(--gray-50); border-radius:8px; padding:14px 16px; margin-top:12px; }
+    .next-ic{ width:36px; height:36px; border-radius:8px; background:var(--gray-100); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .next-ic svg{ width:20px; height:20px; color:var(--text-muted); }
+    .next-l{ flex:1; }
+    .next-t{ font-size:16px; font-weight:600; margin:0 0 3px; }
+    .next-d{ font-size:14px; color:var(--text-muted); margin:0; }
+
+    .form-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:8px; }
+
+    /* ===== 문항 나누기 — 원본 · 인식 결과 · 성취기준 후보(설계) / 채점(채점)을 한 줄에 ===== */
+    .up-table{ margin-top:14px; }
+    .up-table td{ vertical-align:middle; }
+    .up-name{ display:inline-flex; align-items:center; gap:8px; font-size:15px; color:var(--text-default); }
+    .up-name svg{ width:18px; height:18px; color:var(--text-muted); flex-shrink:0; }
+    .up-kind{ height:40px; font-size:15px; min-width:170px; appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:36px; background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") no-repeat right 12px center; }
+    .up-to{ font-size:15px; color:var(--text-muted); }
+    .up-acts{ display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+    .rub-from{ display:flex; align-items:center; gap:8px; font-size:14px; color:var(--text-muted); margin:0 0 14px; }
+    .rub-from svg{ width:16px; height:16px; }
+    .mat-file{ display:flex; align-items:center; gap:12px; }
+    .mat-file .ds-file{ flex:1; }
+    .mat-bar{ display:flex; align-items:center; gap:12px; margin:20px 0 12px; }
+    .mat-sum{ font-size:16px; font-weight:600; }
+    .mat-sum .need{ color:var(--red-700); }
+    .mat-bar .ds-seg{ margin-left:auto; }
+    .split-note{ display:flex; align-items:flex-start; gap:8px; font-size:14px; color:var(--gray-700); line-height:1.55; margin:0 0 14px; }
+    .split-note svg{ width:16px; height:16px; color:var(--blue-500); flex-shrink:0; margin-top:3px; }
+
+    .sp-head, .sp-row-body{ display:grid; gap:16px; }
+    .sp-design .sp-head, .sp-design .sp-row-body{ grid-template-columns:280px minmax(0,1fr) 360px; }
+    .sp-score  .sp-head, .sp-score  .sp-row-body{ grid-template-columns:300px minmax(0,1fr) 340px; }
+    .sp-head{ padding:0 18px 8px; font-size:14px; font-weight:600; color:var(--text-muted); }
+    .sp-row{ border:1px solid var(--border-default); border-radius:10px; background:#fff; padding:16px 18px 18px; margin-bottom:12px; }
+    .sp-row.need{ border-color:var(--red-200); }
+    .sp-row-hd{ display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+    .q-no{ display:inline-flex; align-items:center; justify-content:center; height:28px; padding:0 12px; border-radius:100px; background:#e9f2ff; color:var(--blue-700); font-size:15px; font-weight:600; line-height:1; flex-shrink:0; }
+    .q-name{ font-size:16px; font-weight:600; }
+    .sp-row-hd .right{ margin-left:auto; display:flex; align-items:center; gap:8px; }
+
+    /* 원본 캡처 자리 — 외부 이미지 대신 회색 박스 + 문항 텍스트 */
+    .cap-box{ background:var(--gray-100); border:1px solid var(--border-default); border-radius:8px; padding:14px 16px; font-size:15px; line-height:1.7; color:var(--gray-700); position:relative; }
+    .cap-meta{ display:flex; align-items:center; gap:6px; font-size:14px; color:var(--text-muted); margin-bottom:6px; }
+    .cap-meta svg{ width:14px; height:14px; }
+    .cap-box p{ margin:0; }
+    .cap-box .cap-src{ font-size:14px; color:var(--text-muted); margin-top:6px; }
+    .cap-box .hand{ display:block; margin-top:8px; font-style:italic; color:var(--blue-800); }
+    .cap-box .hand.ans{ border-top:1px dashed var(--border-emphasized); padding-top:8px; }
+    .cap-box .bound{ display:block; margin-top:10px; padding:8px 10px; border:1.5px dashed var(--red-400); border-radius:6px; }
+    .cap-box .bound-lb{ display:block; font-size:14px; font-style:normal; color:var(--red-700); margin-bottom:2px; }
+    .cap-box mark{ background:none; color:inherit; border-bottom:2px dashed var(--red-500); }
+
+    .col-lb{ display:none; }
+    .ocr-text{ font-size:16px; line-height:1.7; color:var(--text-default); border:1px solid transparent; border-radius:8px; padding:2px 0; outline:none; }
+    .ocr-text.editing{ border-color:var(--blue-500); padding:10px 12px; background:#fff; }
+    .ocr-text .cond{ display:block; margin-top:8px; color:var(--gray-700); }
+    .ocr-text mark.unc{ background:var(--red-100); color:var(--red-800); border-bottom:2px dashed var(--red-500); border-radius:2px; padding:0 2px; }
+    .ocr-text mark.unc.done{ background:none; color:inherit; border-bottom:none; padding:0; }
+    .oc-note{ display:flex; align-items:flex-start; gap:6px; margin-top:10px; font-size:14px; color:var(--red-700); line-height:1.55; }
+    .oc-note svg{ width:16px; height:16px; flex-shrink:0; margin-top:3px; }
+    .oc-acts{ display:flex; gap:8px; margin-top:12px; }
+
+    /* 성취기준 후보 */
+    .cand-lead{ font-size:15px; line-height:1.55; color:var(--gray-700); margin:0 0 10px; }
+    .cand-lead b{ color:var(--text-default); font-weight:600; }
+    .cand-list{ display:flex; flex-direction:column; gap:8px; }
+    .cand{ display:flex; align-items:flex-start; gap:10px; border:1px solid var(--border-default); border-radius:8px; padding:10px 12px; cursor:pointer; background:#fff; text-align:left; font-family:inherit; width:100%; }
+    .cand:hover{ border-color:var(--blue-300); }
+    .cand.on{ border-color:var(--blue-500); background:var(--blue-50); }
+    .cand-ring{ width:20px; height:20px; border-radius:50%; border:1.5px solid var(--border-emphasized); background:#fff; flex-shrink:0; margin-top:1px; }
+    .cand.on .cand-ring{ border:6px solid var(--blue-500); }
+    .cand-code{ display:block; font-size:15px; font-weight:600; color:var(--text-default); }
+    .cand-txt{ display:block; font-size:14px; color:var(--text-muted); line-height:1.55; margin-top:2px; }
+    .cand-more{ margin-top:8px; }
+    .cand-pick{ display:flex; align-items:center; gap:6px; font-size:14px; color:var(--green-700); margin-top:10px; font-weight:500; }
+    .cand-pick svg{ width:16px; height:16px; }
+    .split-empty{ border:1px dashed var(--border-emphasized); border-radius:10px; padding:28px 20px; text-align:center; font-size:16px; color:var(--text-muted); }
+
+    /* 채점 — 학생 바 · 급간 고르기 */
+    .stu-bar{ display:flex; align-items:center; gap:12px; background:#fff; border-radius:12px; padding:14px 18px; box-shadow:0 0 1px #2226314D, 0 2px 8px #0000000F; margin-bottom:16px; }
+    .stu-cls{ font-size:16px; font-weight:600; }
+    .stu-bar .sel{ width:220px; }
+    .icon-btn{ width:40px; height:40px; border:1px solid var(--border-emphasized); border-radius:8px; background:#fff; cursor:pointer; color:var(--gray-700); display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; }
+    .icon-btn:hover{ background:var(--gray-100); }
+    .icon-btn svg{ width:18px; height:18px; }
+    .stu-total{ margin-left:auto; display:flex; align-items:baseline; gap:6px; font-size:15px; color:var(--text-muted); }
+    .stu-total b{ font-size:22px; font-weight:700; color:var(--text-default); }
+    .score-alert{ margin-bottom:16px; }
+    .elem-nm{ font-size:16px; font-weight:600; margin:0 0 10px; }
+    .lv-opts{ display:flex; flex-direction:column; gap:8px; }
+    .lv-opt{ display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left; border:1px solid var(--border-default); border-radius:8px; background:#fff; padding:10px 12px; cursor:pointer; font-family:inherit; }
+    .lv-opt:hover{ border-color:var(--blue-300); }
+    .lv-opt.on{ border-color:var(--blue-500); background:var(--blue-50); }
+    .lv-pt{ flex-shrink:0; min-width:36px; font-size:16px; font-weight:700; color:var(--text-default); }
+    .lv-txt{ flex:1; font-size:15px; line-height:1.55; color:var(--gray-700); }
+    .lv-opt .ds-badge{ flex-shrink:0; }
+
+    .site-footer{ margin-top:auto; padding:48px 0 40px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+    .sf-links{ display:flex; align-items:center; }
+    .sf-links a{ font-size:14px; color:var(--gray-700); padding:0 16px; }
+    .sf-links a + a{ border-left:1px solid var(--border-default); }
+    .sf-copy{ font-size:14px; color:var(--text-subtle); }
+  </style>
+</head>
+<body>
+
+<!-- ===== Header (task_direct_write 복제) ===== -->
+<header class="g-hd">
+  <button class="gh-menu-btn" onclick="toggleNav()"><i data-lucide="panel-left-open" style="width:20px;height:20px"></i></button>
+  <svg width="76" height="16" viewBox="0 0 76 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer" onclick="location.href='../clipo/레퍼런스화면/home_renewal_v2_260926.html'"><path d="M11.3613 4.03516H4.09668V11.9629H8.88281L8.88086 11.9648H15.6016V16H4.02539C1.80242 15.9998 0 14.223 0 12.0322V3.96777C0 1.77696 1.80242 0.000177874 4.02539 0H15.4561L11.3613 4.03516ZM22.0703 11.9648H33.5781V16H22.002C19.7788 16 17.9756 14.2231 17.9756 12.0322V0H22.0703V11.9648ZM40.0459 16H35.9521V0H40.0459V16ZM54.5381 0C56.4564 0 58.0138 1.53228 58.0186 3.42285L58.0166 3.4248V8.54297C58.014 10.4333 56.4567 11.9648 54.5361 11.9648H46.5107L42.416 16V0H54.5381ZM71.9746 0C74.0086 0.000134956 75.6887 1.49046 75.958 3.42285H76V12.5771H75.958C75.6887 14.5095 74.011 15.9999 71.9746 16H64.4238C62.3897 16 60.7098 14.5096 60.4404 12.5771C60.4145 12.398 60.3984 12.2184 60.3984 12.0322V3.96777C60.3984 3.78159 60.4145 3.60205 60.4404 3.42285C60.7098 1.49037 62.3873 0 64.4238 0H71.9746ZM64.4922 12.5771H71.9062V3.42285H64.4922V12.5771ZM46.5107 3.42285V8.54004H53.9238V3.42285H46.5107Z" fill="#365EEF"/></svg>
+  <div class="g-hd-r">
+    <div class="hd-plan">
+      <span class="plan-badge">학교 유료</span>
+      <span style="font-size:15px;font-weight:500;color:#18181b">D-180</span>
+    </div>
+    <div class="credit-wrap"><i data-lucide="bot" style="width:20px;height:20px;color:#416bff"></i><span>200 크레딧</span></div>
+    <button class="user-btn">최대표 선생님(대표교사) <i data-lucide="chevron-down" style="width:16px;height:16px"></i></button>
+  </div>
+</header>
+
+<!-- ===== Sidebar (task_direct_write 복제) ===== -->
+<nav class="icon-sb" id="icon-sb">
+  <div class="si" onclick="location.href='../clipo/레퍼런스화면/home_renewal_v2_260926.html'"><div class="si-icon"><i data-lucide="home" style="width:20px;height:20px"></i></div><span class="si-label">홈</span><span class="si-tip">홈</span></div>
+  <div class="si" onclick="notReady('평가 준비')"><div class="si-icon"><i data-lucide="scissors" style="width:20px;height:20px"></i></div><span class="si-label">평가 준비</span><span class="si-tip">평가 준비</span></div>
+  <div class="si active" onclick="location.href='../clipo/레퍼런스화면/co_teacher_review_v1_260611.html'"><div class="si-icon"><i data-lucide="layout-grid" style="width:20px;height:20px"></i></div><span class="si-label">수업</span><span class="si-tip">수업</span></div>
+  <div class="si" onclick="location.href='../clipo/레퍼런스화면/creative_activity_list_v6_260507.html'"><div class="si-icon"><i data-lucide="notebook-pen" style="width:20px;height:20px"></i></div><span class="si-label">창의적 체험활동 <span style="font-size:10px;background:#416bff;color:#fff;padding:1px 5px;border-radius:3px;margin-left:2px">Beta</span></span><span class="si-tip">창의적 체험활동</span></div>
+  <div class="si" onclick="location.href='../clipo/레퍼런스화면/quick_seteuk_dev_list_v1_260604.html'"><div class="si-icon"><i data-lucide="zap" style="width:20px;height:20px"></i></div><span class="si-label">세특 간편 생성기</span><span class="si-tip">세특 간편 생성기</span></div>
+  <div class="si" onclick="notReady('행동특성 및 종합기록')"><div class="si-icon"><i data-lucide="smile" style="width:20px;height:20px"></i></div><span class="si-label">행동특성 및 종합기록</span><span class="si-tip">행동특성 및 종합기록</span></div>
+  <div class="si" onclick="notReady('리포트')"><div class="si-icon"><i data-lucide="bar-chart-2" style="width:20px;height:20px"></i></div><span class="si-label">리포트</span><span class="si-tip">리포트</span></div>
+  <div class="si" onclick="notReady('학교 설정')"><div class="si-icon"><i data-lucide="building-2" style="width:20px;height:20px"></i></div><span class="si-label">학교 설정</span><span class="si-tip">학교 설정</span></div>
+  <div class="nav-bottom">
+    <div class="nav-div"></div>
+    <div class="si" onclick="notReady('매뉴얼 다운로드')"><div class="si-icon"><i data-lucide="file-down" style="width:20px;height:20px"></i></div><span class="si-label">매뉴얼 다운로드</span><span class="si-tip">매뉴얼 다운로드</span></div>
+    <div class="si" onclick="notReady('요금제')"><div class="si-icon"><i data-lucide="credit-card" style="width:20px;height:20px"></i></div><span class="si-label">요금제</span><span class="si-tip">요금제</span></div>
+    <div class="si" onclick="notReady('고객센터')"><div class="si-icon"><i data-lucide="help-circle" style="width:20px;height:20px"></i></div><span class="si-label">고객센터</span><span class="si-tip">고객센터</span></div>
+  </div>
+</nav>
+
+<div class="main-wrap">
+
+  <!-- 탭 밴드 — 두 장면이 하나를 함께 쓴다 (설계 / 채점만 이 파일 안 장면으로) -->
+  <div class="tab-band">
+    <div class="tab-band-inner">
+      <button class="sub-tab" onclick="location.href='../clipo/레퍼런스화면/co_teacher_review_v1_260611.html'">수업 홈</button>
+      <button class="sub-tab" id="tab-design" onclick="goDesignTab()">설계</button>
+      <button class="sub-tab" onclick="location.href='../clipo/레퍼런스화면/task_ocr_v3_260623.html'">과제물 관리</button>
+      <button class="sub-tab" id="tab-scoring" onclick="go('scoring')">채점</button>
+      <button class="sub-tab" onclick="notReady('리포트')">리포트</button>
+      <button class="sub-tab" onclick="notReady('세부능력 및 특기사항 지원')">세부능력 및 특기사항 지원</button>
+      <button class="sub-tab" onclick="notReady('공동 평가')">공동 평가</button>
+    </div>
+  </div>
+
+<!-- ═══════════ 장면 1 · 평가(과제) 설계 — 자료 올려 설계 채우기 ═══════════ -->
+<div id="scr-design" class="screen">
+  <div class="page-wrap">
+    <button class="back-link" onclick="location.href='../clipo/레퍼런스화면/task_direct_write_v1_260729.html#list'"><i data-lucide="chevron-left" style="width:18px;height:18px"></i>이전으로</button>
+    <h1 class="page-h1">평가(과제) 설계</h1>
+    <p class="page-sub">성취기준과 채점기준을 입력하고, 학생에게 과제물을 어떻게 받을지 정합니다.</p>
+
+    <!-- 기본 정보 -->
+    <div class="sec">
+      <div class="sec-hd"><span class="sec-title">기본 정보</span></div>
+      <label class="fld-label">수행평가(과제)명</label>
+      <input class="inp" value="사회 변동과 사회 문제 단원평가">
+      <label class="fld-label mt">교내 교사 공유</label>
+      <div class="ds-radio-group" role="radiogroup">
+        <label class="ds-radio"><input type="radio" name="share" checked><span class="ds-radio__ring"></span>공개</label>
+        <label class="ds-radio"><input type="radio" name="share"><span class="ds-radio__ring"></span>비공개</label>
+      </div>
+      <p class="fld-help">같은 학교 선생님이 이 평가 설계를 복사해서 쓸 수 있어요.</p>
+    </div>
+
+    <!-- 평가 자료 — 문항 단위로 나누기 -->
+    <div class="sec" id="sec-material">
+      <div class="sec-hd"><span class="sec-title">평가 자료</span></div>
+      <p class="sec-desc">가진 시험지 · 활동지 · 작년 채점기준표를 양식 맞추지 않고 그대로 올리면, 종류를 알아보고 문항별로 나눠 설계에 채워 줘요.</p>
+
+      <!-- 올리기 전 -->
+      <div id="mat-empty">
+        <div class="ds-dropzone" role="button" tabindex="0" onclick="uploadMaterial()" style="cursor:pointer">
+          <i data-lucide="upload"></i>
+          <div class="ds-dropzone__text"><span class="ds-dropzone__title">클릭 혹은 파일을 이곳에 끌어다 놓으세요.</span>
+            <span class="ds-dropzone__hint">HWP, HWPX, PDF, XLSX, 이미지 · 여러 개를 한 번에 올릴 수 있어요.</span></div>
+        </div>
+      </div>
+
+      <!-- 종류를 알아본 뒤 -->
+      <div id="mat-sorted" style="display:none;">
+        <div class="ds-alert ds-alert--success">
+          <span class="ds-alert__icon"><i data-lucide="circle-check"></i></span>
+          <div class="ds-alert__content">
+            <div class="ds-alert__title">파일 2개의 종류를 알아봤어요</div>
+            <div class="ds-alert__desc">종류가 다르면 바꿔 주세요. 고른 종류에 맞는 자리에 채워요.</div>
+          </div>
+        </div>
+        <div class="ds-table-wrap up-table">
+          <table class="ds-table">
+            <thead><tr><th>올린 파일</th><th style="width:200px">종류</th><th style="width:240px">채울 곳</th></tr></thead>
+            <tbody id="upRows"></tbody>
+          </table>
+        </div>
+        <div class="up-acts">
+          <button class="ds-btn ds-btn--outline-gray" onclick="go('design')">파일 다시 올리기</button>
+          <button class="ds-btn ds-btn--solid" onclick="splitMaterial()">설계에 채우기</button>
+        </div>
+      </div>
+
+      <!-- 나눈 결과 -->
+      <div id="mat-result" style="display:none;">
+        <div class="ds-file-list">
+          <div class="ds-file"><span class="ds-file__icon"><i data-lucide="file"></i></span>
+            <div class="ds-file__text"><span class="ds-file__name">사회_사회변동_단원평가.pdf</span><span class="ds-file__size">2쪽 · 1.2 MB</span></div>
+            <button class="ds-file__remove" aria-label="삭제" onclick="removeMaterial()"><i data-lucide="x"></i></button></div>
+          <div class="ds-file" id="rubFile"><span class="ds-file__icon"><i data-lucide="file-spreadsheet"></i></span>
+            <div class="ds-file__text"><span class="ds-file__name">작년 사회변동 논술 채점기준표.xlsx</span><span class="ds-file__size">24 kB</span></div>
+            <button class="ds-file__remove" aria-label="삭제" onclick="removeMaterial()"><i data-lucide="x"></i></button></div>
+        </div>
+
+        <div class="mat-bar">
+          <span class="mat-sum">문항 4개로 나눴어요<span id="matNeedSum"></span></span>
+          <div class="ds-seg" role="tablist">
+            <button class="ds-seg__item" id="flt-all" role="tab" onclick="go('design-split')">전체 (4)</button>
+            <button class="ds-seg__item" id="flt-check" role="tab" onclick="go('design-check')">확인 필요 (<span id="needCnt">2</span>)</button>
+          </div>
+        </div>
+        <p class="split-note"><i data-lucide="info"></i><span>AI가 확신하지 못한 글자와 문항 경계는 고치지 않고 <b>확인 필요</b>로 표시해 뒀어요. 표시된 곳만 원본과 대조하면 돼요.</span></p>
+
+        <div class="sp-design">
+          <div class="sp-head"><span>원본</span><span>인식 결과</span><span>성취기준 후보</span></div>
+          <div id="d-rows"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 성취기준 — 문항별로 고른 것이 담긴다 -->
+    <div class="sec">
+      <div class="sec-hd">
+        <span class="sec-title">성취기준</span>
+        <span class="sec-count"><span id="ach-count">0</span>개 / 10개</span>
+      </div>
+      <p class="sec-desc">성취기준은 최대 10개까지 입력 가능합니다. 과제와 직접적으로 관련된 성취기준을 입력해 주세요.</p>
+      <div id="ach-list"></div>
+      <button class="ds-btn ds-btn--outline btn-add" onclick="notReady('성취기준 추가')"><i data-lucide="plus"></i>성취기준 추가</button>
+    </div>
+
+    <!-- 채점기준 (task_direct_write 복제, 문항에 맞춘 내용) -->
+    <div class="sec">
+      <div class="sec-hd">
+        <span class="sec-title">채점기준</span>
+        <span class="sec-count">4개 / 15개</span>
+      </div>
+      <p class="sec-desc">채점기준은 최대 15개까지 입력 가능합니다. 채점요소는 한 문장으로 간결하게 쓰고, 배점별 판단은 오른쪽 급간 칸에 나눠 적어주세요.</p>
+      <div class="ai-promo">
+        <p class="ai-promo-title">채점기준을 AI로 빠르게 만들어보세요!</p>
+        <p class="ai-promo-desc">성취기준과 입력된 자료를 분석하여 AI가 초안을 제안합니다.</p>
+        <div class="ai-promo-actions">
+          <button class="ds-btn ds-btn--solid" onclick="notReady('채점기준 AI 생성')"><i data-lucide="wand-sparkles"></i>채점기준 AI 생성</button>
+          <span class="promo-or">또는</span>
+          <button class="ds-btn ds-btn--outline" onclick="notReady('채점기준 직접 추가')"><i data-lucide="plus"></i>직접 추가</button>
+        </div>
+      </div>
+      <p class="rub-from" id="rubFrom" style="display:none"><i data-lucide="file-spreadsheet"></i>작년 사회변동 논술 채점기준표.xlsx에서 채운 채점기준이에요. 이번 문항에 맞게 고쳐 쓰세요.</p>
+      <div id="rub-list"></div>
+    </div>
+
+    <!-- 점수 산출 방법 -->
+    <div class="sec">
+      <div class="sec-hd"><span class="sec-title">점수 산출 방법</span></div>
+      <p class="sec-desc">채점기준 배점 그대로 점수를 산출하거나 등급으로 환산할 수 있습니다.</p>
+      <div class="ds-radio-group" role="radiogroup">
+        <label class="ds-radio"><input type="radio" name="calc" checked><span class="ds-radio__ring"></span>채점기준 배점 그대로 적용</label>
+        <label class="ds-radio"><input type="radio" name="calc"><span class="ds-radio__ring"></span>점수 구간별 등급으로 환산</label>
+      </div>
+      <div class="score-tbl">
+        <div class="score-tbl-row head"><div class="score-cell">영역 만점</div><div class="score-cell">최소 점수</div></div>
+        <div class="score-tbl-row"><div class="score-cell">24</div><div class="score-cell">0</div></div>
+      </div>
+    </div>
+
+    <!-- 과제물 업로드 방법 -->
+    <div class="sec">
+      <div class="sec-hd"><span class="sec-title">과제물 업로드 방법</span></div>
+      <div class="up-cards">
+        <div class="up-card on" onclick="pickUpload(this)">
+          <div class="up-card-radio"></div>
+          <p class="up-card-title">선생님 직접 일괄 업로드</p>
+          <p class="up-card-desc">학생 과제물을 PDF나 이미지 파일(JPG, PNG)로 업로드합니다.</p>
+        </div>
+        <div class="up-card" onclick="pickUpload(this)">
+          <div class="up-card-radio"></div>
+          <p class="up-card-title">학생 직접 입력 또는 제출</p>
+          <p class="up-card-desc">학생이 클리포에서 과제를 직접 입력하거나 파일을 제출합니다.</p>
+        </div>
+        <div class="up-card" onclick="pickUpload(this)">
+          <div class="up-card-radio"></div>
+          <p class="up-card-title">과제물 없이 바로 채점</p>
+          <p class="up-card-desc">과제물을 업로드하지 않고 AI 채점을 진행합니다.</p>
+        </div>
+      </div>
+      <div class="next-box">
+        <div class="next-ic"><i data-lucide="scan-text"></i></div>
+        <div class="next-l">
+          <p class="next-t">과제물을 이렇게 준비하면 AI가 더 잘 읽어요</p>
+          <p class="next-d">한 단으로 구성 &nbsp;·&nbsp; 답란 넉넉하게 &nbsp;·&nbsp; 채점 표시 전에 스캔</p>
+        </div>
+        <button class="ds-btn ds-btn--outline-gray" onclick="notReady('준비 팁')">준비 팁 보기<i data-lucide="chevron-right"></i></button>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="ds-btn ds-btn--outline-gray ds-btn--lg" onclick="toastMsg('임시 저장했어요.')">임시 저장</button>
+      <button class="ds-btn ds-btn--solid ds-btn--lg" onclick="toastMsg('설계를 저장했어요.','success')"><i data-lucide="check"></i>설계 저장</button>
+    </div>
+
+    <footer class="site-footer">
+      <div class="sf-links"><a href="#" onclick="return false;">회사소개</a><a href="#" onclick="return false;">이용약관</a><a href="#" onclick="return false;">개인정보처리방침</a><a href="#" onclick="return false;">고객센터</a></div>
+      <div class="sf-copy">© 2026. Datadriven Inc. All rights reserved.</div>
+    </footer>
+  </div>
+</div>
+
+<!-- ═══════════ 장면 2 · 문항별 채점 ═══════════ -->
+<div id="scr-scoring" class="screen">
+  <div class="page-wrap">
+    <button class="back-link" onclick="location.href='../clipo/레퍼런스화면/task_ocr_v3_260623.html#scoring'"><i data-lucide="chevron-left" style="width:18px;height:18px"></i>이전으로</button>
+    <h1 class="page-h1">사회 변동과 사회 문제 단원평가</h1>
+    <p class="page-sub">AI가 과제 채점과 피드백 작성을 도와드려요. AI 결과는 참고용이며, 선생님이 확인하신 뒤 최종 점수로 반영됩니다.</p>
+
+    <div class="stu-bar">
+      <span class="stu-cls">1-1반</span>
+      <select class="sel sm" id="stuSel" onchange="pickStudent(this.value)"></select>
+      <button class="icon-btn" aria-label="이전 학생" onclick="stepStudent(-1)"><i data-lucide="chevron-left"></i></button>
+      <button class="icon-btn" aria-label="다음 학생" onclick="stepStudent(1)"><i data-lucide="chevron-right"></i></button>
+      <span class="stu-total">총점 <b id="totalVal">-</b> / 24</span>
+      <button class="ds-btn ds-btn--solid" onclick="toastMsg('채점 결과를 저장했어요.','success')">저장</button>
+    </div>
+
+    <div class="ds-alert ds-alert--warning score-alert" id="scoreAlert" style="display:none;">
+      <span class="ds-alert__icon"><i data-lucide="circle-alert"></i></span>
+      <div class="ds-alert__content">
+        <div class="ds-alert__title" id="scoreAlertTitle">확인 필요 문항이 1개 있어요.</div>
+        <div class="ds-alert__desc">AI가 읽기 어려운 글자는 고치지 않고 표시만 해 뒀어요. 표시된 곳만 원본과 대조하면 돼요.</div>
+      </div>
+      <button class="ds-alert__action" id="scoreAlertGo" onclick="scrollToNeed()">3번 보기<i data-lucide="chevron-right"></i></button>
+    </div>
+
+    <div class="sp-score">
+      <div class="sp-head"><span>원본</span><span>인식 결과</span><span>채점</span></div>
+      <div id="s-rows"></div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="sf-links"><a href="#" onclick="return false;">회사소개</a><a href="#" onclick="return false;">이용약관</a><a href="#" onclick="return false;">개인정보처리방침</a><a href="#" onclick="return false;">고객센터</a></div>
+      <div class="sf-copy">© 2026. Datadriven Inc. All rights reserved.</div>
+    </footer>
+  </div>
+</div>
+
+</div><!-- /main-wrap -->
+
+<div class="ds-toast-region" aria-live="polite" id="toastRegion"></div>
+
+<script>
+function toggleNav(){ document.getElementById('icon-sb').classList.toggle('expanded'); document.body.classList.toggle('nav-expanded'); }
+var _tt=null;
+function toastMsg(m, kind){
+  var r=document.getElementById('toastRegion');
+  var ic = kind==='success' ? 'circle-check' : 'info';
+  r.innerHTML='<div class="ds-toast'+(kind==='success'?' ds-toast--success':'')+'" role="status"><span class="ds-toast__icon"><i data-lucide="'+ic+'"></i></span><div class="ds-toast__body"><span class="ds-toast__title"></span></div></div>';
+  r.querySelector('.ds-toast__title').textContent=m;
+  lucide.createIcons();
+  var t=r.firstChild; requestAnimationFrame(function(){ t.classList.add('is-on'); });
+  clearTimeout(_tt); _tt=setTimeout(function(){ t.classList.remove('is-on'); },2200);
+}
+function notReady(n){ toastMsg((n||'해당 화면')+' 은(는) 아직 준비 중입니다.'); }
+function pickUpload(el){ document.querySelectorAll('.up-card').forEach(function(c){c.classList.remove('on');}); el.classList.add('on'); }
+
+/* ── 성취기준 (기준 화면 task_direct_write의 [9사(일사)12-01] + 같은 단원 코드) ── */
+var STD = {
+  '12-01': { code:'[9사(일사)12-01]', txt:'사회 변동의 의미를 이해하고, 현대사회의 변동 양상과 문제점을 분석한다.',
+             lv:['사회 변동의 의미를 이해하고, 현대사회의 변동 양상과 문제점을 잘 분석한다.','사회 변동의 의미를 이해하고, 현대사회의 변동 양상과 문제점을 그냥 분석한다.','사회 변동의 의미를 이해하지 못한다.'] },
+  '12-02': { code:'[9사(일사)12-02]', txt:'한국 사회 변동의 최근 경향을 파악하고, 그에 따른 문제를 해결하기 위한 방안을 모색한다.' },
+  '12-03': { code:'[9사(일사)12-03]', txt:'사회 문제의 의미와 특징을 이해하고, 우리 사회의 사회 문제를 해결하기 위한 방안을 탐색한다.' }
+};
+
+/* ── 문항 — 올린 시험지를 나눈 결과 ── */
+var QUESTIONS = [
+  { no:1, name:'사회 변동의 의미', page:1, pts:4,
+    cap:'1. 사회 변동의 의미를 쓰시오. (4점)',
+    ocr:'사회 변동의 의미를 쓰시오.',
+    cands:['12-01','12-03'],
+    elem:'사회 변동의 의미 설명',
+    lv:[[4,'시간에 따라 사회 구조나 생활 방식이 달라지는 현상임을 바르게 씀'],[2,'달라진다는 점만 쓰고 무엇이 달라지는지는 빠짐'],[0,'쓰지 않거나 관련 없는 내용을 씀']] },
+  { no:2, name:'현대 사회의 변동 양상', page:1, pts:6,
+    cap:'2. 다음 자료에 나타난 현대 사회의 변동 양상을 두 가지 쓰시오. (6점)',
+    capSrc:'[자료] 연도별 스마트폰 보유율 그래프 · 1인 가구 비율 표',
+    ocr:'다음 자료에 나타난 현대 사회의 변동 양상을 두 가지 쓰시오.<span class="cond">[자료] 연도별 스마트폰 보유율 그래프 · 1인 가구 비율 표</span>',
+    cands:['12-01','12-02'],
+    elem:'자료에 나타난 변동 양상 파악',
+    lv:[[6,'정보화와 가족 형태 변화를 자료와 연결해 두 가지 모두 씀'],[3,'변동 양상을 한 가지만 바르게 씀'],[0,'쓰지 않거나 자료와 관련 없는 내용을 씀']] },
+  { no:3, name:'저출산·고령화와 사회 문제', page:2, pts:6,
+    cap:'3. 저출산·고령화로 나타날 수 있는 사회 문제를 한 가지 쓰고, 그 까닭을 설명하시오. (6점)',
+    capHand:'(단, 노인 <mark>부양</mark> 부담과 관련지어 쓸 것)',
+    ocr:'저출산·고령화로 나타날 수 있는 사회 문제를 한 가지 쓰고, 그 까닭을 설명하시오.<span class="cond">(단, 노인 <mark class="unc">부양</mark> 부담과 관련지어 쓸 것)</span>',
+    need:'text', needMsg:'AI가 읽기 어려운 부분이 있어요. 원본을 확인한 뒤, 필요한 경우 내용을 수정해 주세요.',
+    cands:['12-02','12-03'],
+    elem:'사회 문제와 그 까닭 설명',
+    lv:[[6,'사회 문제를 쓰고 인구 구조 변화와 연결해 까닭을 설명함'],[3,'사회 문제만 쓰고 까닭은 빠지거나 맞지 않음'],[0,'쓰지 않거나 관련 없는 내용을 씀']] },
+  { no:4, name:'사회 문제 해결 방안', page:2, pts:8,
+    cap:'4. 우리 사회에서 나타나는 사회 문제 하나를 골라, 해결 방안을 두 가지 제시하시오. (8점)',
+    capBound:'〈조건〉 해결 방안마다 실천 주체(개인, 사회)를 밝힐 것.',
+    ocr:'우리 사회에서 나타나는 사회 문제 하나를 골라, 해결 방안을 두 가지 제시하시오.<span class="cond">〈조건〉 해결 방안마다 실천 주체(개인, 사회)를 밝힐 것.</span>',
+    need:'bound', needMsg:'문항 경계를 확인해 주세요. 〈조건〉이 4번 문항에 이어지는지 원본에서 확인하면 돼요.',
+    cands:['12-03','12-02'],
+    elem:'해결 방안과 실천 주체 제시',
+    lv:[[8,'해결 방안 두 가지를 실천 주체와 함께 씀'],[4,'해결 방안 한 가지만 쓰거나 실천 주체가 빠짐'],[0,'쓰지 않거나 관련 없는 내용을 씀']] }
+];
+var pickedStd = {};          // 문항 번호 → 선생님이 고른 성취기준 키 (최종 선택은 선생님)
+var dResolved = {};          // 설계 쪽 확인 필요 → 확인 완료
+var dFilter = 'all';
+var uploaded = false;
+
+function stdOptionsHtml(q){
+  var h='<option value="">다른 성취기준 찾기</option>';
+  Object.keys(STD).forEach(function(k){ if(q.cands.indexOf(k)<0) h+='<option value="'+k+'">'+STD[k].code+' '+STD[k].txt+'</option>'; });
+  return h;
+}
+function needBadge(q, done){
+  if(!q.need) return '';
+  return done
+    ? '<span class="ds-badge ds-badge--md ds-badge--green"><i data-lucide="circle-check"></i>확인 완료</span>'
+    : '<span class="ds-badge ds-badge--md ds-badge--red"><i data-lucide="circle-alert"></i>확인 필요</span>';
+}
+function capHtml(q, answer){
+  var h='<div class="cap-box"><div class="cap-meta"><i data-lucide="image"></i>'+q.page+'쪽에서 자른 부분</div><p>'+q.cap+'</p>';
+  if(q.capSrc) h+='<p class="cap-src">'+q.capSrc+'</p>';
+  if(q.capHand) h+='<span class="hand">'+q.capHand+'</span>';
+  if(q.capBound) h+='<span class="bound"><span class="bound-lb">문항 경계 확인</span>'+q.capBound+'</span>';
+  if(answer) h+='<span class="hand ans">'+answer+'</span>';
+  return h+'</div>';
+}
+
+function renderDesignRows(){
+  var box=document.getElementById('d-rows'), h='', shown=0;
+  QUESTIONS.forEach(function(q){
+    var need = q.need && !dResolved[q.no];
+    if(dFilter==='check' && !need) return;
+    shown++;
+    var pick = pickedStd[q.no];
+    var main = STD[q.cands[0]];
+    var candKeys = q.cands.slice();
+    if(pick && candKeys.indexOf(pick)<0) candKeys.push(pick);
+    h+='<div class="sp-row'+(need?' need':'')+'" id="dq-'+q.no+'">'
+      +'<div class="sp-row-hd"><span class="q-no">'+q.no+'번</span><span class="q-name">'+q.name+'</span><span class="right">'+needBadge(q, dResolved[q.no])+'</span></div>'
+      +'<div class="sp-row-body">'
+      +'<div>'+capHtml(q)+'</div>'
+      +'<div><div class="ocr-text" id="docr-'+q.no+'">'+q.ocr.replace('class="unc"', 'class="unc'+(dResolved[q.no]?' done':'')+'"')+'</div>';
+    if(need){
+      h+='<div class="oc-note"><i data-lucide="triangle-alert"></i><span>'+q.needMsg+'</span></div>'
+        +'<div class="oc-acts"><button class="ds-btn ds-btn--sm ds-btn--outline-gray" onclick="editOcr(this,\'docr-'+q.no+'\')"><i data-lucide="pencil"></i>수정</button>'
+        +'<button class="ds-btn ds-btn--sm ds-btn--outline" onclick="resolveDesign('+q.no+')"><i data-lucide="check"></i>확인 완료</button></div>';
+    }
+    h+='</div><div>'
+      +'<p class="cand-lead">이 문항은 <b>'+main.code+'</b>일 가능성이 높아요.</p><div class="cand-list">';
+    candKeys.forEach(function(k){
+      h+='<button class="cand'+(pick===k?' on':'')+'" onclick="pickStd('+q.no+',\''+k+'\')"><span class="cand-ring"></span><span><span class="cand-code">'+STD[k].code+'</span><span class="cand-txt">'+STD[k].txt+'</span></span></button>';
+    });
+    h+='</div><select class="sel sm cand-more" onchange="if(this.value) pickStd('+q.no+',this.value)">'+stdOptionsHtml(q)+'</select>';
+    if(pick) h+='<p class="cand-pick"><i data-lucide="circle-check"></i>성취기준에 담았어요</p>';
+    h+='</div></div></div>';
+  });
+  if(!shown) h='<div class="split-empty">확인 필요 문항을 모두 확인했어요.</div>';
+  box.innerHTML=h;
+  var n=QUESTIONS.filter(function(q){ return q.need && !dResolved[q.no]; }).length;
+  document.getElementById('needCnt').textContent=n;
+  document.getElementById('matNeedSum').innerHTML = n ? ' · <span class="need">확인 필요 '+n+'개</span>' : '';
+  document.getElementById('flt-all').classList.toggle('is-active', dFilter==='all');
+  document.getElementById('flt-check').classList.toggle('is-active', dFilter==='check');
+  lucide.createIcons();
+}
+function editOcr(btn, id){
+  var el=document.getElementById(id);
+  var on=!el.classList.contains('editing');
+  el.classList.toggle('editing', on);
+  el.setAttribute('contenteditable', on ? 'true' : 'false');
+  if(on) el.focus();
+}
+function resolveDesign(no){ dResolved[no]=true; renderDesignRows(); toastMsg(no+'번 문항을 확인했어요.','success'); }
+function pickStd(no, k){ pickedStd[no]=k; renderDesignRows(); renderAch(); }
+
+function renderAch(){
+  var keys=[], from={};
+  QUESTIONS.forEach(function(q){ var k=pickedStd[q.no]; if(!k) return; if(keys.indexOf(k)<0){ keys.push(k); from[k]=[]; } from[k].push(q.no+'번'); });
+  keys.sort();
+  document.getElementById('ach-count').textContent=keys.length;
+  var h='';
+  if(!keys.length){
+    h='<div class="ach-empty">'+(uploaded ? '문항마다 성취기준을 고르면 여기에 담겨요.' : '평가 자료를 올리면 문항마다 성취기준 후보를 볼 수 있어요.')+'</div>';
+  }
+  keys.forEach(function(k,i){
+    var s=STD[k];
+    h+='<div class="crit"><div class="crit-hd"><span class="crit-name">성취기준 '+(i+1)
+      +'<span class="crit-from">'+from[k].map(function(t){ return '<span class="ds-tag ds-tag--md ds-tag--gray"><span class="ds-tag__label">'+t+'</span></span>'; }).join('')+'</span></span>'
+      +'<button class="crit-x" aria-label="삭제" onclick="unpickStd(\''+k+'\')"><i data-lucide="x" style="width:18px;height:18px"></i></button></div>'
+      +'<select class="sel"><option>'+s.code+' '+s.txt+'</option></select>';
+    if(s.lv){
+      h+='<div class="lv-tbl">'+['상','중','하'].map(function(t,j){ return '<div class="lv-row"><div class="lv-tag">'+t+'</div><div class="lv-desc" contenteditable>'+s.lv[j]+'</div></div>'; }).join('')+'</div>';
+    }
+    h+='<div class="crit-tools"><button class="ds-btn ds-btn--sm ds-btn--outline" onclick="notReady(\'수준 추가\')"><i data-lucide="plus"></i>수준 추가</button>'
+      +'<button class="ds-btn ds-btn--sm ds-btn--outline-gray" onclick="notReady(\'수준 제거\')"><i data-lucide="minus"></i>수준 제거</button></div></div>';
+  });
+  document.getElementById('ach-list').innerHTML=h;
+  lucide.createIcons();
+}
+function unpickStd(k){ Object.keys(pickedStd).forEach(function(no){ if(pickedStd[no]===k) delete pickedStd[no]; }); renderDesignRows(); renderAch(); }
+
+function renderRub(){
+  var h='';
+  QUESTIONS.forEach(function(q,i){
+    h+='<div class="crit"><div class="crit-hd"><span class="crit-name">채점기준 '+(i+1)+'<span class="crit-from"><span class="ds-tag ds-tag--md ds-tag--gray"><span class="ds-tag__label">'+q.no+'번</span></span></span></span></div>'
+      +'<div style="display:flex;gap:12px;align-items:stretch;"><div class="rub-elem">'+q.elem+'</div><div class="sc-tbl">'
+      +q.lv.map(function(l){ return '<div class="sc-row"><div class="sc-score">'+l[0]+'</div><div class="sc-desc">'+l[1]+'</div></div>'; }).join('')
+      +'</div></div></div>';
+  });
+  document.getElementById('rub-list').innerHTML=h;
+}
+
+/* 올린 파일(이름은 예시) — 종류는 선생님이 바꿀 수 있다 */
+var KINDS = { exam:'시험지', sheet:'활동지', rubric:'작년 채점기준표', etc:'기타 참고 자료' };
+var KIND_TO = { exam:'문항으로 나누기 · 성취기준 후보', sheet:'문항으로 나누기 · 성취기준 후보', rubric:'채점기준', etc:'설계에 채우지 않고 보관' };
+var FILES = [
+  { name:'사회_사회변동_단원평가.pdf',         icon:'file',             kind:'exam' },
+  { name:'작년 사회변동 논술 채점기준표.xlsx', icon:'file-spreadsheet', kind:'rubric' }
+];
+function renderUpRows(){
+  document.getElementById('upRows').innerHTML = FILES.map(function(f, i){
+    var opts = Object.keys(KINDS).map(function(k){ return '<option value="' + k + '"' + (k === f.kind ? ' selected' : '') + '>' + KINDS[k] + '</option>'; }).join('');
+    return '<tr><td><span class="up-name"><i data-lucide="' + f.icon + '"></i>' + f.name + '</span></td>'
+      + '<td><select class="ds-input up-kind" onchange="setKind(' + i + ', this.value)">' + opts + '</select></td>'
+      + '<td class="up-to" id="upTo' + i + '">' + KIND_TO[f.kind] + '</td></tr>';
+  }).join('');
+}
+function setKind(i, k){ FILES[i].kind = k; document.getElementById('upTo' + i).textContent = KIND_TO[k]; }
+function uploadMaterial(){ go('design-sorted'); }
+function splitMaterial(){ go('design-split'); toastMsg('문항 4개로 나누고 채점기준을 채웠어요.','success'); }
+function removeMaterial(){ pickedStd={}; dResolved={}; go('design'); }
+
+/* ── 채점 — 학생 명단은 레퍼런스(scoring_secondary STUDENT_LIST)와 같은 1-1반 ── */
+var ROSTER = [['10101','김서윤'],['10102','이준호'],['10103','박지민'],['10105','정현우'],['10106','한지우'],['10107','조민재'],['10108','윤하은'],['10109','임도윤'],['10110','신예린'],['10111','김도현'],['10112','송하림']];
+var ANSWERS = {
+  '10101': { done:true, ans:{
+      1:{t:'사회 구조나 사람들의 생활 방식이 시간이 흐르면서 달라지는 것', ai:4},
+      2:{t:'정보화로 스마트폰을 쓰는 사람이 많아졌다. 1인 가구가 늘어나 가족 형태가 달라졌다.', ai:6},
+      3:{t:'노인 부양 부담이 커진다. 일하는 인구는 줄어드는데 노인 인구는 늘어나기 때문이다.', ai:6},
+      4:{t:'청소년 스마트폰 과의존 문제. 개인은 사용 시간을 정해 지키고, 사회는 상담 프로그램을 늘린다.', ai:8} } },
+  '10102': { done:false, ans:{
+      1:{t:'사회가 시간이 지나면서 변하는 것', ai:2},
+      2:{t:'스마트폰을 많이 쓰게 되었다. 혼자 사는 사람이 많아졌다.', ai:6},
+      3:{t:'노인을 모셔야 하는 부담이 커진다. 저출산으로 <mark class="unc">학령</mark> 인구가 줄어 일할 사람이 줄기 때문이다.', cap:'노인을 모셔야 하는 부담이 커진다. 저출산으로 <mark>학령</mark> 인구가 줄어 일할 사람이 줄기 때문이다.', ai:3,
+         need:'AI가 읽기 어려운 부분이 있어요. 학생 답안을 확인한 뒤, 필요한 경우 내용을 수정해 주세요.'},
+      4:{t:'환경 오염 문제. 개인은 일회용품을 줄이고, 사회는 분리배출 제도를 강화한다.', ai:8} } }
+};
+var curStu='10101';
+var sPick={};                // 학생별 문항 → 선생님이 고른 점수
+var sResolved={};
+
+function fillStudentSelect(){
+  document.getElementById('stuSel').innerHTML = ROSTER.map(function(r){ return '<option value="'+r[0]+'">'+r[0]+' '+r[1]+'</option>'; }).join('');
+}
+function pickStudent(id){
+  if(id==='10101') return go('scoring');
+  if(id==='10102') return go('scoring-check');
+  document.getElementById('stuSel').value=curStu;
+  notReady('해당 학생 채점');
+}
+function stepStudent(d){
+  var ids=ROSTER.map(function(r){return r[0];});
+  var i=ids.indexOf(curStu)+d;
+  if(i<0||i>=ids.length) return;
+  pickStudent(ids[i]);
+}
+function renderScoring(){
+  var st=ANSWERS[curStu];
+  if(!sPick[curStu]){
+    sPick[curStu]={};
+    // 채점 완료 학생은 확정 점수 선택, 확인 필요 학생은 AI 점수 표시만 (기준: scoring_secondary)
+    if(st.done) QUESTIONS.forEach(function(q){ sPick[curStu][q.no]=st.ans[q.no].ai; });
+  }
+  var res=sResolved[curStu]||{};
+  var needQs=QUESTIONS.filter(function(q){ return st.ans[q.no].need && !res[q.no]; });
+  var al=document.getElementById('scoreAlert');
+  al.style.display = needQs.length ? '' : 'none';
+  if(needQs.length){
+    document.getElementById('scoreAlertTitle').textContent='확인 필요 문항이 '+needQs.length+'개 있어요.';
+    document.getElementById('scoreAlertGo').firstChild.textContent=needQs[0].no+'번 보기';
+  }
+  var h='';
+  QUESTIONS.forEach(function(q){
+    var a=st.ans[q.no], need=a.need && !res[q.no], pick=sPick[curStu][q.no];
+    var cq={no:q.no, page:q.page, cap:q.cap, capSrc:q.capSrc};
+    h+='<div class="sp-row'+(need?' need':'')+'" id="sq-'+q.no+'">'
+      +'<div class="sp-row-hd"><span class="q-no">'+q.no+'번</span><span class="q-name">'+q.name+'</span>'
+      +'<span class="ds-tag ds-tag--lg ds-tag--gray"><span class="ds-tag__label">'+STD[q.cands[0]].code+'</span></span>'
+      +'<span class="right">'+(a.need?needBadge({need:1}, res[q.no]):'')+'</span></div>'
+      +'<div class="sp-row-body">'
+      +'<div>'+capHtml(cq, a.cap||a.t)+'</div>'
+      +'<div><div class="ocr-text" id="socr-'+q.no+'">'+a.t.replace('class="unc"','class="unc'+(res[q.no]?' done':'')+'"')+'</div>';
+    if(need){
+      h+='<div class="oc-note"><i data-lucide="triangle-alert"></i><span>'+a.need+'</span></div>'
+        +'<div class="oc-acts"><button class="ds-btn ds-btn--sm ds-btn--outline-gray" onclick="editOcr(this,\'socr-'+q.no+'\')"><i data-lucide="pencil"></i>수정</button>'
+        +'<button class="ds-btn ds-btn--sm ds-btn--outline" onclick="resolveScore('+q.no+')"><i data-lucide="check"></i>확인 완료</button></div>';
+    }
+    h+='</div><div><p class="elem-nm">'+q.elem+'</p><div class="lv-opts">';
+    q.lv.forEach(function(l){
+      h+='<button class="lv-opt'+(pick===l[0]?' on':'')+'" onclick="pickScore('+q.no+','+l[0]+')"><span class="lv-pt">'+l[0]+'점</span><span class="lv-txt">'+l[1]+'</span>'
+        +(a.ai===l[0]?'<span class="ds-badge ds-badge--purple"><i data-lucide="wand-sparkles"></i>AI 채점</span>':'')+'</button>';
+    });
+    h+='</div></div></div></div>';
+  });
+  document.getElementById('s-rows').innerHTML=h;
+  var all=QUESTIONS.every(function(q){ return typeof sPick[curStu][q.no]==='number'; });
+  document.getElementById('totalVal').textContent = all ? QUESTIONS.reduce(function(s,q){ return s+sPick[curStu][q.no]; },0) : '-';
+  document.getElementById('stuSel').value=curStu;
+  lucide.createIcons();
+}
+function pickScore(no, pt){ sPick[curStu][no]=pt; renderScoring(); }
+function resolveScore(no){ sResolved[curStu]=sResolved[curStu]||{}; sResolved[curStu][no]=true; renderScoring(); toastMsg(no+'번 답안을 확인했어요.','success'); }
+function scrollToNeed(){
+  var st=ANSWERS[curStu], res=sResolved[curStu]||{};
+  var q=QUESTIONS.filter(function(q){ return st.ans[q.no].need && !res[q.no]; })[0];
+  if(q) document.getElementById('sq-'+q.no).scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* ── 장면 전환 (해시 라우팅: 쓰기 + 진입 복원 + hashchange) ── */
+var HASHES=['design','design-sorted','design-split','design-check','scoring','scoring-check'];
+function go(h){
+  if(HASHES.indexOf(h)<0) h='design';
+  var isScore = h.indexOf('scoring')===0;
+  document.getElementById('scr-design').classList.toggle('active', !isScore);
+  document.getElementById('scr-scoring').classList.toggle('active', isScore);
+  document.getElementById('tab-design').classList.toggle('on', !isScore);
+  document.getElementById('tab-scoring').classList.toggle('on', isScore);
+  if(isScore){
+    curStu = (h==='scoring-check') ? '10102' : '10101';
+    renderScoring();
+  } else {
+    var sorted = (h==='design-sorted');
+    uploaded = (h!=='design' && !sorted);
+    if(!uploaded){ pickedStd={}; dResolved={}; }   // 자료 올리기 전 = 고른 것 없음
+    dFilter = (h==='design-check') ? 'check' : 'all';
+    document.getElementById('mat-empty').style.display = (uploaded || sorted) ? 'none' : '';
+    document.getElementById('mat-sorted').style.display = sorted ? '' : 'none';
+    document.getElementById('mat-result').style.display = uploaded ? '' : 'none';
+    var rubOn = uploaded && FILES[1].kind === 'rubric';
+    document.getElementById('rubFrom').style.display = rubOn ? '' : 'none';
+    if(sorted) renderUpRows();
+    if(uploaded) renderDesignRows();
+    renderAch();
+  }
+  if(location.hash !== '#'+h) history.replaceState(null,'','#'+h);
+  window.scrollTo(0,0);
+  lucide.createIcons();
+}
+function goDesignTab(){ go(uploaded ? 'design-split' : 'design'); }
+window.addEventListener('hashchange', function(){ go(location.hash.slice(1)); });
+
+fillStudentSelect();
+renderRub();
+go(location.hash.slice(1) || 'design');
+</script>
+</body>
+</html>

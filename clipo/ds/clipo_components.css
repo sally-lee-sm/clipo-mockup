@@ -1,0 +1,1002 @@
+/*
+ * CLIPO 컴포넌트 (목업용 순수 CSS)
+ * 출처: 개발 스토리북 https://clipo-design-system-5oca.vercel.app/ 의 렌더 결과(computed style)를 2026-11-13에 읽어 옮김.
+ * 먼저 clipo_tokens.css를 불러온 뒤 이 파일을 불러온다.
+ *   <link rel="stylesheet" href="ds/clipo_tokens.css">
+ *   <link rel="stylesheet" href="ds/clipo_components.css">
+ * 클래스는 모두 ds- 로 시작한다. 쓰는 법 · 다른 점 = ds/components.md
+ *
+ * 글자 회색: 스토리북 번들 테마는 옛 회색 단계(#3b3f4c · #222631 · #6d7381 · #b3b6bd)로 그려진다.
+ * 실서버는 #18181b · #52525b이므로 여기서는 토큰(--text-default · --text-muted · --text-subtle)을 쓴다.
+ * 스토리북 값은 각 줄 주석에 남겼다.
+ */
+
+/* ── 스토리북에만 있는 값 (토큰에 없는 값만 여기 모음) ── */
+:root {
+  --ds-blue-subtle: #e9f2ff;   /* 스토리북 blue.100. 토큰 --blue-100은 #e8f1ff (1 차이) */
+  --ds-red-subtle: #fee2e2;    /* 스토리북 red.100. 토큰 --red-100은 #ffebeb (피그마 라벨 값과 같음) */
+  --ds-option-hover: rgba(221, 225, 232, .6); /* 셀렉트 옵션 hover/포커스: gray-200 60% */
+  --ds-backdrop: rgba(0, 0, 0, .36);          /* 모달 뒤 배경 */
+  --ds-tooltip-bg: #000000;
+  --ds-tooltip-fg: var(--gray-50);            /* #f6f7f9 */
+}
+
+/* ── 공통: 누르는 것 5종 세트 ── */
+.ds-btn, .ds-step, .ds-tag__close, .ds-modal__close, .ds-alert__action {
+  display: inline-flex; align-items: center; justify-content: center;
+  line-height: 1; vertical-align: middle;
+  font-family: inherit; margin: 0; background: none; border: 0; padding: 0;
+}
+
+/* ── 공통: 색 묶음 (Alert · Tag · CheckboxCard가 함께 씀) ──
+   --ds-c-50 · -subtle(100) · -muted(200) · -emphasized(300) · -fg(700) · -solid(600) */
+.ds-alert, .ds-tag, .ds-cbcard,
+.ds-alert--info, .ds-tag--blue, .ds-cbcard--blue {
+  --ds-c-50: var(--blue-50); --ds-c-subtle: var(--ds-blue-subtle); --ds-c-muted: var(--blue-200);
+  --ds-c-emphasized: var(--blue-300); --ds-c-fg: var(--blue-700); --ds-c-solid: var(--blue-600);
+}
+.ds-alert--success, .ds-tag--green {
+  --ds-c-50: var(--green-50); --ds-c-subtle: var(--green-100); --ds-c-muted: var(--green-200);
+  --ds-c-emphasized: var(--green-300); --ds-c-fg: var(--green-700); --ds-c-solid: var(--green-600);
+}
+.ds-alert--warning, .ds-tag--orange {
+  --ds-c-50: var(--orange-50); --ds-c-subtle: var(--orange-100); --ds-c-muted: var(--orange-200);
+  --ds-c-emphasized: var(--orange-300); --ds-c-fg: var(--orange-700); --ds-c-solid: var(--orange-600);
+}
+.ds-alert--error, .ds-tag--red {
+  --ds-c-50: var(--red-50); --ds-c-subtle: var(--ds-red-subtle); --ds-c-muted: var(--red-200);
+  --ds-c-emphasized: var(--red-300); --ds-c-fg: var(--red-fg); --ds-c-solid: var(--red-solid);
+}
+.ds-alert--neutral, .ds-tag--gray {
+  --ds-c-50: var(--gray-50); --ds-c-subtle: var(--gray-100); --ds-c-muted: var(--gray-200);
+  --ds-c-emphasized: var(--gray-300); --ds-c-fg: var(--text-default); /* 스토리북 #222631 */ --ds-c-solid: var(--gray-900);
+}
+.ds-alert--purple, .ds-tag--purple {
+  --ds-c-50: var(--purple-50); --ds-c-subtle: var(--purple-100); --ds-c-muted: var(--purple-200);
+  --ds-c-emphasized: var(--purple-300); --ds-c-fg: var(--purple-700); --ds-c-solid: var(--purple-600);
+}
+
+
+/* =====================================================================
+   Alert — storybook: https://clipo-design-system-5oca.vercel.app/?path=/story/atoms-alert--statuses
+   기본 = info · subtle · md. 왼쪽 색 띠 없음(스토리북도 없음).
+   ===================================================================== */
+.ds-alert {
+  display: flex; align-items: flex-start; gap: 12px;
+  position: relative; box-sizing: border-box; width: 100%;
+  padding: 16px; border-radius: var(--radius-lg);
+  background: var(--ds-c-subtle); color: var(--ds-c-fg);
+  font-size: 16px; line-height: 1.55; font-weight: 400; /* md 본문 16. 줄간격은 스토리북 26px 대신 1.55 (2026-11-13 올립, 줄간격 세 단계) */
+}
+.ds-alert__icon {
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 20px; height: 20px; margin-top: 2px;
+}
+.ds-alert__icon svg, .ds-alert__icon i { width: 20px; height: 20px; }
+.ds-alert__content { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.ds-alert__title { font-size: 15px; line-height: 1.55; font-weight: 500; } /* b2-medium */
+.ds-alert > .ds-alert__title { flex: 1; }   /* 제목만 있는 Alert */
+.ds-alert__desc { font-size: inherit; line-height: inherit; }
+/* 한 줄로 제목 + 설명 (inline) */
+.ds-alert--inline .ds-alert__content { flex-direction: row; align-items: center; }
+/* 오른쪽 행동 버튼 (with-action) */
+.ds-alert__action {
+  gap: 8px; margin-top: 2px; flex-shrink: 0; border-radius: var(--radius-md);
+  color: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.ds-alert__action svg, .ds-alert__action i { width: 20px; height: 20px; }
+
+/* variant */
+.ds-alert--subtle  { background: var(--ds-c-subtle); }
+.ds-alert--surface { background: var(--ds-c-50); box-shadow: inset 0 0 0 1px var(--ds-c-muted); }
+.ds-alert--outline { background: transparent; box-shadow: inset 0 0 0 1px var(--ds-c-muted); }
+.ds-alert--solid   { background: var(--ds-c-solid); color: var(--white); }
+
+/* size (제목은 세 크기 모두 15px) */
+.ds-alert--sm { padding: 12px; font-size: 14px; line-height: 1.55; } /* 스토리북 sm 설명은 12px이지만 설명은 문장이라 14px (2026-11-13 올립) */
+.ds-alert--md { padding: 16px; font-size: 16px; line-height: 1.55; }
+.ds-alert--lg { padding: 16px; font-size: 16px; line-height: 1.55; }
+
+
+/* =====================================================================
+   Tag — storybook: https://clipo-design-system-5oca.vercel.app/?path=/story/atoms-tag--variants
+   기본 = blue · surface · md (스토리북 Default 스토리가 surface)
+   ===================================================================== */
+.ds-tag {
+  display: inline-flex; align-items: center; gap: 4px; vertical-align: middle;
+  box-sizing: border-box; height: 20px; padding: 0 6px; border-radius: var(--radius-sm);
+  background: var(--ds-c-subtle); color: var(--ds-c-fg);
+  box-shadow: inset 0 0 0 1px var(--ds-c-muted);
+  font-size: 12px; line-height: 16px; font-weight: 400; white-space: nowrap;
+}
+.ds-tag__label { overflow: hidden; text-overflow: ellipsis; }
+.ds-tag__start, .ds-tag__end { display: block; flex-shrink: 0; width: 14px; height: 14px; }
+.ds-tag__start { margin-left: -2px; }
+.ds-tag__end   { margin-right: -2px; }
+.ds-tag__start svg, .ds-tag__end svg, .ds-tag__start i, .ds-tag__end i { display: block; width: 14px; height: 14px; }
+.ds-tag__close {
+  flex-shrink: 0; width: 14px; height: 14px; margin: 0 -2px 0 2px;
+  border-radius: var(--radius-xs); color: inherit; cursor: pointer; /* 스토리북 cursor:default */
+}
+.ds-tag__close svg, .ds-tag__close i { width: 14px; height: 14px; }
+
+/* variant */
+.ds-tag--subtle  { box-shadow: none; }
+.ds-tag--surface { background: var(--ds-c-subtle); box-shadow: inset 0 0 0 1px var(--ds-c-muted); }
+.ds-tag--outline { background: transparent; box-shadow: inset 0 0 0 1px var(--ds-c-muted); }
+.ds-tag--solid   { background: var(--ds-c-solid); color: var(--white); box-shadow: none; }
+
+/* size */
+.ds-tag--sm { height: 18px; }
+.ds-tag--md { height: 20px; }
+.ds-tag--lg { height: 24px; padding: 0 8px; gap: 6px; font-size: 14px; line-height: 20px; }
+.ds-tag--xl { height: 32px; padding: 0 10px; gap: 6px; font-size: 14px; line-height: 20px; }
+.ds-tag--lg .ds-tag__close { width: 16px; height: 16px; margin: 0 -3px 0 3px; }
+.ds-tag--lg .ds-tag__close svg, .ds-tag--lg .ds-tag__close i { width: 16px; height: 16px; }
+
+
+/* =====================================================================
+   Text — storybook: https://clipo-design-system-5oca.vercel.app/?path=/story/atoms-text--body-styles
+   글자 스타일 자체는 clipo_tokens.css의 .t-* (g1 · t1-semibold · b2-medium …)를 그대로 쓴다.
+   여기는 Text 컴포넌트 기본값 · 말줄임 · 스토리북에만 있는 스타일만.
+   ===================================================================== */
+.ds-text { margin: 0; color: var(--text-default); /* 스토리북 #3b3f4c */
+  font-size: 15px; line-height: 1.55; font-weight: 500; } /* 기본 = b2-medium */
+.ds-text--muted  { color: var(--text-muted); }   /* 스토리북 #6d7381 */
+.ds-text--subtle { color: var(--text-subtle); }  /* 스토리북 #b3b6bd */
+.ds-text--truncate { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ds-text--clamp-2, .ds-text--clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.ds-text--clamp-2 { -webkit-line-clamp: 2; }
+.ds-text--clamp-3 { -webkit-line-clamp: 3; }
+/* Display(g1~g8): 스토리북은 모두 자간 -1%. 토큰 .t-g* 중 g1은 0, g2·g3·g5·g6·g7은 비어 있어 이 클래스를 같이 붙인다 */
+.ds-text--display { letter-spacing: -0.01em; }
+/* Caption: 스토리북 이름은 c-medium · c-regular(13px). 토큰 .t-c1-*와 같은 값 */
+.ds-text--c-medium-compact  { font-size: 13px; line-height: 1.25; font-weight: 500; }
+.ds-text--c-medium          { font-size: 13px; line-height: 1.55; font-weight: 500; }
+.ds-text--c-regular-compact { font-size: 13px; line-height: 1.25; font-weight: 400; }
+.ds-text--c-regular         { font-size: 13px; line-height: 1.55; font-weight: 400; }
+/* Common(크기 이름 + 굵기, 줄간격은 부모 상속): xs-400 → .ds-text--xs.ds-text--w400 */
+.ds-text--xs  { font-size: 12px; line-height: inherit; }
+.ds-text--sm  { font-size: 14px; line-height: inherit; }
+.ds-text--md  { font-size: 16px; line-height: inherit; }
+.ds-text--lg  { font-size: 18px; line-height: inherit; }
+.ds-text--xl  { font-size: 20px; line-height: inherit; }
+.ds-text--2xl { font-size: 24px; line-height: inherit; }
+.ds-text--3xl { font-size: 30px; line-height: inherit; }
+.ds-text--w400 { font-weight: 400; } .ds-text--w500 { font-weight: 500; }
+.ds-text--w600 { font-weight: 600; } .ds-text--w700 { font-weight: 700; }
+
+
+/* =====================================================================
+   Button (ButtonWithTooltip 안의 버튼 + 모달 버튼에서 읽음)
+   storybook: https://clipo-design-system-5oca.vercel.app/?path=/story/molcules-buttonwithtooltip-buttonwithtooltip--enabled
+   ===================================================================== */
+.ds-btn {
+  position: relative; gap: 8px; flex-shrink: 0; box-sizing: border-box;
+  height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--radius-md);
+  font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: background-color .2s, border-color .2s, color .2s, opacity .2s;
+}
+.ds-btn svg, .ds-btn i { width: 20px; height: 20px; flex-shrink: 0; }
+.ds-btn--solid { background: var(--blue-solid); color: var(--white); }
+.ds-btn--solid:hover:not(:disabled):not(.is-disabled) { background: color-mix(in srgb, var(--blue-solid) 90%, transparent); }
+.ds-btn--success { background: var(--green-solid); color: var(--white); }  /* with-icon 스토리 「엑셀 다운로드」 */
+.ds-btn--success:hover:not(:disabled):not(.is-disabled) { background: color-mix(in srgb, var(--green-solid) 90%, transparent); }
+.ds-btn--outline { border-color: var(--blue-300); color: var(--blue-700); background: transparent; }
+.ds-btn--outline:hover:not(:disabled):not(.is-disabled) { background: var(--ds-blue-subtle); }
+.ds-btn--outline-gray { border-color: var(--gray-300); color: var(--text-default); background: transparent; } /* 스토리북 글자 #222631 */
+.ds-btn--outline-gray:hover:not(:disabled):not(.is-disabled) { background: var(--gray-100); }
+.ds-btn--ghost { color: var(--text-default); background: transparent; }
+.ds-btn--ghost:hover:not(:disabled):not(.is-disabled) { background: var(--gray-100); }
+.ds-btn--sm { height: 36px; padding: 0 14px; font-size: 14px; }
+.ds-btn--lg { height: 44px; font-size: 16px; }
+.ds-btn--pill { border-radius: var(--radius-full); }
+.ds-btn--full { width: 100%; }
+.ds-btn:disabled, .ds-btn.is-disabled { opacity: .5; cursor: not-allowed; }
+/* 불러오는 중: 버튼 글자 앞에 .ds-spinner */
+.ds-btn.is-loading { opacity: .5; cursor: not-allowed; }
+.ds-spinner {
+  display: inline-block; width: 15px; height: 15px; box-sizing: border-box; flex-shrink: 0;
+  border: 2px solid currentColor; border-bottom-color: transparent; border-left-color: transparent;
+  border-radius: var(--radius-full); animation: ds-spin .6s linear infinite;
+}
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+
+
+/* =====================================================================
+   ButtonWithTooltip — storybook: https://clipo-design-system-5oca.vercel.app/?path=/story/molcules-buttonwithtooltip-buttonwithtooltip--default
+   꺼진 버튼을 .ds-tooltip-wrap으로 감싸고 그 안에 .ds-tooltip. 마우스를 올리면 보인다.
+   기본 위치 = 아래(bottom). 목업 캡처용으로 계속 보이게 하려면 .is-open.
+   ===================================================================== */
+.ds-tooltip-wrap { position: relative; display: inline-flex; vertical-align: middle; }
+.ds-tooltip-wrap:has(> :disabled), .ds-tooltip-wrap:has(> .is-disabled) { cursor: not-allowed; }
+.ds-tooltip-wrap--full { display: flex; width: 100%; }
+.ds-tooltip {
+  position: absolute; z-index: 50; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  padding: 4px 10px; border-radius: var(--radius-sm);
+  background: var(--ds-tooltip-bg); color: var(--ds-tooltip-fg);
+  font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; /* 스토리북 12px: 정할 것 */
+  box-shadow: var(--shadow-md);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s;
+}
+.ds-tooltip::before { /* 화살표 8px */
+  content: ''; position: absolute; width: 8px; height: 8px; background: inherit;
+  left: 50%; top: -4px; transform: translateX(-50%) rotate(45deg);
+}
+.ds-tooltip-wrap:hover > .ds-tooltip, .ds-tooltip.is-open { opacity: 1; visibility: visible; }
+/* 실서버 말풍선 = 12px · 검정 바탕 · 짧은 문구(11-13 확인). 꺼진 이유처럼 문장이 들어가면 14px (올립 규칙: 사람이 읽는 문장은 14px 이상) */
+.ds-tooltip--sentence { font-size: 14px; line-height: 1.55; max-width: 280px; white-space: normal; }
+.ds-tooltip--top { top: auto; bottom: calc(100% + 8px); }
+.ds-tooltip--top::before { top: auto; bottom: -4px; }
+.ds-tooltip--right { top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
+.ds-tooltip--right::before { top: 50%; left: -4px; transform: translateY(-50%) rotate(45deg); }
+.ds-tooltip--left { top: 50%; left: auto; right: calc(100% + 8px); transform: translateY(-50%); }
+.ds-tooltip--left::before { top: 50%; left: auto; right: -4px; transform: translateY(-50%) rotate(45deg); }
+
+
+/* =====================================================================
+   CheckboxCard — storybook: https://clipo-design-system-5oca.vercel.app/?path=/story/molcules-checkboxcard-checkboxcard--default
+   <label class="ds-cbcard"><input type="checkbox"> …</label> 이면 눌러서 바로 켜고 끈다(:has).
+   input 없이 그릴 때는 .is-checked · .is-indeterminate.
+   표시(네모)는 .ds-cbcard__indicator를 넣은 자리에 나온다. 스토리북 기본은 오른쪽(내용 뒤).
+   ===================================================================== */
+.ds-cbcard {
+  display: flex; flex-direction: column; position: relative; box-sizing: border-box;
+  border: 1px solid var(--border-default); border-radius: var(--radius-sm);
+  color: var(--text-default); /* 스토리북 #3b3f4c */
+  font-size: 14px; line-height: 20px; cursor: pointer; /* 스토리북 cursor:default */
+  --ds-ind-size: 20px;
+}
+.ds-cbcard > input[type=checkbox] {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.ds-cbcard__control { display: flex; align-items: flex-start; gap: 10px; padding: 16px; border-radius: var(--radius-sm); }
+.ds-cbcard__content { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; min-width: 0; }
+.ds-cbcard__label { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.ds-cbcard__desc { opacity: .64; }
+.ds-cbcard__content > .ds-cbcard__icon svg, .ds-cbcard__content > .ds-cbcard__icon i { width: 24px; height: 24px; display: block; }
+.ds-cbcard__addon { padding: 8px 16px; border-top: 1px solid var(--border-default); }
+.ds-cbcard__indicator {
+  position: relative; flex-shrink: 0; box-sizing: border-box;
+  width: var(--ds-ind-size); height: var(--ds-ind-size);
+  border: 1px solid var(--gray-300); border-radius: var(--radius-xs); background: var(--white);
+  color: var(--white); --ds-ind-mask: none;
+}
+.ds-cbcard__indicator::after {
+  content: ''; position: absolute; inset: 0; background: currentColor;
+  -webkit-mask: var(--ds-ind-mask) center / 100% 100% no-repeat; mask: var(--ds-ind-mask) center / 100% 100% no-repeat;
+}
+/* 켜짐 · 일부 켜짐 */
+.ds-cbcard.is-checked, .ds-cbcard:has(> input:checked) { border-color: var(--blue-solid); box-shadow: 0 0 0 1px var(--blue-solid); }
+.ds-cbcard.is-indeterminate .ds-cbcard__indicator,
+.ds-cbcard.is-checked .ds-cbcard__indicator, .ds-cbcard:has(> input:checked) .ds-cbcard__indicator {
+  background: var(--blue-solid); border-color: var(--blue-solid);
+}
+.ds-cbcard.is-checked .ds-cbcard__indicator, .ds-cbcard:has(> input:checked) .ds-cbcard__indicator {
+  --ds-ind-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+}
+.ds-cbcard.is-indeterminate .ds-cbcard__indicator {
+  --ds-ind-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+/* 꺼진 카드 */
+.ds-cbcard.is-disabled, .ds-cbcard:has(> input:disabled) { opacity: .8; border-color: var(--border-subtle); cursor: not-allowed; }
+.ds-cbcard.is-disabled .ds-cbcard__label, .ds-cbcard:has(> input:disabled) .ds-cbcard__label,
+.ds-cbcard.is-disabled .ds-cbcard__indicator, .ds-cbcard:has(> input:disabled) .ds-cbcard__indicator { opacity: .5; }
+/* 읽기 전용: 스토리북은 켜짐과 똑같이 보이고 눌러도 안 바뀜 */
+.ds-cbcard.is-readonly { cursor: default; }
+/* 오류: 스토리북은 카드 밖 2px 빨간 외곽선만. 우리 규칙대로 아래에 .ds-field-error 한 줄을 붙인다 */
+.ds-cbcard.is-invalid { outline: 2px solid var(--border-error); }
+
+/* variant (켜졌을 때 모양. 꺼졌을 때 surface · solid는 outline과 같다) */
+.ds-cbcard--surface.is-checked, .ds-cbcard--surface:has(> input:checked) {
+  background: var(--ds-blue-subtle); border-color: var(--blue-200); box-shadow: none; color: var(--blue-700);
+}
+.ds-cbcard--subtle { border-color: transparent; background: var(--gray-100); }
+.ds-cbcard--subtle.is-checked, .ds-cbcard--subtle:has(> input:checked) { border: 0; box-shadow: none; color: var(--blue-700); }
+.ds-cbcard--subtle.is-checked .ds-cbcard__control, .ds-cbcard--subtle:has(> input:checked) .ds-cbcard__control { background: var(--blue-200); }
+.ds-cbcard--subtle.is-checked .ds-cbcard__indicator, .ds-cbcard--subtle:has(> input:checked) .ds-cbcard__indicator {
+  background: var(--white); border-color: transparent; color: var(--blue-700);
+}
+.ds-cbcard--solid.is-checked, .ds-cbcard--solid:has(> input:checked) {
+  background: var(--blue-solid); border-color: var(--blue-solid); box-shadow: none; color: var(--white);
+}
+.ds-cbcard--solid.is-checked .ds-cbcard__indicator, .ds-cbcard--solid:has(> input:checked) .ds-cbcard__indicator {
+  background: var(--white); border-color: var(--blue-solid); color: var(--blue-700);
+}
+
+/* size */
+.ds-cbcard--sm { --ds-ind-size: 16px; }
+.ds-cbcard--sm .ds-cbcard__control { padding: 12px; gap: 6px; }
+.ds-cbcard--lg { --ds-ind-size: 24px; font-size: 16px; line-height: 24px; }
+.ds-cbcard--lg .ds-cbcard__control { gap: 14px; }
+.ds-cbcard--lg .ds-cbcard__desc { font-size: 14px; line-height: 20px; }
+/* 표시 없는 카드 (without-indicator) */
+.ds-cbcard--no-indicator .ds-cbcard__control { flex-direction: column; align-items: flex-start; }
+/* 작은 한 줄 토글 카드 (scoring-explanation 「채점근거 같이보기」) */
+.ds-cbcard--compact { display: inline-flex; border-color: var(--gray-300); --ds-ind-size: 16px; }
+.ds-cbcard--compact .ds-cbcard__control { padding: 8px 12px; gap: 8px; align-items: center; }
+.ds-cbcard--compact .ds-cbcard__label { line-height: 1.25; }
+
+
+/* =====================================================================
+   Modal — storybook:
+   BasicModal   https://clipo-design-system-5oca.vercel.app/?path=/story/molcules-modal-basicmodal--default
+   ConfirmModal https://clipo-design-system-5oca.vercel.app/?path=/story/molcules-modal-confirmmodal--default
+   CustomModal  https://clipo-design-system-5oca.vercel.app/?path=/story/molcules-modal-custommodal--default
+   StatusModal  https://clipo-design-system-5oca.vercel.app/?path=/story/molcules-modal-statusmodal--default
+   ===================================================================== */
+.ds-modal-backdrop {
+  position: fixed; inset: 0; z-index: 1000; background: var(--ds-backdrop);
+  display: flex; align-items: center; justify-content: center; overflow: auto;
+}
+.ds-modal {
+  display: flex; flex-direction: column; position: relative; box-sizing: border-box;
+  width: 100%; max-width: 512px; margin: 0 auto;
+  border-radius: var(--radius-3xl); background: var(--white); box-shadow: var(--shadow-lg);
+  color: var(--text-default); font-size: 14px; line-height: 20px; text-align: left;
+}
+.ds-modal__close {
+  position: absolute; top: 8px; right: 8px; width: 36px; height: 36px;
+  border-radius: var(--radius-md); color: var(--text-default); cursor: pointer; /* 스토리북 #222631 */
+}
+.ds-modal__close:hover { background: var(--gray-100); }
+.ds-modal__close svg, .ds-modal__close i { width: 16px; height: 16px; }
+.ds-modal__header { padding: 24px 24px 16px; }
+.ds-modal__title { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 600; } /* t4-semibold-compact */
+.ds-modal__body { padding: 8px 24px 24px; font-size: 16px; line-height: 24px; white-space: pre-wrap; overflow: auto; }
+.ds-modal__body p { margin: 0; }
+.ds-modal__footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 8px 24px 16px; }
+.ds-modal__footer-note { display: flex; align-items: center; gap: 8px; margin-right: auto;
+  color: var(--text-muted); font-size: 15px; line-height: 1.25; font-weight: 500; } /* 스토리북 #6d7381 */
+.ds-modal__footer-note svg, .ds-modal__footer-note i { width: 15px; height: 15px; }
+.ds-modal__actions { display: flex; align-items: center; gap: 12px; }
+
+/* 확인 모달 / 상태 모달: 가운데 정렬 한 덩어리 */
+.ds-modal--confirm { max-width: 384px; padding: 28px 20px; }
+.ds-modal--status  { max-width: 448px; padding: 32px 28px; }
+.ds-modal__stack { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.ds-modal__texts { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; white-space: pre-wrap; }
+.ds-modal--confirm .ds-modal__title { font-size: 18px; line-height: 1.55; font-weight: 600; }   /* t4-semibold */
+.ds-modal--confirm .ds-modal__desc  { margin: 0; font-size: 15px; line-height: 1.55; }           /* b2-regular */
+.ds-modal--status .ds-modal__title  { font-size: 22px; line-height: 1.25; font-weight: 600; }   /* t2-semibold-compact */
+.ds-modal--status .ds-modal__desc   { margin: 0; font-size: 16px; line-height: 1.55; }           /* b1-regular */
+.ds-modal__icon { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: var(--radius-full); }
+.ds-modal--confirm .ds-modal__icon { width: 44px; height: 44px; padding: 12px; background: var(--ds-blue-subtle); color: var(--blue-solid); }
+.ds-modal--status .ds-modal__icon  { width: 60px; height: 60px; border: 6px solid var(--ds-blue-subtle); background: var(--blue-solid); color: var(--white); }
+.ds-modal__icon svg, .ds-modal__icon i { width: 20px; height: 20px; }
+.ds-modal--confirm .ds-modal__actions { align-self: stretch; }
+.ds-modal--confirm .ds-modal__actions > .ds-btn { flex: 1; }
+.ds-modal--status .ds-modal__actions { align-self: stretch; flex-direction: column; }
+.ds-modal--status .ds-modal__actions > .ds-btn { width: 100%; }
+.ds-modal__note { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; }
+.ds-modal__note svg, .ds-modal__note i { width: 14px; height: 14px; }
+
+
+/* =====================================================================
+   ReactSelect — storybook: https://clipo-design-system-5oca.vercel.app/?path=/story/molcules-reactselect-reactselect--default
+   열린 목록은 .ds-select.is-open 이면 보인다(목업은 상태를 클래스로 고정).
+   ===================================================================== */
+.ds-select { position: relative; width: 100%; font-size: 16px; }
+.ds-select__control {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  box-sizing: border-box; min-height: 40px; position: relative;
+  border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: transparent;
+  cursor: default; transition: border-color .1s;
+}
+.ds-select__control:hover { border-color: var(--border-emphasized); }
+.ds-select__value {
+  display: flex; flex-wrap: wrap; align-items: center; flex: 1; min-width: 0;
+  padding: 0 12px; font-size: 15px; line-height: 1.25; font-weight: 500;
+}
+.ds-select__placeholder { color: var(--text-muted); opacity: .8; } /* 스토리북 #6d7381 */
+.ds-select__single { color: var(--text-default); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* 스토리북 #222631 */
+.ds-select__indicators { display: flex; align-items: center; align-self: stretch; padding-right: 4px; flex-shrink: 0; }
+.ds-select__chevron, .ds-select__clear { display: flex; color: var(--text-muted); } /* 스토리북 #6d7381 */
+.ds-select__chevron { padding: 8px; }
+.ds-select__chevron svg, .ds-select__chevron i { width: 16px; height: 16px; }
+.ds-select__clear { padding: 8px 4px; cursor: pointer; }
+.ds-select__clear svg, .ds-select__clear i { width: 20px; height: 20px; }
+/* 불러오는 중: 점 세 개 (react-select 기본 모양 그대로, 테마 색 아님) */
+.ds-select__loading { display: flex; gap: 4px; padding: 8px; margin-right: 4px; }
+.ds-select__loading span { width: 4px; height: 4px; border-radius: 4px; background: #cccccc; animation: ds-dots 1s infinite ease-in-out; }
+.ds-select__loading span:nth-child(2) { animation-delay: .16s; }
+.ds-select__loading span:nth-child(3) { animation-delay: .32s; }
+@keyframes ds-dots { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
+/* 여러 개 고르기 칩 (react-select 기본 모양 그대로, 테마 색 아님) */
+.ds-select--multi .ds-select__value { padding: 0 10px; }
+/* 칩: 스토리북은 react-select 기본 회색(#e6e6e6 · #333). 2026-11-13 올립 결정으로 Tag lg · subtle 모양에 맞춤, 개발에도 같은 수정 요청 */
+.ds-select__chip { display: flex; align-items: center; height: 24px; margin: 2px; border-radius: var(--radius-sm, 4px); background: var(--gray-100); }
+.ds-select__chip-label { padding: 0 2px 0 8px; color: var(--text-default, #18181b); font-size: 14px; line-height: 20px; font-weight: 500; }
+.ds-select__chip-remove { display: flex; align-items: center; padding: 0 4px; border-radius: 2px; color: var(--text-default); cursor: pointer; }
+.ds-select__chip-remove svg, .ds-select__chip-remove i { width: 14px; height: 14px; }
+/* 목록 */
+.ds-select__menu {
+  display: none; position: absolute; z-index: 20; top: 100%; left: 0; width: 100%; box-sizing: border-box;
+  margin: 8px 0; border-radius: var(--radius-sm); background: var(--white); box-shadow: var(--shadow-md);
+}
+.ds-select.is-open .ds-select__menu { display: block; }
+.ds-select__list { padding: 4px; max-height: 300px; overflow-y: auto; }
+.ds-select__option {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 8px; border-radius: var(--radius-xs);
+  color: var(--text-default); font-size: 16px; line-height: 24px; cursor: pointer; /* 스토리북 #222631 */
+}
+.ds-select__option:hover, .ds-select__option.is-focused { background: var(--ds-option-hover); }
+.ds-select__check { display: none; }
+.ds-select__option.is-selected .ds-select__check { display: block; width: 16px; height: 16px; flex-shrink: 0; }
+.ds-select__notice { padding: 6px 8px; color: var(--text-subtle); font-size: 16px; line-height: 24px; } /* 옵션 없음 · 검색 결과 없음. 스토리북 #b3b6bd */
+.ds-select__notice--loading { padding: 8px 12px; color: var(--text-subtle); line-height: 1.55; } /* 스토리북은 #999. 2026-11-13 올립 결정으로 테마 회색, 개발에도 요청 */
+/* 큰 크기 */
+.ds-select--lg .ds-select__control { min-height: 48px; }
+.ds-select--lg .ds-select__value { padding: 0 16px; }
+.ds-select--lg .ds-select__indicators { padding-right: 8px; }
+.ds-select--lg .ds-select__chevron svg, .ds-select--lg .ds-select__chevron i { width: 20px; height: 20px; }
+.ds-select--lg .ds-select__list { padding: 6px; }
+.ds-select--lg .ds-select__option { padding: 8px 12px; }
+/* 꺼짐: 스토리북은 모양이 그대로(커서만 바뀜) */
+/* 꺼짐: 스토리북은 켜진 것과 똑같이 보임. 2026-11-13 올립 결정으로 회색 바탕 + 흐린 글자, 개발에도 같은 수정 요청 */
+.ds-select.is-disabled .ds-select__control { cursor: not-allowed; background: var(--bg-subtle); }
+.ds-select.is-disabled .ds-select__single, .ds-select.is-disabled .ds-select__placeholder, .ds-select.is-disabled .ds-select__chevron { color: var(--text-subtle); }
+.ds-select.is-disabled .ds-select__control:hover { border-color: var(--border-default); }
+/* 오류: 빨간 테두리 + 아래 한 줄 (.ds-field-error) */
+.ds-select.is-invalid .ds-select__control, .ds-select.is-invalid .ds-select__control:hover { border-color: var(--border-error); }
+
+/* 입력 칸 아래 오류 한 줄 (ReactSelect error 스토리 값. 저장을 누른 뒤 보이고, 고치면 바로 사라짐) */
+/* 오류 한 줄 색 = #d23a47(위험 빨강, 개발 테마 fg.error = red.600). 2026-11-13 올립 결정으로 스토리북 #ab303a에서 바꿈 */
+.ds-field-error { margin: 8px 0 0; color: var(--red-solid); font-size: 14px; line-height: 1.55; font-weight: 400; }
+
+
+/* =====================================================================
+   Stepper — storybook: https://clipo-design-system-5oca.vercel.app/?path=/story/molcules-stepper-stepper--default
+   단계 사이 꺾쇠 = Lucide chevron-right 16px
+   ===================================================================== */
+.ds-stepper { display: flex; align-items: center; flex-wrap: wrap; row-gap: 8px; }
+.ds-stepper__sep { display: flex; margin: 0 8px; color: var(--text-muted); } /* 스토리북 #6d7381 */
+.ds-stepper__sep svg, .ds-stepper__sep i { width: 16px; height: 16px; }
+.ds-step {
+  gap: 8px; box-sizing: border-box; min-height: 46px; padding: 12px 16px 12px 12px;
+  border: 1px solid var(--border-emphasized); border-radius: var(--radius-lg); background: var(--white);
+  cursor: pointer;
+}
+.ds-step__badge {
+  display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex-shrink: 0;
+  border-radius: var(--radius-full); background: var(--gray-100); color: var(--text-muted);
+  font-size: 12px; line-height: 1.25; font-weight: 600;
+}
+.ds-step__label { color: var(--text-muted); font-size: 15px; line-height: 1.25; font-weight: 600; white-space: nowrap; }
+.ds-step:hover:not(.is-active):not(.is-disabled):not(:disabled) .ds-step__badge { background: var(--ds-blue-subtle); color: var(--blue-solid); }
+.ds-step:hover:not(.is-active):not(.is-disabled):not(:disabled) .ds-step__label { color: var(--blue-solid); }
+.ds-step.is-active { border-color: var(--blue-solid); box-shadow: 0 0 0 1px var(--blue-500); cursor: default; }
+.ds-step.is-active .ds-step__badge { background: var(--blue-solid); color: var(--white); }
+.ds-step.is-active .ds-step__label { color: var(--blue-solid); }
+.ds-step.is-disabled, .ds-step:disabled { opacity: .5; cursor: not-allowed; }
+
+
+
+/* #####################################################################
+   피그마 부품 (스토리북에 없는 것) — 2026-11-13 추가
+   출처: 줄리 피그마 PlsKgJM0vqIMRW61syeiSo 「Components」(435:10034) · 「DateTimePicker」(4895:48)
+   실서버(clipo.ai, 11-13 computed style)와 다르면 실서버 값을 쓰고 주석에 피그마 값을 남겼다.
+   쓰는 법 · 다른 점 = ds/components.md 「피그마 부품」
+   ##################################################################### */
+
+:root {
+  --ds-focus: var(--blue-500);              /* 실서버 입력칸 포커스 테두리 #416bff (1px) */
+  --ds-placeholder-opacity: .5;             /* 실서버 placeholder = #18181b 50%. 피그마는 #52525b 80% */
+  --ds-toast-success: #16a34a;              /* 실서버 토스트 (목업 #ckToast와 같음). 피그마 green.solid #319d64 */
+  --ds-toast-error: #dc2626;                /* 실서버 토스트. 피그마 red.solid #d23a47 */
+  --ds-toast-warning: var(--orange-600);    /* 실서버에서 못 봄 → 피그마 orange.solid #ea580c */
+  --ds-check-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  --ds-dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+
+/* 누르는 것 5종 세트 (새 부품) */
+.ds-tab, .ds-seg__item, .ds-page, .ds-menu__item, .ds-toast__action, .ds-file__remove,
+.ds-input__btn, .ds-dp__nav, .ds-dp__day, .ds-iconbtn-math {
+  display: inline-flex; align-items: center; justify-content: center;
+  line-height: 1; vertical-align: middle;
+  font-family: inherit; margin: 0; background: none; border: 0; padding: 0; color: inherit;
+}
+
+/* 색 묶음에 Badge 더하기 (Alert · Tag와 같은 --ds-c-* 규칙) */
+.ds-badge, .ds-badge--blue {
+  --ds-c-50: var(--blue-50); --ds-c-subtle: var(--blue-100); --ds-c-muted: var(--blue-200);
+  --ds-c-fg: var(--blue-700); --ds-c-solid: var(--blue-600);
+}
+.ds-badge--green  { --ds-c-50: var(--green-50);  --ds-c-subtle: var(--green-100);  --ds-c-muted: var(--green-200);  --ds-c-fg: var(--green-700);  --ds-c-solid: var(--green-600); }
+.ds-badge--orange { --ds-c-50: var(--orange-50); --ds-c-subtle: var(--orange-100); --ds-c-muted: var(--orange-200); --ds-c-fg: var(--orange-700); --ds-c-solid: var(--orange-600); }
+.ds-badge--red    { --ds-c-50: var(--red-50);    --ds-c-subtle: var(--red-100);    --ds-c-muted: var(--red-200);    --ds-c-fg: var(--red-fg);     --ds-c-solid: var(--red-solid); }
+.ds-badge--gray   { --ds-c-50: var(--gray-50);   --ds-c-subtle: var(--gray-100);   --ds-c-muted: var(--gray-200);   --ds-c-fg: var(--text-default); --ds-c-solid: var(--gray-900); }
+.ds-badge--purple { --ds-c-50: var(--purple-50); --ds-c-subtle: var(--purple-100); --ds-c-muted: var(--purple-200); --ds-c-fg: var(--purple-700); --ds-c-solid: var(--purple-600); }
+
+
+/* =====================================================================
+   Field — figma 2994:22033 「Field/Input」 456:3568 · 「Field/Textarea」 3387:11571
+   실서버: 수업 만들기 창(/teachers/home) 라벨 14px 500 · 도움말 14px #18181b
+   라벨 → 입력칸 → 도움말(또는 오류 한 줄). 사이 6px.
+   ===================================================================== */
+.ds-field { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.ds-field__label { color: var(--text-default); font-size: 14px; line-height: 1.25; font-weight: 500; }
+.ds-field__required { color: var(--red-solid); margin-left: 2px; }
+.ds-field__helper { margin: 0; color: var(--text-default); font-size: 14px; line-height: 1.55; font-weight: 400; } /* 피그마 1.25 → 문장이라 1.55 */
+.ds-field > .ds-field-error { margin-top: 0; }   /* Field 안에서는 gap 6px이 간격 */
+.ds-field.is-disabled { opacity: .5; }
+
+
+/* =====================================================================
+   Input — figma 497:2219 「Input」 456:3541
+   실서버: 수업 만들기 창 수업명 입력칸 — 높이 40 · 테두리 1px #dde1e8 · 모서리 6 · 안쪽 0 12 · 16px 400
+           포커스 = 테두리 1px #416bff (피그마 Input은 2px #a1a1aa, Field는 2px #416bff)
+   <input class="ds-input"> 하나로 쓰거나, 아이콘 · 지우기 버튼이 붙으면 .ds-input-group 안에 넣는다.
+   ===================================================================== */
+.ds-input, .ds-input-group {
+  box-sizing: border-box; width: 100%; height: 40px;
+  border: 1px solid var(--border-default); border-radius: var(--radius-md); /* 피그마 4px, 실서버 6px */
+  background: var(--white); color: var(--text-default);
+  font-family: inherit; font-size: 16px; line-height: 1.25; font-weight: 400; /* 피그마 500 */
+  transition: border-color .1s;
+}
+.ds-input { display: block; padding: 0 12px; outline: none; }
+.ds-input::placeholder, .ds-input-group input::placeholder, .ds-textarea::placeholder {
+  color: var(--text-default); opacity: var(--ds-placeholder-opacity);
+}
+.ds-input:hover:not(:disabled):not(:focus), .ds-input-group:hover:not(.is-disabled):not(:focus-within) { border-color: var(--border-emphasized); }
+.ds-input:focus, .ds-input.is-focus, .ds-input-group:focus-within, .ds-input-group.is-focus { border-color: var(--ds-focus); }
+/* 오류: 저장을 누른 뒤에만 붙이고, 고치면 바로 뗀다. 아래에 .ds-field-error 한 줄 */
+.ds-input.is-invalid, .ds-input.is-invalid:focus, .ds-input-group.is-invalid, .ds-input-group.is-invalid:focus-within { border-color: var(--border-error); }
+.ds-input:disabled, .ds-input.is-disabled, .ds-input-group.is-disabled { opacity: .5; cursor: not-allowed; background: var(--white); }
+/* 크기: sm 36 · 14px / md 40(기본) / lg 44 · 안쪽 16 */
+.ds-input--sm { height: 36px; font-size: 14px; }
+.ds-input--lg { height: 44px; padding: 0 16px; }
+.ds-input-group.ds-input--lg { padding: 0 8px 0 16px; gap: 16px; }
+
+/* 아이콘 · 버튼이 붙는 입력칸 */
+.ds-input-group { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; }
+.ds-input-group > input {
+  flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent;
+  color: inherit; font: inherit; overflow: hidden; text-overflow: ellipsis;
+}
+.ds-input-group:not(:has(.ds-input__btn, .ds-iconbtn-math)) { padding-right: 12px; }
+.ds-input__icon { display: flex; flex-shrink: 0; color: var(--text-default); }
+.ds-input__icon svg, .ds-input__icon i { width: 16px; height: 16px; }
+.ds-input__icon--blue { color: var(--blue-500); }                      /* 날짜 칸 달력 아이콘 */
+.ds-input__icon--blue svg, .ds-input__icon--blue i { width: 20px; height: 20px; }
+.ds-input__btn { flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--radius-xs); color: var(--text-muted); cursor: pointer; } /* 지우기 (CloseButton) */
+.ds-input__btn:hover { background: var(--gray-100); }
+.ds-input__btn svg, .ds-input__btn i { width: 16px; height: 16px; }
+.ds-input--sm .ds-input__btn { width: 24px; height: 24px; }
+.ds-input--sm .ds-input__btn svg, .ds-input--sm .ds-input__btn i { width: 14px; height: 14px; }
+/* 수식 입력 버튼 (클리포 추가, IconButton surface xs) */
+.ds-iconbtn-math {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: var(--radius-sm);
+  background: var(--blue-100); box-shadow: 0 0 0 1px var(--blue-200); color: var(--blue-700); cursor: pointer;
+}
+.ds-iconbtn-math svg, .ds-iconbtn-math i { width: 14px; height: 14px; }
+.ds-input-group:has(.ds-iconbtn-math) { padding-right: 6px; }
+
+
+/* =====================================================================
+   Textarea — figma 1531:14400 「Textarea」 481:1859
+   실서버에서 이 화면들에 없어 대조 못 함 → 입력칸(Input) 실서버 값(모서리 6 · 포커스 1px #416bff)에 맞춤.
+   모양: outline(기본, 흰 바탕) · subtle(회색 바탕 #f6f7f9). 최소 높이 96px.
+   ===================================================================== */
+.ds-textarea {
+  display: block; box-sizing: border-box; width: 100%; min-height: 96px; resize: vertical;
+  padding: 8px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-md);
+  background: var(--white); color: var(--text-default); outline: none;
+  font-family: inherit; font-size: 16px; line-height: 1.55; font-weight: 400;
+}
+.ds-textarea--long { line-height: 1.7; }   /* 채점 근거 · 피드백 · 세특처럼 긴 글 */
+.ds-textarea:hover:not(:disabled):not(:focus) { border-color: var(--border-emphasized); }
+.ds-textarea:focus, .ds-textarea.is-focus { border-color: var(--ds-focus); } /* 피그마 2px #a1a1aa */
+.ds-textarea--subtle { background: var(--bg-subtle); border-color: var(--bg-subtle); }
+.ds-textarea--subtle:hover:not(:disabled):not(:focus) { border-color: var(--border-default); }
+.ds-textarea.is-invalid, .ds-textarea.is-invalid:focus { border-color: var(--border-error); }
+.ds-textarea:disabled, .ds-textarea.is-disabled { opacity: .5; cursor: not-allowed; resize: none; }
+.ds-textarea--sm { font-size: 14px; padding: 6px 10px; }
+.ds-textarea--auto { min-height: 0; }       /* add_MinHeight=Off */
+/* 수식 버튼을 붙일 때: 감싸서 오른쪽 위에 */
+.ds-textarea-wrap { position: relative; }
+.ds-textarea-wrap > .ds-textarea { padding-right: 48px; }
+.ds-textarea-wrap > .ds-iconbtn-math { position: absolute; top: 8px; right: 8px; }
+
+
+/* =====================================================================
+   DatePicker — 입력칸: figma 2889:11849 「Input/DatePicker」 · 펼친 달력: 4895:48 「DateTimePicker/Panel」 4940:515
+   입력칸은 .ds-input-group + 오른쪽 달력 아이콘(calendar-search, 파랑 20px).
+   달력 패널은 목업에서 열린 모양을 고정해 그릴 때 쓴다. 피그마 글꼴 Inter → 여기선 본문 글꼴 그대로.
+   ===================================================================== */
+.ds-dp {
+  box-sizing: border-box; width: 280px; border-radius: var(--radius-xl); background: var(--white);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .14); color: var(--gray-800); /* 피그마 gray.fg #27272a */
+  font-size: 13px; line-height: 1.25;
+}
+.ds-dp__head { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 14px; box-sizing: border-box; }
+.ds-dp__title { font-size: 14px; font-weight: 600; }
+.ds-dp__nav { width: 32px; height: 28px; border-radius: var(--radius-md); cursor: pointer; }
+.ds-dp__nav:hover { background: var(--gray-100); }
+.ds-dp__nav svg, .ds-dp__nav i { width: 16px; height: 16px; }
+.ds-dp__grid { display: grid; grid-template-columns: repeat(7, 36px); justify-content: center; padding: 0 14px; }
+.ds-dp__dow { height: 28px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; } /* 피그마 11px → 12px (11px 안 씀) */
+.ds-dp__day { position: relative; width: 36px; height: 36px; border-radius: var(--radius-full); font-size: 13px; cursor: pointer; }
+.ds-dp__day:hover, .ds-dp__day.is-hover { background: var(--blue-50); color: var(--blue-700); }
+.ds-dp__day.is-today { color: var(--blue-700); font-weight: 500; }
+.ds-dp__day.is-today::after { content: ''; position: absolute; left: 16px; top: 29px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.ds-dp__day.is-selected { background: var(--blue-solid); color: var(--white); font-weight: 500; }
+.ds-dp__day.is-selected::after { display: none; }
+.ds-dp__day:disabled, .ds-dp__day.is-disabled { opacity: .4; cursor: not-allowed; background: none; color: inherit; }
+.ds-dp__day.is-empty { visibility: hidden; }
+.ds-dp__divider { height: 1px; background: var(--border-default); } /* 피그마 #e6e6e6 */
+.ds-dp__time { position: relative; display: flex; justify-content: space-around; align-items: center; padding: 12px 14px; }
+.ds-dp__time::before { content: ''; position: absolute; left: 0; right: 0; top: 48px; height: 36px; border-radius: var(--radius-lg); background: var(--blue-50); } /* 피그마 #f2f5ff */
+.ds-dp__col { position: relative; display: flex; flex-direction: column; width: 64px; }
+.ds-dp__col span { height: 36px; display: flex; align-items: center; justify-content: center; font-size: 13px; opacity: .35; }
+.ds-dp__col span.is-selected { font-size: 16px; font-weight: 600; opacity: 1; }
+.ds-dp__colon { position: relative; font-size: 16px; font-weight: 600; }
+.ds-dp__actions { display: flex; justify-content: flex-end; gap: 8px; height: 56px; padding: 0 14px; align-items: center; box-sizing: border-box; }
+.ds-dp__actions .ds-btn { height: 32px; padding: 0 14px; font-size: 14px; border-radius: var(--radius-lg); }
+
+
+/* =====================================================================
+   Checkbox — figma 1531:11527 「Checkbox」 495:2068 (칸만: 「Checkmark」 5808:132)
+   실서버: 학교 학급 표 「선택」 칸 — 20px · 테두리 1.5px #c7cbd3 · 모서리 2 (피그마 md와 같음)
+   <label class="ds-checkbox"><input type="checkbox"><span class="ds-checkbox__box"></span>체크박스</label>
+   ===================================================================== */
+.ds-checkbox {
+  display: inline-flex; align-items: center; gap: 10px; vertical-align: middle; position: relative;
+  color: var(--text-default); font-size: 16px; line-height: 1.25; font-weight: 500; cursor: pointer;
+  --ds-cb: 20px;
+}
+.ds-checkbox > input, .ds-radio > input, .ds-switch > input {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.ds-checkbox__box {
+  position: relative; flex-shrink: 0; box-sizing: border-box; width: var(--ds-cb); height: var(--ds-cb);
+  border: 1.5px solid var(--border-emphasized); border-radius: var(--radius-xs); background: var(--white);
+  color: var(--white); --ds-cb-mask: none;
+}
+.ds-checkbox__box::after {
+  content: ''; position: absolute; inset: 0; background: currentColor;
+  -webkit-mask: var(--ds-cb-mask) center / 90% 90% no-repeat; mask: var(--ds-cb-mask) center / 90% 90% no-repeat;
+}
+.ds-checkbox:has(> input:checked) .ds-checkbox__box, .ds-checkbox.is-checked .ds-checkbox__box,
+.ds-checkbox.is-indeterminate .ds-checkbox__box { background: var(--blue-solid); border-color: var(--blue-solid); }
+.ds-checkbox:has(> input:checked) .ds-checkbox__box, .ds-checkbox.is-checked .ds-checkbox__box { --ds-cb-mask: var(--ds-check-mask); }
+.ds-checkbox.is-indeterminate .ds-checkbox__box { --ds-cb-mask: var(--ds-dash-mask); }
+.ds-checkbox:has(> input:focus-visible) .ds-checkbox__box { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+/* 오류: 빈 칸은 빨간 테두리, 켜진 칸은 빨간 바탕 (피그마 invalid). 아래에 .ds-field-error */
+.ds-checkbox.is-invalid .ds-checkbox__box { border-color: var(--border-error); }
+.ds-checkbox.is-invalid:has(> input:checked) .ds-checkbox__box, .ds-checkbox.is-invalid.is-checked .ds-checkbox__box,
+.ds-checkbox.is-invalid.is-indeterminate .ds-checkbox__box { background: var(--red-solid); border-color: var(--red-solid); }
+.ds-checkbox.is-disabled, .ds-checkbox:has(> input:disabled) { opacity: .5; cursor: not-allowed; }
+.ds-checkbox.is-disabled .ds-checkbox__box, .ds-checkbox:has(> input:disabled) .ds-checkbox__box { opacity: .5; } /* 피그마: 칸은 한 번 더 50% */
+/* 크기: xs 12 · 13px / sm 16 · 14px / md 20 · 16px(기본) / lg 24 · 18px */
+.ds-checkbox--xs { --ds-cb: 12px; gap: 8px; font-size: 13px; }
+.ds-checkbox--sm { --ds-cb: 16px; gap: 8px; font-size: 14px; }
+.ds-checkbox--lg { --ds-cb: 24px; font-size: 18px; }
+.ds-checkbox-group { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.ds-checkbox-group--col { flex-direction: column; }
+
+
+/* =====================================================================
+   Radio — figma 495:1950 「Radio」 483:1708
+   실서버: 수업 만들기 창 「교육과정」 — 20px · 켜짐 = 파랑 #365eef 동그라미 + 흰 가운데 · 글자 16px 500 · 사이 10px
+   ===================================================================== */
+.ds-radio {
+  display: inline-flex; align-items: center; gap: 10px; vertical-align: middle; position: relative;
+  color: var(--text-default); font-size: 16px; line-height: 1.25; font-weight: 500; cursor: pointer;
+  --ds-rd: 20px; --ds-rd-on: 6.5px;
+}
+.ds-radio__ring {
+  flex-shrink: 0; box-sizing: border-box; width: var(--ds-rd); height: var(--ds-rd); border-radius: 50%;
+  border: 1.5px solid var(--border-emphasized); background: var(--white); transition: border-width .1s;
+}
+.ds-radio:has(> input:checked) .ds-radio__ring, .ds-radio.is-checked .ds-radio__ring { border: var(--ds-rd-on) solid var(--blue-solid); }
+.ds-radio:has(> input:focus-visible) .ds-radio__ring { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.ds-radio.is-invalid .ds-radio__ring { border-color: var(--border-error); }   /* 피그마에 없음: Checkbox invalid와 같은 규칙 */
+.ds-radio.is-disabled, .ds-radio:has(> input:disabled) { opacity: .5; cursor: not-allowed; }
+/* 크기: sm 16 · 15px / md 20 · 16px(기본) / lg 24 · 18px */
+.ds-radio--sm { --ds-rd: 16px; --ds-rd-on: 5px; font-size: 15px; }
+.ds-radio--lg { --ds-rd: 24px; --ds-rd-on: 7.5px; font-size: 18px; }
+.ds-radio-group { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.ds-radio-group--col { flex-direction: column; }
+
+
+/* =====================================================================
+   Switch — figma 513:2010 「Switch」 513:2040
+   실서버: 홈 「진행 중인 평가 보기」 — 40×20 · 켜짐 #365eef · 꺼짐 #dde1e8 · 손잡이 16 흰색 그림자 sm (피그마와 같음)
+   ===================================================================== */
+.ds-switch {
+  display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; position: relative;
+  color: var(--text-default); font-size: 15px; line-height: 1.25; font-weight: 500; cursor: pointer;
+  --ds-sw-w: 40px; --ds-sw-h: 20px;
+}
+.ds-switch__track {
+  position: relative; flex-shrink: 0; width: var(--ds-sw-w); height: var(--ds-sw-h);
+  border-radius: var(--radius-full); background: var(--gray-200); transition: background-color .15s;
+}
+.ds-switch__track::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: calc(var(--ds-sw-h) - 4px); height: calc(var(--ds-sw-h) - 4px); border-radius: 50%;
+  background: var(--white); box-shadow: var(--shadow-sm); transition: transform .15s;
+}
+.ds-switch:has(> input:checked) .ds-switch__track, .ds-switch.is-checked .ds-switch__track { background: var(--blue-solid); }
+.ds-switch:has(> input:checked) .ds-switch__track::after, .ds-switch.is-checked .ds-switch__track::after { transform: translateX(calc(var(--ds-sw-w) - var(--ds-sw-h))); }
+.ds-switch:has(> input:focus-visible) .ds-switch__track { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.ds-switch.is-disabled, .ds-switch:has(> input:disabled) { opacity: .5; cursor: not-allowed; }
+/* 크기: xs 24×12 / sm 32×16 / md 40×20(기본) / lg 48×24 */
+.ds-switch--xs { --ds-sw-w: 24px; --ds-sw-h: 12px; font-size: 13px; }
+.ds-switch--sm { --ds-sw-w: 32px; --ds-sw-h: 16px; font-size: 14px; }
+.ds-switch--lg { --ds-sw-w: 48px; --ds-sw-h: 24px; font-size: 16px; }
+
+
+/* =====================================================================
+   Tabs — 세 가지
+   (1) 밑줄 탭 .ds-tabs: 피그마 Components엔 없음 → 실서버 /teachers/project-templates 「평가계획 목록 | 평가계획 자료실」
+       높이 56 · 안쪽 0 16 · 16px 600(켜짐·꺼짐 같음) · 켜짐 #416bff + 밑줄 2px · 꺼짐 #545454(→ #52525b)
+   (2) 버튼 탭(세그먼트) .ds-seg: figma 「Tabs/Button」 4560:23627 · 예시 「Tabs/FeedbackType」 5606:13690
+   (3) 꽉 찬 탭 .ds-tabs--solid: figma 「Tabs」 4021:24302 (필터 탭, 켜짐 = 파랑 바탕 흰 글자)
+   켜진 탭은 굵기를 바꾸지 않는다(색 · 밑줄 · 바탕만).
+   ===================================================================== */
+.ds-tabs { display: flex; align-items: stretch; gap: 0; background: var(--white); }
+.ds-tabs--line { border-bottom: 1px solid var(--border-default); }   /* 밑에 회색 줄을 깔 때 */
+.ds-tab {
+  box-sizing: border-box; height: 56px; padding: 0 16px; gap: 6px;
+  border-bottom: 2px solid transparent; color: var(--text-muted); /* 실서버 #545454 */
+  font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer; text-decoration: none;
+}
+.ds-tabs--line .ds-tab { margin-bottom: -1px; }
+.ds-tab:hover { color: var(--text-default); }
+.ds-tab.is-active, .ds-tab[aria-selected=true] { color: var(--blue-500); border-bottom-color: var(--blue-500); }
+.ds-tab:disabled, .ds-tab.is-disabled { opacity: .5; cursor: not-allowed; }
+.ds-tab__count { font-weight: 600; }
+.ds-tabs--sm .ds-tab { height: 44px; padding: 0 12px; font-size: 15px; }
+/* (3) 꽉 찬 탭 */
+.ds-tabs--solid { background: transparent; }
+.ds-tabs--solid .ds-tab { height: 44px; padding: 0 8px; border: 0; flex: 1; min-width: 0; color: var(--text-muted); }
+.ds-tabs--solid .ds-tab:hover { color: var(--blue-solid); }
+.ds-tabs--solid .ds-tab.is-active, .ds-tabs--solid .ds-tab[aria-selected=true] { background: var(--blue-solid); color: var(--white); box-shadow: var(--shadow-sm); }
+
+/* (2) 버튼 탭(세그먼트): 회색 틀 안에 붙여 놓는다. 흰 바탕 위에 틀 없이 두지 말 것 (피그마 설명) */
+.ds-seg { display: inline-flex; align-items: center; padding: 4px; gap: 0; border-radius: var(--radius-md); background: var(--bg-muted); }
+.ds-seg--full { display: flex; }
+.ds-seg--full .ds-seg__item { flex: 1; }
+.ds-seg__item {
+  gap: 8px; box-sizing: border-box; height: 35px; padding: 0 16px; border-radius: var(--radius-sm);
+  color: var(--text-muted); font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.ds-seg__item svg, .ds-seg__item i { width: 16px; height: 16px; }
+.ds-seg__item:hover:not(.is-active) { color: var(--text-default); }
+.ds-seg__item.is-active, .ds-seg__item[aria-selected=true] { background: var(--white); color: var(--blue-700); box-shadow: var(--shadow-xs); }
+.ds-seg--neutral .ds-seg__item.is-active { color: var(--text-default); }   /* FeedbackType: 켜짐 글자 #18181b (굵기는 그대로) */
+.ds-seg--sm .ds-seg__item { height: 30px; padding: 0 12px; font-size: 14px; border-radius: var(--radius-xs); }
+.ds-seg--lg .ds-seg__item { height: 40px; }                                  /* FeedbackType 높이 40 */
+
+
+/* =====================================================================
+   Table — 피그마 「테이블」 590:6651은 아이스박스(옛 값) → 실서버 /teachers/schools/classrooms 표를 기준으로 함
+   실서버: 둘레 1px #dde1e8(box-shadow) · 모서리 8 · 머리줄 #f6f7f9 · th 15px 500 · td 16px 500 · 안쪽 12 · 가운데 정렬 · 줄 1px #dde1e8
+   칸 너비는 토큰 「Size / Table」(--table-col-*)을 쓴다.
+   ===================================================================== */
+.ds-table-wrap { border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--border-default); overflow: hidden; background: var(--white); }
+.ds-table { width: 100%; border-collapse: separate; border-spacing: 0; color: var(--text-default); font-variant-numeric: tabular-nums; }
+.ds-table th, .ds-table td { padding: 12px; text-align: center; vertical-align: middle; border-bottom: 1px solid var(--border-default); }
+.ds-table thead th { background: var(--bg-subtle); font-size: 15px; line-height: 1.25; font-weight: 500; white-space: nowrap; }
+.ds-table tbody td { font-size: 16px; line-height: 1.45; font-weight: 500; }   /* 실서버 23.26px ≈ 1.45 */
+.ds-table tbody tr:last-child td { border-bottom: 0; }
+.ds-table .is-left { text-align: left; }
+.ds-table .is-right { text-align: right; }
+.ds-table td.is-text { text-align: left; font-weight: 400; line-height: 1.55; }  /* 문장이 들어가는 칸 (긴 글은 1.7) */
+.ds-table td.is-muted { color: var(--text-muted); }
+.ds-table__sort { display: inline-flex; vertical-align: middle; margin-left: 4px; color: var(--text-muted); }
+.ds-table__sort svg, .ds-table__sort i { width: 14px; height: 14px; }
+.ds-table--sm th, .ds-table--sm td { padding: 8px 12px; }
+.ds-table--sm tbody td { font-size: 15px; }
+/* 칸 너비 (Theme 「Size / Table」) */
+.ds-col-icon { width: var(--table-col-icon); }
+.ds-col-xs { width: var(--table-col-xs); }
+.ds-col-sm { width: var(--table-col-sm); }
+.ds-col-md { width: var(--table-col-md); }
+.ds-col-lg { width: var(--table-col-lg); }
+/* 표 안 빈 상태 한 칸 */
+.ds-table td.ds-table__empty { padding: 48px 12px; }
+
+
+/* =====================================================================
+   Badge — figma 1531:11732 「Badge」 506:1758
+   실서버: 리포트 「체험 만료」 — 13px 500 · 높이 20 · 안쪽 2 6 · 모서리 6 · 회색 바탕 + 안쪽 1px 테두리 (피그마 sm surface와 같음)
+   Tag(스토리북)와 비슷하지만 모서리 6 · 크기 단계가 다르다. 상태 · 분류 표시는 Badge, 지울 수 있는 칩은 Tag.
+   ===================================================================== */
+.ds-badge {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; vertical-align: middle;
+  box-sizing: border-box; height: 20px; padding: 0 6px; border-radius: var(--radius-md);
+  background: var(--ds-c-subtle); color: var(--ds-c-fg); box-shadow: inset 0 0 0 1px var(--ds-c-muted);
+  font-size: 13px; line-height: 1.25; font-weight: 500; white-space: nowrap;
+}
+.ds-badge svg, .ds-badge i { width: 12px; height: 12px; flex-shrink: 0; }
+/* 모양: surface(기본, 실서버) · subtle · outline · solid */
+.ds-badge--subtle  { box-shadow: none; }
+.ds-badge--outline { background: transparent; }
+.ds-badge--solid   { background: var(--ds-c-solid); color: var(--white); box-shadow: none; }
+/* 크기: xs 18 · 12px / sm 20 · 13px(기본) / md 24 · 14px / lg 28 · 14px */
+.ds-badge--xs { height: 18px; padding: 0 4px; font-size: 12px; }
+.ds-badge--md { height: 24px; padding: 0 8px; font-size: 14px; }
+.ds-badge--md svg, .ds-badge--md i { width: 14px; height: 14px; }
+.ds-badge--lg { height: 28px; padding: 0 8px; font-size: 14px; }
+.ds-badge--lg svg, .ds-badge--lg i { width: 16px; height: 16px; }
+.ds-badge--pill { border-radius: var(--radius-full); }
+
+
+/* =====================================================================
+   Pagination — figma 545:505 「Pagination」 2021:4370
+   실서버: /teachers/helps/notices — 칸 40×40 · 모서리 6 · 15px 500 · 숫자 #3151c4 · 지금 쪽 = 테두리 1px #ccdfff · 사이 8
+   (피그마: 14px #27272a · 모서리 4 · 안쪽 16)
+   ===================================================================== */
+.ds-pagination { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ds-page {
+  box-sizing: border-box; min-width: 40px; height: 40px; padding: 0 8px;
+  border: 1px solid transparent; border-radius: var(--radius-md);
+  color: var(--blue-700); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.ds-page:hover:not(.is-current):not(:disabled) { background: var(--blue-100); } /* 피그마 hover 칸 #e8f1ff */
+.ds-page.is-current, .ds-page[aria-current=page] { border-color: var(--blue-200); cursor: default; }
+.ds-page--nav { color: var(--text-default); }
+.ds-page--nav svg, .ds-page--nav i { width: 16px; height: 16px; }
+.ds-page:disabled { opacity: .5; cursor: not-allowed; }
+.ds-page--ellipsis { color: var(--text-default); cursor: default; }
+.ds-page--ellipsis:hover { background: none !important; }
+.ds-pagination__status { color: var(--gray-800); font-size: 16px; font-weight: 500; margin: 0 8px; } /* 모바일 「1 / 10」 */
+.ds-pagination--sm .ds-page { min-width: 36px; height: 36px; font-size: 14px; }
+
+
+/* =====================================================================
+   Menu (드롭다운 메뉴) — figma 497:2220 「Menu」 · dropdown 497:2272 · Menu/ItemText 2531:8894 · Menu/GroupLabel 2531:8907
+   실서버에서 대조 못 함(누르면 열리는 메뉴라 이번엔 열지 않음).
+   ===================================================================== */
+.ds-menu {
+  box-sizing: border-box; min-width: 128px; padding: 6px; display: flex; flex-direction: column;
+  border-radius: var(--radius-sm); background: var(--white); box-shadow: var(--shadow-lg);
+}
+.ds-menu-anchor { position: relative; display: inline-block; }
+.ds-menu-anchor > .ds-menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; display: none; }
+.ds-menu-anchor > .ds-menu--right { left: auto; right: 0; }
+.ds-menu-anchor.is-open > .ds-menu { display: flex; }
+.ds-menu__item {
+  justify-content: flex-start; gap: 10px; box-sizing: border-box; width: 100%; height: 32px; padding: 0 8px;
+  border-radius: var(--radius-xs); color: var(--text-default); font-size: 14px; font-weight: 500;
+  white-space: nowrap; text-align: left; cursor: pointer; text-decoration: none;
+}
+.ds-menu__item svg, .ds-menu__item i { width: 16px; height: 16px; flex-shrink: 0; }
+.ds-menu__item:hover, .ds-menu__item.is-hover { background: var(--bg-subtle); }
+.ds-menu__item:disabled, .ds-menu__item.is-disabled { opacity: .5; cursor: not-allowed; background: none; }
+.ds-menu__item--danger { color: var(--red-solid); }
+.ds-menu__group { display: flex; align-items: center; height: 32px; padding: 0 8px; color: var(--text-muted); font-size: 13px; line-height: 1.25; font-weight: 500; }
+.ds-menu__sep { height: 1px; margin: 4px -6px; background: var(--border-default); }
+/* 크기: xs 24 · sm 32(기본) · md 32 · 15px · 모서리 6 */
+.ds-menu--xs .ds-menu__item { height: 24px; }
+.ds-menu--md .ds-menu__item { padding: 0 10px; font-size: 15px; border-radius: var(--radius-md); }
+
+
+/* =====================================================================
+   Toast — figma 596:7490 「Toast」 596:7501
+   실서버 대조값 = 목업 #ckToast(output/school_students_2026_v1_261111.html):
+   아래 가운데 16px · 안쪽 16 24 16 16 · 모서리 4 · 14px 500 / 20px · 성공 #16a34a · 오류 #dc2626 · 흰 글자 · 왼쪽 아이콘 20
+   입력칸에 묶이지 않은 결과에만 쓴다(입력 오류는 칸 아래 빨간 한 줄).
+   ===================================================================== */
+.ds-toast-region {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2147483600;
+  display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; pointer-events: none;
+  width: max-content; max-width: calc(100vw - 32px);
+}
+.ds-toast {
+  display: flex; align-items: flex-start; gap: 12px; box-sizing: border-box;
+  min-width: 320px; max-width: min(560px, calc(100vw - 32px)); padding: 16px 24px 16px 16px;
+  border-radius: var(--radius-sm); background: var(--white); color: var(--text-default);
+  box-shadow: 0 0 1px rgba(24, 24, 27, .3), 0 20px 25px -5px rgba(0, 0, 0, .1), 0 8px 10px -6px rgba(0, 0, 0, .1);
+  font-size: 14px; line-height: 20px; font-weight: 500; word-break: keep-all; pointer-events: auto;
+}
+.ds-toast__icon { display: flex; flex-shrink: 0; }
+.ds-toast__icon svg, .ds-toast__icon i { width: 20px; height: 20px; }
+.ds-toast__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ds-toast__title { font-weight: 500; }
+.ds-toast__desc { font-weight: 400; line-height: 1.55; opacity: .9; }
+.ds-toast__action {
+  align-self: center; flex-shrink: 0; height: 36px; padding: 0 12px; border: 1px solid currentColor;
+  border-radius: var(--radius-sm); font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.ds-toast--success { background: var(--ds-toast-success); color: var(--white); box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1); }
+.ds-toast--error   { background: var(--ds-toast-error);   color: var(--white); box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1); }
+.ds-toast--warning { background: var(--ds-toast-warning); color: var(--white); box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1); }
+.ds-toast--loading .ds-toast__icon { color: var(--blue-solid); }
+.ds-toast--loading .ds-spinner { width: 20px; height: 20px; }
+/* 나타나기 · 사라지기 (JS로 .is-on을 붙였다 뗀다). 캡처용으로 계속 보이게 하려면 처음부터 .is-on */
+.ds-toast-region .ds-toast { opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .3s; }
+.ds-toast-region .ds-toast.is-on { opacity: 1; transform: none; }
+
+
+/* =====================================================================
+   FileUpload — figma 501:1796 「FileUpload」
+   올리기 버튼 = .ds-btn.ds-btn--outline-gray + upload 아이콘 (Multiple_files 505:1983)
+   파일 한 줄 .ds-file (FileUpload/Item 2694:23498) · 미리보기 칸 .ds-file-thumb · 끌어 놓는 칸 .ds-dropzone (6295:14260)
+   실서버에서 대조 못 함(과제물 올리기 화면은 이번 대조 범위 밖).
+   ===================================================================== */
+.ds-file-list { display: flex; flex-direction: column; gap: 12px; }
+.ds-file {
+  display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 52px;
+  padding: 12px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--white);
+}
+.ds-file__icon { display: flex; flex-shrink: 0; color: var(--text-default); }
+.ds-file__icon svg, .ds-file__icon i { width: 20px; height: 20px; }
+.ds-file__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ds-file__name { color: var(--gray-800); font-size: 15px; line-height: 1.25; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ds-file__size { color: var(--text-muted); font-size: 12px; line-height: 1.25; font-weight: 400; } /* 짧은 표시라 12px 허용 */
+.ds-file__remove { flex-shrink: 0; width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--bg-emphasized); color: var(--text-default); cursor: pointer; }
+.ds-file__remove svg, .ds-file__remove i { width: 12px; height: 12px; }
+.ds-file__remove:hover { background: var(--gray-300); }
+.ds-file__thumb { flex-shrink: 0; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--white); }
+.ds-file__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ds-file--thumb { border-radius: var(--radius-md); }
+.ds-file--thumb .ds-file__name { font-size: 16px; }
+.ds-file.is-invalid { border-color: var(--border-error); }
+/* 이미지 미리보기 칸 120 + 오른쪽 위 검정 지우기 */
+.ds-file-thumb { position: relative; width: 120px; height: 120px; box-sizing: border-box; padding: 8px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--white); }
+.ds-file-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ds-file-thumb .ds-file__remove { position: absolute; top: -10px; right: -8px; width: 18px; height: 18px; border-radius: var(--radius-xs); background: var(--gray-900); color: var(--white); }
+.ds-file-thumb .ds-file__remove svg, .ds-file-thumb .ds-file__remove i { width: 14px; height: 14px; }
+/* 끌어 놓는 칸 */
+.ds-dropzone {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  box-sizing: border-box; width: 100%; padding: 49px 26px; text-align: center;
+  border: 2px dashed var(--blue-200); border-radius: var(--radius-md); background: var(--white);
+  color: var(--text-muted); cursor: pointer; transition: background-color .15s, border-color .15s;
+}
+.ds-dropzone svg, .ds-dropzone i { width: 20px; height: 20px; color: var(--text-default); }
+.ds-dropzone__text { display: flex; flex-direction: column; gap: 4px; }
+.ds-dropzone__title { font-size: 15px; line-height: 1.25; font-weight: 500; }
+.ds-dropzone__hint { font-size: 14px; line-height: 1.25; font-weight: 500; }
+.ds-dropzone:hover, .ds-dropzone.is-drag { background: var(--bg-info); border-color: var(--blue-300); }
+.ds-dropzone.is-disabled { opacity: .5; cursor: not-allowed; background: var(--white); border-color: var(--blue-200); }
+.ds-dropzone.is-invalid { border-color: var(--border-error); }
+
+
+/* =====================================================================
+   Empty state — figma 아이스박스 「Empty state」 556:3427 (EmptyState_default 556:3433)
+   그림(empty_class 180×120)은 피그마 그림 파일이라 여기서는 자리만(.ds-empty__art에 <img>를 넣는다).
+   그림이 없으면 회색 동그라미 아이콘(.ds-empty__icon, 표 안 빈 상태 모양).
+   ===================================================================== */
+.ds-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 120px 28px; text-align: center; }
+.ds-empty__art { width: 180px; height: 120px; }
+.ds-empty__art img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ds-empty__icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--bg-muted); color: var(--text-muted); }
+.ds-empty__icon svg, .ds-empty__icon i { width: 20px; height: 20px; }
+.ds-empty__text { display: flex; flex-direction: column; gap: 8px; }
+.ds-empty__title { margin: 0; color: var(--text-default); font-size: 18px; line-height: 1.25; font-weight: 600; word-break: keep-all; }
+.ds-empty__desc { margin: 0; color: var(--text-default); font-size: 15px; line-height: 1.55; font-weight: 400; word-break: keep-all; }
+.ds-empty__actions { display: flex; gap: 12px; }
+.ds-empty--sm { gap: 12px; padding: 48px 20px; }
+.ds-empty--sm .ds-empty__title { font-size: 15px; font-weight: 600; }
+.ds-empty--sm .ds-empty__desc { font-size: 14px; color: var(--text-muted); } /* 피그마 표 안 13px → 문장이라 14px */
+
+
+/* =====================================================================
+   Progress — figma 602:1856 「ProgressBar」 602:2148
+   outline(기본): 회색 바탕 #f1f3f5 + 안쪽 1px 옅은 테두리 · subtle: 파랑 옅은 바탕 #ccdfff + 채움 72%
+   채운 정도는 style="--ds-pg:40%"
+   ===================================================================== */
+.ds-progress { display: flex; align-items: center; gap: 20px; --ds-pg-h: 10px; --ds-pg: 0%; }
+.ds-progress__track {
+  position: relative; flex: 1; min-width: 60px; height: var(--ds-pg-h); overflow: hidden;
+  border-radius: var(--radius-xs); background: var(--bg-muted); box-shadow: var(--shadow-inset);
+}
+.ds-progress__track::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--ds-pg); background: var(--blue-solid); }
+.ds-progress__value { flex-shrink: 0; color: var(--text-default); font-size: 15px; line-height: 1.25; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ds-progress--subtle .ds-progress__track { background: var(--blue-200); box-shadow: none; }
+.ds-progress--subtle .ds-progress__track::before { opacity: .72; }
+/* 크기: xs 6 · 12px / sm 8 · 14px / md 10(기본) · 15px / lg 12 · 15px */
+.ds-progress--xs { --ds-pg-h: 6px; }
+.ds-progress--xs .ds-progress__value { font-size: 12px; }
+.ds-progress--sm { --ds-pg-h: 8px; }
+.ds-progress--sm .ds-progress__value { font-size: 14px; }
+.ds-progress--lg { --ds-pg-h: 12px; }

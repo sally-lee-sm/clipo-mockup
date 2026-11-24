@@ -1,0 +1,466 @@
+/* 2026-11-13 올립과 정한 것(ds/theme_compare.md 「정한 것」): 실서버 우선 · 본문 #18181b · 설명 #52525b(실서버 확인) · 채움 버튼 #365eef · 테두리 #dde1e8/#c7cbd3 · 12·13px은 짧은 표시만 · 줄간격 1.25/1.55/1.7 · 위험 빨강 개발 값 */
+/*
+ * CLIPO 디자인 토큰
+ * 출처: 줄리 CLIPO Design System v2.0 (Figma PlsKgJM0vqIMRW61syeiSo) 「Theme」 페이지 21:3011
+ * 추출: 2026-11-13. Figma에 있는 값만 옮김. 새로 만든 값 없음.
+ * 값 기준: 스와치에 실제로 묶인 변수값. 스와치 옆 글자(라벨)와 다르면 주석으로 남김.
+ * 비교·정할 것: ds/theme_compare.md
+ */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css');
+
+:root {
+  /* ── 글꼴 ───────────────────────────── */
+  --font-family: 'Pretendard GOV', sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-size-g1: 52px;
+  --font-size-g2: 48px;
+  --font-size-g3: 44px;
+  --font-size-g4: 40px;
+  --font-size-g5: 36px;
+  --font-size-g6: 32px;
+  --font-size-g7: 28px;
+  --font-size-g8: 26px;
+  --font-size-t1: 24px;
+  --font-size-t2: 22px;
+  --font-size-t3: 20px;
+  --font-size-t4: 18px;
+  --font-size-b1: 16px;
+  --font-size-b2: 15px;
+  --font-size-b3: 14px;
+  --font-size-c1: 13px;
+  --font-size-c2: 12px;
+  --line-height-heading: 1.35;  /* G */
+  --line-height-compact: 1.25;  /* *_compact: 한 줄 */
+  --line-height-default: 1.55;  /* 문장 */
+  --line-height-wide: 1.7;      /* *_wide: 채점 근거 · 피드백처럼 긴 글 */
+
+  /* ── 원시 색 (Primitive token) ─────── */
+  --white: #ffffff;
+  --black: #000000;
+  --gray-50: #f6f7f9;
+  --gray-100: #f1f3f5;
+  --gray-200: #dde1e8;
+  --gray-300: #c7cbd3;
+  --gray-400: #a1a1aa;
+  --gray-500: #71717a;
+  --gray-600: #52525b;
+  --gray-700: #3f3f46;
+  --gray-800: #27272a;
+  --gray-900: #18181b;
+  --gray-950: #111111;
+
+  --blue-50: #f4f8ff;
+  --blue-100: #e8f1ff;  /* 스와치 글자는 #E9F2FF, 변수값은 #e8f1ff */
+  --blue-200: #ccdfff;
+  --blue-300: #a3c3ff;
+  --blue-400: #6e95ff;
+  --blue-500: #416bff;
+  --blue-600: #365eef;
+  --blue-700: #3151c4;
+  --blue-800: #233d96;
+  --blue-900: #1d2f6f;
+  --blue-950: #182140;
+
+  --red-50: #fff3f4;
+  --red-100: #ffebeb;  /* 스와치 글자는 #FEE2E2, 변수값은 #ffebeb */
+  --red-200: #fecaca;  /* 스와치 글자는 #FFBDC2, 변수값은 #fecaca */
+  --red-300: #fc9ba2;
+  --red-400: #f57a84;
+  --red-500: #f2525f;
+  --red-600: #d23a47;
+  --red-700: #ab303a;
+  --red-800: #85252d;
+  --red-900: #651d22;
+  --red-950: #3c0f12;
+
+  --green-50: #eefcf4;
+  --green-100: #dff8eb;
+  --green-200: #bcedd3;
+  --green-300: #93e3b9;
+  --green-400: #54c88b;
+  --green-500: #1ab864;
+  --green-600: #319d64;
+  --green-700: #27724b;
+  --green-800: #1e593a;
+  --green-900: #17442c;
+  --green-950: #122f20;
+
+  --teal-50: #f0fdfa;
+  --teal-100: #ccfbf1;
+  --teal-200: #99f6e4;
+  --teal-300: #5eead4;
+  --teal-400: #2dd4bf;
+  --teal-500: #14b8a6;
+  --teal-600: #0d9488;
+  --teal-700: #0c5d56;
+  --teal-800: #114240;
+  --teal-900: #032726;
+  --teal-950: #021716;
+
+  --orange-50: #fff7ed;
+  --orange-100: #ffedd5;
+  --orange-200: #fed7aa;
+  --orange-300: #fdba74;
+  --orange-400: #fb923c;
+  --orange-500: #f97316;
+  --orange-600: #ea580c;
+  --orange-700: #92310a;
+  --orange-800: #6c2710;
+  --orange-900: #3b1106;
+  --orange-950: #220a04;
+
+  --yellow-50: #fefce8;
+  --yellow-100: #fef9c3;
+  --yellow-200: #fef08a;
+  --yellow-300: #fde047;
+  --yellow-400: #facc15;
+  --yellow-500: #eab308;
+  --yellow-600: #ca8a04;
+  --yellow-700: #845209;
+  --yellow-800: #713f12;
+  --yellow-900: #422006;
+  --yellow-950: #281304;
+
+  --purple-50: #f3edff;
+  --purple-100: #ebdfff;
+  --purple-200: #d5bfff;
+  --purple-300: #b793f9;
+  --purple-400: #9f6cff;
+  --purple-500: #8548f8;
+  --purple-600: #6f34db;
+  --purple-700: #5d26c4;
+  --purple-800: #4a2492;
+  --purple-900: #3c1c78;
+  --purple-950: #210d48;
+
+  --cyan-50: #ecfeff;
+  --cyan-100: #cffafe;
+  --cyan-200: #a5f3fc;
+  --cyan-300: #67e8f9;
+  --cyan-400: #22d3ee;
+  --cyan-500: #06b6d4;
+  --cyan-600: #0891b2;
+  --cyan-700: #0e7490;
+  --cyan-800: #155e75;
+  --cyan-900: #164e63;
+  --cyan-950: #083344;
+
+  --pink-50: #fdf2f8;
+  --pink-100: #fce7f3;
+  --pink-200: #fbcfe8;
+  --pink-300: #f9a8d4;
+  --pink-400: #f472b6;
+  --pink-500: #ec4899;
+  --pink-600: #db2777;
+  --pink-700: #be185d;
+  --pink-800: #9d174d;
+  --pink-900: #831843;
+  --pink-950: #500724;
+
+  --skyblue-50: #f0f9ff;
+  --skyblue-100: #e0f2fe;
+  --skyblue-200: #bae6fd;
+  --skyblue-300: #7dd3fc;
+  --skyblue-400: #38bdf8;
+  --skyblue-500: #0ea5e9;
+  --skyblue-600: #0284c7;
+  --skyblue-700: #0369a1;
+  --skyblue-800: #075985;
+  --skyblue-900: #0c4a6e;
+  --skyblue-950: #082f49;
+
+  /* ── 시맨틱: 배경 (bg) ──────────────── */
+  --bg-layout: #f3f5f9;      /* 라벨은 #EFF1F5, 변수 대체값은 #f3f5f9 */
+  --bg-subtle: var(--gray-50);
+  --bg-muted: var(--gray-100);
+  --bg-emphasized: var(--gray-200);
+  --bg-inverted: var(--black);
+  --bg-panel: var(--white);
+  --bg-error: var(--red-50);
+  --bg-warning: var(--orange-50);  /* 라벨은 red-50으로 잘못 적힘, 묶인 변수는 orange-50 */
+  --bg-success: var(--green-50);
+  --bg-info: var(--blue-50);
+
+  /* ── 시맨틱: 테두리 (border) ────────── */
+  --border-default: var(--gray-200);  /* 스와치 이름 'border'. 일부 프레임의 변수 대체값은 아직 #d9d9d9 */
+  --border-muted: var(--gray-100);
+  --border-subtle: var(--gray-50);
+  --border-emphasized: var(--gray-300);  /* 일부 변수 대체값은 #9e9e9e */
+  --border-inverted: var(--gray-800);
+  --border-error: var(--red-500);
+  --border-warning: var(--orange-500);
+  --border-success: var(--green-500);  /* Figma 스와치 이름은 'green' */
+  --border-info: var(--blue-500);
+
+  /* ── 시맨틱: 글자 (fg) ──────────────── */
+  --text-default: var(--gray-900);  /* colors/fg/default */
+  --text-muted: var(--gray-600);    /* colors/fg/muted */
+  --text-subtle: var(--gray-400);   /* colors/fg/subtle. 일부 변수 대체값은 #666 · #b3b6bd로 섞여 있음 */
+  --text-inverted: #f8f8f8;         /* tokens/gray/50 (라벨은 gray-50) */
+  --text-error: var(--red-500);
+  --text-warning: var(--orange-600);
+  --text-success: var(--green-600);
+  --text-info: var(--blue-600);
+
+  /* ── 시맨틱: 색 묶음 (contrast · fg · subtle · muted · emphasized · solid · focusring · border) */
+  --gray-contrast: var(--white);
+  --gray-fg: var(--gray-800);
+  --gray-subtle: var(--gray-100);
+  --gray-muted: var(--gray-200);
+  --gray-emphasized: var(--gray-300);
+  --gray-solid: var(--gray-900);
+  --gray-focusring: var(--gray-400);
+  --gray-border: var(--gray-300);
+
+  --blue-contrast: var(--white);
+  --blue-fg: var(--blue-700);
+  --blue-subtle: var(--blue-100);
+  --blue-muted: var(--blue-200);
+  --blue-emphasized: var(--blue-300);
+  --blue-solid: var(--blue-600);
+  --blue-focusring: var(--blue-600);
+  --blue-border: var(--blue-500);
+
+  --red-contrast: var(--white);
+  --red-fg: #ab303a;  /* 2026-11-13: 개발 테마 red.fg = red.700 (피그마 묶인 값 #ed4458과 달라 개발 값 사용) */
+  --red-subtle: var(--red-100);
+  --red-muted: var(--red-200);
+  --red-emphasized: #f96173;  /* 라벨은 500이지만 묶인 변수는 tokens/red/500(#f96173) */
+  --red-solid: #d23a47;  /* 2026-11-13: 개발 테마 red.solid = red.600 */
+  --red-focusring: #f2525f;  /* 2026-11-13: 개발 테마 red.focusRing = red.500 */
+  --red-border: var(--red-500);
+
+  --orange-contrast: var(--white);
+  --orange-fg: var(--orange-700);
+  --orange-subtle: var(--orange-100);
+  --orange-muted: var(--orange-200);
+  --orange-emphasized: var(--orange-300);
+  --orange-solid: var(--orange-600);
+  --orange-focusring: var(--orange-600);
+  --orange-border: var(--orange-500);
+
+  --yellow-contrast: var(--white);
+  --yellow-fg: var(--yellow-900);  /* 라벨은 600이지만 묶인 변수는 yellow/900 */
+  --yellow-subtle: var(--yellow-100);
+  --yellow-muted: var(--yellow-200);
+  --yellow-emphasized: var(--yellow-300);
+  --yellow-solid: var(--yellow-600);
+  --yellow-focusring: var(--yellow-600);
+  --yellow-border: var(--yellow-500);
+
+  --green-contrast: var(--white);
+  --green-fg: var(--green-700);
+  --green-subtle: var(--green-100);
+  --green-muted: var(--green-200);
+  --green-emphasized: var(--green-300);
+  --green-solid: var(--green-600);
+  --green-focusring: var(--green-600);
+  --green-border: var(--green-500);
+
+  --teal-contrast: var(--white);
+  --teal-fg: var(--teal-700);
+  --teal-subtle: var(--teal-100);
+  --teal-muted: var(--teal-200);
+  --teal-emphasized: var(--teal-300);
+  --teal-solid: var(--teal-600);
+  --teal-focusring: var(--teal-600);
+  --teal-border: var(--teal-500);
+
+  --purple-contrast: var(--white);
+  --purple-fg: var(--purple-700);
+  --purple-subtle: var(--purple-100);
+  --purple-muted: var(--purple-200);
+  --purple-emphasized: var(--purple-300);
+  --purple-solid: var(--purple-600);
+  --purple-focusring: var(--purple-600);
+  --purple-border: var(--purple-500);
+
+  --cyan-contrast: var(--white);
+  --cyan-fg: var(--cyan-700);  /* 시맨틱 프레임의 변수 대체값은 #0c5c72. 원시 cyan-700(#0e7490)과 다름 */
+  --cyan-subtle: var(--cyan-100);
+  --cyan-muted: var(--cyan-200);
+  --cyan-emphasized: var(--cyan-300);
+  --cyan-solid: var(--cyan-600);
+  --cyan-focusring: var(--cyan-600);
+  --cyan-border: var(--cyan-500);
+
+  --pink-contrast: var(--white);
+  --pink-fg: var(--pink-700);
+  --pink-subtle: var(--pink-100);
+  --pink-muted: var(--pink-200);
+  --pink-emphasized: var(--pink-300);
+  --pink-solid: var(--pink-600);
+  --pink-focusring: var(--pink-600);
+  --pink-border: var(--pink-500);
+
+  --skyblue-contrast: var(--white);
+  --skyblue-fg: var(--skyblue-700);
+  --skyblue-subtle: var(--skyblue-100);
+  --skyblue-muted: var(--skyblue-200);
+  --skyblue-emphasized: var(--skyblue-300);
+  --skyblue-solid: var(--skyblue-600);
+  --skyblue-focusring: var(--skyblue-600);
+  --skyblue-border: var(--skyblue-500);
+
+  /* ── 간격 (Size/Spacing) 이름 = Figma 단계, 0-5 = 0.5 ── */
+  --spacing-0-5: 2px;
+  --spacing-1: 4px;
+  --spacing-1-5: 6px;
+  --spacing-2: 8px;
+  --spacing-2-5: 10px;
+  --spacing-3: 12px;
+  --spacing-3-5: 14px;
+  --spacing-4: 16px;
+  --spacing-4-5: 18px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-7: 28px;
+  --spacing-8: 32px;
+  --spacing-9: 36px;
+  --spacing-10: 40px;
+  --spacing-11: 44px;
+  --spacing-12: 48px;
+  --spacing-14: 56px;
+  --spacing-16: 64px;
+  --spacing-20: 80px;
+  --spacing-24: 96px;
+  --spacing-28: 112px;
+  --spacing-32: 128px;
+  --spacing-36: 144px;
+  --spacing-40: 160px;
+  --spacing-44: 176px;
+  --spacing-48: 192px;
+  --spacing-52: 208px;
+  --spacing-56: 224px;
+  --spacing-60: 240px;
+  --spacing-64: 256px;
+  --spacing-72: 288px;
+  --spacing-80: 320px;
+  --spacing-96: 384px;
+
+  /* ── 표 칸 너비 (Size/Table) ─────── */
+  /* 새 Table (2026-10-29): 고정 칸은 토큰 하나, 늘어나는 칸 하나만 FILL + 최소 lg */
+  --table-col-icon: 56px;
+  --table-col-xs: 96px;
+  --table-col-sm: 128px;
+  --table-col-md: 160px;
+  --table-col-lg: 200px;
+  /* 옛 Table: 기존 화면 폭 유지용 */
+  --table-col-legacy-icon: 68px;
+  --table-col-legacy-xs: 98px;
+  --table-col-legacy-sm: 128px;
+  --table-col-legacy-md: 168px;
+  --table-col-legacy-lg: 198px;
+
+  /* ── 모서리 (Radii) ────────────────── */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+  --radius-full: 9999px;
+
+  /* ── 그림자 (Shadows) ──────────────── */
+  --shadow-xs: 0 0 1px #09090b1a, 0 1px 2px #09090b33;
+  --shadow-sm: 0 0 1px #2226314d, 0 2px 4px #0000001a;
+  --shadow-md: 0 0 1px #2226314d, 0 4px 8px #0000001a;
+  --shadow-lg: 0 0 1px #2226314d, 0 8px 16px #0000001a;
+  --shadow-xl: 0 0 1px #2226314d, 0 16px 24px #0000001a;
+  --shadow-2xl: 0 0 1px #2226314d, 0 24px 40px #00000029;
+  --shadow-inset: inset 0 0 0 1px #09090b0d;
+  --shadow-inner: 0 0 0 1px var(--blue-solid);
+  /* 커스텀 (Custom_Shadows) */
+  --shadow-makerubric-sm: 0 2px 4px #365eef26;  /* shadow_MakeRubric_sm (채점기준 만들기 입력칸) */
+  --shadow-makerubric-md: 0 3px 6px 3px #365eef40;  /* shadow_MakeRubric_md */
+  --shadow-undercomment-xl: 0 0 1px #2226314d, 0 -16px 24px #0000001a;  /* shadow_UnderComment_xl (아래에서 올라오는 패널) */
+
+  /* ── 브레이크포인트 (미디어쿼리에선 var() 못 씀, 참고값) ── */
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
+
+body { font-family: var(--font-family); color: var(--text-default); }
+
+/* ── 글자 스타일 (Font(Typography)) ──────────────────────
+   이름 = Figma 텍스트 스타일 이름을 소문자 · 하이픈으로. 예) B1_regular → .t-b1-regular
+   G2 · G3 · G5 · G6 · G7 자간은 Figma에서 확인 못 해 비워 둠 (G1 = 0, G4 · G8 = -1%) */
+.t-g1 { font-size: 52px; line-height: 1.35; font-weight: 600; letter-spacing: 0; }
+.t-g2 { font-size: 48px; line-height: 1.35; font-weight: 600; }
+.t-g3 { font-size: 44px; line-height: 1.35; font-weight: 600; }
+.t-g4 { font-size: 40px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+.t-g5 { font-size: 36px; line-height: 1.35; font-weight: 600; }
+.t-g6 { font-size: 32px; line-height: 1.35; font-weight: 600; }
+.t-g7 { font-size: 28px; line-height: 1.35; font-weight: 600; }
+.t-g8 { font-size: 26px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+.t-t1-bold-compact { font-size: 24px; line-height: 1.25; font-weight: 700; }
+.t-t1-bold { font-size: 24px; line-height: 1.55; font-weight: 700; }
+.t-t1-semibold-compact { font-size: 24px; line-height: 1.25; font-weight: 600; }
+.t-t1-semibold { font-size: 24px; line-height: 1.55; font-weight: 600; }
+.t-t1-medium-compact { font-size: 24px; line-height: 1.25; font-weight: 500; }
+.t-t1-medium { font-size: 24px; line-height: 1.55; font-weight: 500; }
+.t-t2-bold-compact { font-size: 22px; line-height: 1.25; font-weight: 700; }
+.t-t2-bold { font-size: 22px; line-height: 1.55; font-weight: 700; }
+.t-t2-semibold-compact { font-size: 22px; line-height: 1.25; font-weight: 600; }
+.t-t2-semibold { font-size: 22px; line-height: 1.55; font-weight: 600; }
+.t-t2-medium-compact { font-size: 22px; line-height: 1.25; font-weight: 500; }
+.t-t2-medium { font-size: 22px; line-height: 1.55; font-weight: 500; }
+.t-t3-bold-compact { font-size: 20px; line-height: 1.25; font-weight: 700; }
+.t-t3-bold { font-size: 20px; line-height: 1.55; font-weight: 700; }
+.t-t3-semibold-compact { font-size: 20px; line-height: 1.25; font-weight: 600; }
+.t-t3-semibold { font-size: 20px; line-height: 1.55; font-weight: 600; }
+.t-t3-medium-compact { font-size: 20px; line-height: 1.25; font-weight: 500; }
+.t-t3-medium { font-size: 20px; line-height: 1.55; font-weight: 500; }
+.t-t4-bold-compact { font-size: 18px; line-height: 1.25; font-weight: 700; }
+.t-t4-bold { font-size: 18px; line-height: 1.55; font-weight: 700; }
+.t-t4-semibold-compact { font-size: 18px; line-height: 1.25; font-weight: 600; }
+.t-t4-semibold { font-size: 18px; line-height: 1.55; font-weight: 600; }
+.t-t4-medium-compact { font-size: 18px; line-height: 1.25; font-weight: 500; }
+.t-t4-medium { font-size: 18px; line-height: 1.55; font-weight: 500; }
+.t-b1-bold-compact { font-size: 16px; line-height: 1.25; font-weight: 700; }
+.t-b1-bold { font-size: 16px; line-height: 1.55; font-weight: 700; }
+.t-b1-semibold-compact { font-size: 16px; line-height: 1.25; font-weight: 600; }
+.t-b1-semibold { font-size: 16px; line-height: 1.55; font-weight: 600; }
+.t-b1-medium-compact { font-size: 16px; line-height: 1.25; font-weight: 500; }
+.t-b1-medium { font-size: 16px; line-height: 1.55; font-weight: 500; }
+.t-b1-regular-compact { font-size: 16px; line-height: 1.25; font-weight: 400; }
+.t-b1-regular { font-size: 16px; line-height: 1.55; font-weight: 400; }
+.t-b1-medium-wide { font-size: 16px; line-height: 1.7; font-weight: 500; }
+.t-b1-regular-wide { font-size: 16px; line-height: 1.7; font-weight: 400; }
+.t-b2-bold-compact { font-size: 15px; line-height: 1.25; font-weight: 700; }
+.t-b2-bold { font-size: 15px; line-height: 1.55; font-weight: 700; }
+.t-b2-semibold-compact { font-size: 15px; line-height: 1.25; font-weight: 600; }
+.t-b2-semibold { font-size: 15px; line-height: 1.55; font-weight: 600; }
+.t-b2-medium-compact { font-size: 15px; line-height: 1.25; font-weight: 500; }
+.t-b2-medium { font-size: 15px; line-height: 1.55; font-weight: 500; }
+.t-b2-regular-compact { font-size: 15px; line-height: 1.25; font-weight: 400; }
+.t-b2-regular { font-size: 15px; line-height: 1.55; font-weight: 400; }
+.t-b2-medium-wide { font-size: 15px; line-height: 1.7; font-weight: 500; }
+.t-b2-regular-wide { font-size: 15px; line-height: 1.7; font-weight: 400; }
+.t-b3-bold-compact { font-size: 14px; line-height: 1.25; font-weight: 700; }
+.t-b3-bold { font-size: 14px; line-height: 1.55; font-weight: 700; }
+.t-b3-semibold-compact { font-size: 14px; line-height: 1.25; font-weight: 600; }
+.t-b3-semibold { font-size: 14px; line-height: 1.55; font-weight: 600; }
+.t-b3-medium-compact { font-size: 14px; line-height: 1.25; font-weight: 500; }
+.t-b3-medium { font-size: 14px; line-height: 1.55; font-weight: 500; }
+.t-b3-regular-compact { font-size: 14px; line-height: 1.25; font-weight: 400; }
+.t-b3-regular { font-size: 14px; line-height: 1.55; font-weight: 400; }
+.t-c1-semibold-compact { font-size: 13px; line-height: 1.25; font-weight: 600; }
+.t-c1-semibold { font-size: 13px; line-height: 1.55; font-weight: 600; }
+.t-c1-medium-compact { font-size: 13px; line-height: 1.25; font-weight: 500; }
+.t-c1-medium { font-size: 13px; line-height: 1.55; font-weight: 500; }
+.t-c1-regular-compact { font-size: 13px; line-height: 1.25; font-weight: 400; }
+.t-c1-regular { font-size: 13px; line-height: 1.55; font-weight: 400; }
+.t-c2-semibold-compact { font-size: 12px; line-height: 1.25; font-weight: 600; }
+.t-c2-semibold { font-size: 12px; line-height: 1.55; font-weight: 600; }
+.t-c2-medium-compact { font-size: 12px; line-height: 1.25; font-weight: 500; }
+.t-c2-medium { font-size: 12px; line-height: 1.55; font-weight: 500; }
+.t-c2-regular-compact { font-size: 12px; line-height: 1.25; font-weight: 400; }
+.t-c2-regular { font-size: 12px; line-height: 1.55; font-weight: 400; }

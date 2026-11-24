@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<!--
+  엑셀 내려받기를 쓰임별로 나누기 (v1 · 2026-11-19)
+  기준 화면: 레퍼런스화면/class_scoring_detail_v1_260512.html (학급 채점 현황) — 헤더 「채점 결과 다운로드」 버튼 자리에서 시작
+  학생 · 채점요소: class_scoring_detail_v4_260930.html의 1학년 1반 명단 · 채점요소(점수 저장을 마친 뒤 상태)
+  문항 · 답변 원문: task_ocr_v3_260623.html의 미래 예측 보고서 문항 1~6 · 10101~10103 답변
+
+  케이스 → 해시
+  - 채점 현황 (내려받기 창 닫힘)        → #scoring
+  - 관리용 엑셀 고름 + 미리보기         → #manage
+  - 나이스용 엑셀 고름 + 미리보기       → #neis
+  - 학생 × 문항 엑셀 고름 + 미리보기    → #answers
+  (내려받기를 누르면 토스트 — 해시는 그대로)
+-->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>채점 현황 — 엑셀 내려받기 (CLIPO)</title>
+<link rel="icon" type="image/png" href="../clipo/레퍼런스화면/clipo_favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
+<link rel="stylesheet" href="../clipo/ds/clipo_tokens.css">
+<link rel="stylesheet" href="../clipo/ds/clipo_components.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+*{font-family:'Pretendard GOV',-apple-system,sans-serif;box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg-subtle);color:var(--text-default);min-height:100vh}
+
+/* ══════ 글로벌 헤더 (CLIPO 표준 g-hd) ══════ */
+.g-hd { height: 56px; background: #fff; border-bottom: 1px solid #d9d9d9; display: flex; align-items: center; padding: 0 20px 0 8px; position: fixed; top: 0; left: 0; right: 0; z-index: 200; }
+.gh-menu-btn { width:36px; height:36px; border:none; background:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:#3b3f4c; margin-right:8px; line-height:1; border-radius:4px; }
+.gh-menu-btn:hover { background:var(--bg-subtle); }
+.g-hd-r { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 14px; color: #3b3f4c; }
+.plan-badge { background: #eef3ff; color: #416bff; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 12px; }
+.hd-div { width: 1px; height: 14px; background: #d9d9d9; margin: 0 4px; }
+.credit-wrap { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; color: #3b3f4c; }
+.user-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0; border: none; background: none; font-size: 14px; color: var(--text-default); cursor: pointer; line-height: 1; font-weight: 500; }
+
+/* ══════ 사이드바 (CLIPO 표준 icon-sb) ══════ */
+.icon-sb { width: 56px; background: #fff; border-right: 1px solid #d9d9d9; position: fixed; top: 56px; bottom: 0; left: 0; display: flex; flex-direction: column; padding: 8px 0; z-index: 150; transition: width .2s ease; }
+.icon-sb.expanded { width: 200px; }
+.si { height: 40px; display: flex; align-items: center; border-radius: 8px; color: var(--text-muted); cursor: pointer; margin: 0 8px 2px; position: relative; padding: 0 4px 0 8px; gap: 10px; white-space: nowrap; flex-shrink: 0; }
+.si:hover { background: #f1f3f5; }
+.si.active { background: #e9f2ff; color: #416bff; }
+.si-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.si-label { font-size: 13px; font-weight: 500; opacity: 0; transition: opacity .1s; overflow: hidden; }
+.icon-sb.expanded .si-label { opacity: 1; }
+.si-tip { position: absolute; left: 48px; top: 50%; transform: translateY(-50%); background: var(--text-default); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 4px; white-space: nowrap; display: none; z-index: 300; pointer-events: none; }
+.si:hover .si-tip { display: block; }
+.icon-sb.expanded .si-tip { display: none !important; }
+.nav-bottom { margin-top: auto; width: 100%; }
+.nav-div { height: 1px; background: #f1f3f5; margin: 4px 8px; }
+
+/* ══════ 상단 탭 밴드 (CLIPO 표준) ══════ */
+.tab-band{ background:white; border-bottom:1px solid var(--border-default); }
+.tab-band-inner{ max-width:1240px; margin:0 auto; padding:0 32px; display:flex; gap:8px; }
+.sub-tab{ padding:18px 14px; font-size:16px; font-weight:500; color:#3b3f4c; border:none; background:none; cursor:pointer; font-family:inherit; border-bottom:2px solid transparent; margin-bottom:-1px; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; }
+.sub-tab:hover{ color:var(--text-default); }
+.sub-tab.on{ color:#416bff; border-bottom:2px solid #416bff; }
+
+/* ══════ 메인 ══════ */
+.main-wrap{ position:relative; padding-top:56px; padding-left:56px; transition:padding-left .2s; min-height:100vh; background:var(--bg-subtle); }
+body.nav-expanded .main-wrap{ padding-left:200px; }
+.main{padding:24px;display:flex;justify-content:center}
+.container{width:100%;max-width:1240px;display:flex;flex-direction:column;gap:24px}
+
+/* 페이지 헤더 */
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.ph-left{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.btn-back{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:500;color:#3b3f4c;background:none;border:none;cursor:pointer;padding:0;line-height:1;font-family:inherit;align-self:flex-start;margin-bottom:6px}
+.btn-back:hover{color:var(--text-default)}
+.page-title{font-size:22px;font-weight:700;color:var(--text-default);line-height:1.3}
+.page-desc{font-size:16px;color:#3b3f4c;line-height:1.55}
+.btn-download{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:100px;background:#16a34a;border:1px solid #16a34a;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1;flex-shrink:0}
+.btn-download:hover{background:#15803d;border-color:#15803d}
+
+/* ══════ 3단계 카드 ══════ */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step-card{background:#fff;border:1px solid #eaecf0;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.step-card-head{display:flex;flex-direction:column;gap:4px}
+.step-card-num{font-size:17px;font-weight:700;color:var(--text-default);line-height:1.3}
+.step-card-desc{font-size:14px;color:#3b3f4c;line-height:1.55;flex:1}
+.step-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1;border:1px solid transparent}
+.step-btn.primary{background:var(--blue-solid);color:#fff;border-color:var(--blue-solid)}
+.step-btn.primary:hover{background:#3151c4;border-color:#3151c4}
+.step-btn.secondary{background:#eef3ff;color:#3151c4;border-color:#dce6ff}
+.step-btn.secondary:hover{background:#e0eaff}
+
+/* ══════ 학생 테이블 카드 ══════ */
+.table-card{background:#fff;border:1px solid #eaecf0;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:18px}
+.table-card-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.table-card-hd-left{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.table-card-title{font-size:18px;font-weight:700;color:var(--text-default);line-height:1.3}
+.table-card-desc{font-size:14px;color:var(--text-muted);line-height:1.55}
+.table-card-actions{display:inline-flex;gap:8px;flex-wrap:wrap}
+.btn-table-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 12px;border-radius:8px;background:#fff;border:1px solid var(--border-default);color:#3b3f4c;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+.btn-table-action:hover{border-color:#a3c3ff;color:var(--blue-solid)}
+.btn-table-action.primary{background:#eef3ff;border-color:#dce6ff;color:#3151c4}
+.btn-table-action.primary:hover{background:#e0eaff;border-color:#a3c3ff}
+
+/* 테이블 */
+.student-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.student-table thead th{background:var(--bg-subtle);font-size:14px;font-weight:700;color:#3b3f4c;text-align:center;padding:12px;height:44px;border-bottom:1px solid var(--border-default)}
+.student-table thead th:first-child{border-top-left-radius:8px}
+.student-table thead th:last-child{border-top-right-radius:8px}
+.student-table tbody td{padding:14px 12px;font-size:14px;color:#3b3f4c;line-height:1.4;text-align:center;border-bottom:1px solid #eaecf0;vertical-align:middle}
+.student-table tbody tr:last-child td{border-bottom:none}
+.student-table tbody tr:hover{background:#fafbff}
+.col-id{width:90px}
+.col-name{width:120px;text-align:left;padding-left:20px;font-weight:600}
+.col-ai-status{width:130px}
+.col-ai-score{width:90px;color:var(--text-muted)}
+.col-final{width:100px;font-weight:600;color:var(--text-default)}
+.col-status{width:180px}
+.col-action{width:130px}
+.col-action-group{display:inline-flex;gap:10px;align-items:center;justify-content:center}
+.muted{color:#9ca3af}
+
+/* 상태 뱃지 */
+.status-badge{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:100px;font-size:12px;font-weight:700;line-height:1}
+.status-badge.done{background:#dcfce7;color:#16a34a}
+.status-badge.progress{background:#fff3eb;color:#c2410c}
+.status-badge.need{background:#fde7e9;color:#b91c1c}
+.status-badge.fail{background:#fde7e9;color:#b91c1c}
+.status-badge.stale{background:#fff3eb;color:#c2410c}
+.status-badge.none{background:#f1f3f5;color:var(--text-muted)}
+
+/* 학생 채점 링크 */
+.btn-detail{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:500;color:#3151c4;background:none;border:none;cursor:pointer;padding:0;line-height:1;font-family:inherit}
+.btn-detail:hover{color:var(--blue-solid)}
+.btn-detail-sub{color:var(--text-muted)}
+.btn-detail-sub:hover{color:#3b3f4c}
+.btn-detail.disabled{color:#c2c7d0;cursor:not-allowed;pointer-events:none}
+.btn-detail.disabled:hover{color:#c2c7d0}
+.btn-rescore{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 12px;border-radius:8px;background:#eef3ff;border:1px solid #dce6ff;color:#3151c4;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+.btn-rescore:hover{background:#e0eaff;border-color:#a3c3ff}
+.btn-rescore-text{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:600;color:#3151c4;background:none;border:none;cursor:pointer;padding:0;line-height:1;font-family:inherit;white-space:nowrap}
+.btn-rescore-text:hover{color:var(--blue-solid);text-decoration:underline}
+
+/* ══════ 모달 ══════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(34,38,49,.5);display:none;align-items:center;justify-content:center;z-index:1000;padding:24px}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:540px;width:100%;max-height:calc(100vh - 48px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #eaecf0;flex-shrink:0}
+.modal-title{font-size:18px;font-weight:700;color:var(--text-default);line-height:1.3}
+.modal-close{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:none;background:none;cursor:pointer;color:var(--text-muted);border-radius:100px}
+.modal-close:hover{background:var(--bg-subtle);color:var(--text-default)}
+.modal-body{padding:20px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.modal-ft{display:flex;justify-content:flex-end;align-items:center;padding:16px 24px;border-top:1px solid #eaecf0;gap:8px;flex-shrink:0;background:#f9fafb}
+.btn-modal-cancel{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:100px;background:#fff;border:1px solid var(--border-default);color:#3b3f4c;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+.btn-modal-cancel:hover{border-color:#a3c3ff;color:var(--blue-solid)}
+.btn-modal-save{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:100px;background:var(--blue-solid);border:none;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+.btn-modal-save:hover{background:#3151c4}
+
+/* 방법 선택 카드 */
+.method-section-lbl{font-size:14px;font-weight:600;color:#3b3f4c;line-height:1.4;margin-bottom:10px}
+.method-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.method-card{position:relative;display:flex;flex-direction:column;gap:14px;padding:20px;border:1.5px solid #eaecf0;border-radius:14px;cursor:pointer;transition:all .12s;background:#fff;min-height:160px}
+.method-card:hover{border-color:#a3c3ff;background:#fafbff}
+.method-card.selected{border-color:var(--blue-solid);background:#f4f8ff}
+.method-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;color:var(--blue-solid);flex-shrink:0}
+.method-content{display:flex;flex-direction:column;gap:6px;min-width:0}
+.method-title{font-size:16px;font-weight:700;color:var(--text-default);line-height:1.3}
+.method-desc{font-size:14px;color:var(--text-muted);line-height:1.5}
+.method-radio{position:absolute;top:16px;right:16px}
+.method-radio .radio-ring{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-default);background:#fff;position:relative}
+.method-radio .radio-ring.checked{border-color:var(--blue-solid);background:var(--blue-solid)}
+.method-radio .radio-ring.checked::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#fff}
+@media (max-width:560px){
+  .method-list{grid-template-columns:1fr}
+}
+
+.method-hint{display:flex;align-items:flex-start;gap:6px;padding:10px 12px;background:#f4f8ff;border-radius:8px;font-size:12px;color:#3b3f4c;line-height:1.5}
+.method-hint > i{color:var(--blue-solid);flex-shrink:0;margin-top:2px}
+.method-hint strong{font-weight:700;color:#3b3f4c}
+.method-hint-link{display:inline-flex;align-items:center;gap:2px;color:var(--blue-solid);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#a3c3ff}
+.method-hint-link:hover{color:#3151c4;text-decoration-color:var(--blue-solid)}
+
+.class-info-box{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--bg-subtle);border-radius:10px;font-size:14px;color:#3b3f4c;line-height:1.4}
+.class-info-box i{color:var(--blue-solid);flex-shrink:0}
+.class-info-box strong{color:var(--text-default);font-weight:700}
+
+/* ══════ AI 채점 실행 모달 (2-step) ══════ */
+.modal.bulk-ai-modal{max-width:520px}
+.bulk-ai-modal .field{display:flex;flex-direction:column;gap:10px}
+.bulk-ai-modal .field-lbl{font-size:14px;font-weight:600;color:#3b3f4c;line-height:1}
+
+/* 채점 모델 카드 (접힘/펼침 토글 — 1/2 모달 상단) */
+.bulk-ai-modal .model-section{display:flex;flex-direction:column;gap:0}
+.bulk-ai-modal .model-summary{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #d4e2ff;border-radius:10px;background:#f4f8ff;cursor:pointer;user-select:none;transition:background .15s}
+.bulk-ai-modal .model-summary:hover{background:#eaf1ff}
+.bulk-ai-modal .model-badge-mini{width:32px;height:32px;border-radius:6px;background:linear-gradient(135deg,#5b7fff,var(--blue-solid));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;letter-spacing:.02em;box-shadow:0 1px 3px rgba(54,94,239,.25)}
+.bulk-ai-modal .model-summary-title{font-size:14px;font-weight:700;color:var(--text-default);flex:1}
+.bulk-ai-modal .model-summary-date{font-size:12px;color:var(--text-muted)}
+.bulk-ai-modal .model-chevron{color:var(--text-muted);transition:transform .2s;flex-shrink:0}
+.bulk-ai-modal .model-section.expanded .model-chevron{transform:rotate(180deg)}
+.bulk-ai-modal .model-detail{margin-top:8px;padding:14px;background:#fff;border:1px solid #eaecf0;border-radius:10px;display:flex;flex-direction:column;gap:8px}
+.bulk-ai-modal .model-detail .model-desc{font-size:13px;color:#3b3f4c;line-height:1.5}
+.bulk-ai-modal .model-detail .model-feats{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.bulk-ai-modal .model-detail .model-feats li{font-size:13px;color:#3b3f4c;line-height:1.5;padding-left:10px;position:relative}
+.bulk-ai-modal .model-detail .model-feats li::before{content:"-";position:absolute;left:0}
+.bulk-ai-modal .model-detail .model-link-btn{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px;border-radius:6px;background:#f4f8ff;border:1px solid #d4e2ff;color:#3151c4;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1;align-self:flex-start;text-decoration:none;transition:all .15s}
+.bulk-ai-modal .model-detail .model-link-btn:hover{background:#eaf1ff;border-color:#a3c3ff}
+
+/* 채점 수준 슬라이더 */
+.scoring-level-desc{font-size:14px;color:var(--text-muted);line-height:1.55;margin-bottom:12px}
+.scoring-level{display:flex;flex-direction:column;gap:10px;padding:4px 0}
+.scoring-level-slider{width:100%;-webkit-appearance:none;appearance:none;height:6px;background:linear-gradient(to right,var(--blue-solid) 0%,var(--blue-solid) 50%,var(--border-default) 50%,var(--border-default) 100%);border-radius:3px;outline:none;cursor:pointer;margin:0}
+.scoring-level-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;cursor:pointer;border:3px solid var(--blue-solid);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.scoring-level-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;cursor:pointer;border:3px solid var(--blue-solid);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.scoring-level-labels{display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted);font-weight:500;line-height:1}
+.scoring-level-labels span{flex:1}
+.scoring-level-labels span:nth-child(2){text-align:center}
+.scoring-level-labels span:last-child{text-align:right}
+.scoring-level-labels span.active{color:var(--blue-solid);font-weight:600}
+
+/* 라디오 카드 */
+.modal-radio-group{display:flex;flex-direction:column;gap:8px}
+.modal-radio-item{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--border-default);border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s}
+.modal-radio-item:hover{border-color:#a3c3ff;background:#f4f8ff}
+.modal-radio-item.selected{border-color:var(--blue-solid);background:#f4f8ff}
+.modal-radio-item .radio-ring{margin-top:2px;flex-shrink:0;width:20px;height:20px}
+.modal-radio-content{display:flex;flex-direction:column;gap:2px}
+.modal-radio-text{font-size:15px;font-weight:600;color:var(--text-default);line-height:1.4}
+.modal-radio-desc{font-size:13px;color:var(--text-muted);line-height:1.4}
+
+/* 정보 박스 */
+.modal-info{display:flex;gap:8px;padding:12px 14px;border-radius:10px;background:#f4f8ff}
+.modal-info-icon{color:var(--blue-solid);flex-shrink:0;margin-top:1px}
+.modal-info-text{font-size:14px;color:#3b3f4c;line-height:1.6}
+.modal-info-text strong{color:var(--text-default);font-weight:700}
+.modal-info-list{margin:6px 0 0 0;padding-left:18px;font-size:13px;color:#3b3f4c;line-height:1.7}
+
+/* 크레딧 안내 + 툴팁 */
+.credit-notice{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#3b3f4c;line-height:1;white-space:nowrap;flex-shrink:0}
+.credit-notice i{color:var(--blue-solid);flex-shrink:0}
+.credit-notice strong{color:var(--blue-solid);font-weight:700}
+.credit-notice-sub{color:var(--text-muted);font-weight:500;margin-left:2px;white-space:nowrap}
+.credit-help{color:var(--text-muted) !important;cursor:help}
+.credit-tooltip-wrap{position:relative;display:inline-flex;align-items:center;cursor:help;margin-left:2px;line-height:1}
+.credit-tooltip{position:absolute;bottom:calc(100% + 8px);right:-8px;background:var(--text-default);color:#fff;font-size:12px;line-height:1.5;padding:8px 12px;border-radius:8px;width:260px;font-weight:500;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;z-index:1100;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25);text-align:left;white-space:normal}
+.credit-tooltip::after{content:"";position:absolute;top:100%;right:14px;border:5px solid transparent;border-top-color:var(--text-default)}
+.credit-tooltip-wrap:hover .credit-tooltip,
+.credit-tooltip-wrap.show .credit-tooltip{opacity:1;visibility:visible}
+
+/* 모달 푸터 (양옆 정렬) */
+.bulk-ai-modal .modal-ft{justify-content:space-between;background:#f9fafb}
+.bulk-ai-modal .modal-actions{display:inline-flex;gap:8px;flex-shrink:0;align-items:center}
+.bulk-ai-modal .btn-modal-cancel,.bulk-ai-modal .btn-modal-save{white-space:nowrap}
+
+/* Step 2: 학생 선택 테이블 */
+.bulk-ai-modal .modal-body.bulk-students{padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden}
+.bulk-ai-table-scroll{flex:1;overflow-y:auto;max-height:460px}
+.bulk-ai-table{width:100%;border-collapse:collapse;font-size:14px}
+.bulk-ai-table thead{position:sticky;top:0;background:var(--bg-subtle);z-index:1}
+.bulk-ai-table th{padding:12px 10px;border-bottom:1px solid var(--border-default);font-size:13px;font-weight:600;color:#3b3f4c;text-align:left;line-height:1.3}
+.bulk-ai-table th:first-child{width:54px;text-align:center;padding-left:20px}
+.bulk-ai-table th.col-result{width:140px}
+.bulk-ai-table th.col-status{width:130px}
+.bulk-ai-table tbody td{padding:14px 10px;border-bottom:1px solid #eaecf0;color:var(--text-default);line-height:1.4}
+.bulk-ai-table tbody tr:last-child td{border-bottom:0}
+.bulk-ai-table tbody td:first-child{text-align:center;padding-left:20px}
+.bulk-ai-table tbody tr.disabled td{color:#9ca3af;background:#fafbfc}
+.bulk-ai-table tbody tr.disabled td .status-badge{opacity:.7}
+
+/* 체크박스 */
+.bulk-ai-modal .checkbox-row{display:inline-flex;align-items:center;cursor:pointer;user-select:none}
+.bulk-ai-modal .checkbox-box{width:18px;height:18px;border:2px solid var(--border-default);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff;color:#fff;transition:all .12s}
+.bulk-ai-modal .checkbox-row.checked .checkbox-box{background:var(--blue-solid);border-color:var(--blue-solid)}
+.bulk-ai-modal .checkbox-row.disabled{cursor:not-allowed;opacity:.5}
+.bulk-ai-modal .checkbox-row.disabled .checkbox-box{background:var(--bg-subtle);border-color:#e5e7eb}
+
+/* ══════ 토스트 — ds-toast(clipo_components.css) 사용 ══════ */
+
+/* ══════ 엑셀 내려받기 — 쓰임별 고르기 (인라인 패널) ══════ */
+.btn-download .dl-chev{transition:transform .2s}
+.btn-download[aria-expanded="true"] .dl-chev{transform:rotate(180deg)}
+.xp{background:var(--white);border:1px solid var(--border-default);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px}
+.xp[hidden]{display:none}
+.xp-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.xp-hd-left{display:flex;flex-direction:column;gap:6px;min-width:0}
+.xp-title{font-size:20px;font-weight:600;color:var(--text-default);line-height:1.25;margin:0}
+.xp-desc{font-size:16px;color:var(--text-muted);line-height:1.55;margin:0}
+.xp-close{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;border:none;background:none;border-radius:var(--radius-md);color:var(--text-muted);cursor:pointer;flex-shrink:0}
+.xp-close:hover{background:var(--bg-muted);color:var(--text-default)}
+.xp-close svg,.xp-close i{width:20px;height:20px}
+.xp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.xp-card{position:relative;display:flex;align-items:flex-start;gap:12px;padding:16px 40px 16px 16px;border:1px solid var(--border-default);border-radius:12px;background:var(--white);cursor:pointer;text-align:left;font-family:inherit;transition:border-color .15s,background .15s}
+.xp-card:hover{border-color:var(--blue-300);background:var(--blue-50)}
+.xp-card.is-on{border-color:var(--blue-solid);box-shadow:0 0 0 1px var(--blue-solid);background:var(--blue-50)}
+.xp-card-ic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--green-50);color:var(--green-600);flex-shrink:0}
+.xp-card-ic svg,.xp-card-ic i{width:22px;height:22px}
+.xp-card-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.xp-card-t{font-size:16px;font-weight:600;color:var(--text-default);line-height:1.25}
+.xp-card-d{font-size:14px;color:var(--text-muted);line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp-radio{position:absolute;top:16px;right:14px;width:20px;height:20px;border-radius:50%;border:2px solid var(--border-emphasized);background:var(--white)}
+.xp-card.is-on .xp-radio{border-color:var(--blue-solid);background:var(--blue-solid)}
+.xp-card.is-on .xp-radio::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:var(--white)}
+
+.xp-prev{display:flex;flex-direction:column;gap:12px}
+.xp-prev-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.xp-prev-lbl{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--text-default);line-height:1.25}
+.xp-prev-lbl svg,.xp-prev-lbl i{width:18px;height:18px;color:var(--green-600)}
+.xp-prev-file{font-size:14px;font-weight:500;color:var(--text-muted)}
+.xp-prev-note{font-size:14px;color:var(--text-muted);line-height:1.55;margin:0}
+
+/* 엑셀 앞 몇 줄 모양 — 열 글자 줄 + 행 번호 칸 */
+.xs-wrap{border:1px solid var(--border-default);border-radius:var(--radius-lg);overflow-x:auto;background:var(--white)}
+.xs{border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:100%}
+.xs th,.xs td{border-right:1px solid var(--border-default);border-bottom:1px solid var(--border-default);padding:8px 12px;font-size:14px;line-height:1.25;color:var(--text-default);text-align:center;vertical-align:middle;white-space:nowrap}
+.xs tr > :last-child{border-right:0}
+.xs tbody tr:last-child td{border-bottom:0}
+.xs .xs-col{background:var(--bg-muted);color:var(--text-muted);font-weight:500;font-size:13px;padding:4px 12px}
+.xs .xs-row{background:var(--bg-muted);color:var(--text-muted);font-weight:500;font-size:13px;width:40px;padding:8px 6px}
+.xs .xs-h{background:var(--green-50);font-weight:600}
+.xs .xs-h2{background:var(--green-50);font-weight:500}
+.xs td.xs-txt{text-align:left;white-space:normal;min-width:220px;max-width:280px;line-height:1.55}
+.xs td.xs-txt span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.xs td.xs-muted{color:var(--text-subtle)}
+.xs tr.xs-more td{color:var(--text-subtle);background:var(--bg-subtle)}
+
+.xp-ft{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+@media (max-width:960px){ .xp-cards{grid-template-columns:1fr} }
+
+/* 반응형 */
+/* 반응형 */
+@media (max-width:960px){
+  .steps{grid-template-columns:1fr}
+  .main{padding:18px 14px}
+  .page-title{font-size:20px}
+  .ph-right{flex-wrap:wrap}
+}
+@media (max-width:720px){
+  .global-header{height:52px;padding:0 12px 0 4px}
+  .gh-product-tag{margin-left:8px;padding-left:8px;font-size:13px}
+  .gh-plan,.gh-dday,.gh-credit,.gh-sep{display:none}
+  .gh-user{font-size:13px}
+  .sub-nav{top:52px;height:48px;padding:0 12px}
+  .sub-nav-item{padding:0 10px;font-size:14px;height:48px}
+  .main{padding:14px 10px}
+  .container{gap:14px}
+  .page-header{flex-direction:column;align-items:stretch;gap:10px}
+  .page-title{font-size:18px}
+  .btn-download{align-self:flex-start;height:36px;padding:0 14px;font-size:13px}
+  .step-card{padding:18px;border-radius:12px}
+  .step-card-num{font-size:16px}
+  .step-btn{height:42px;font-size:13px}
+  .table-card{padding:18px;border-radius:12px}
+  .table-card-hd{gap:8px}
+  .table-card-title{font-size:16px}
+  .student-table{min-width:780px}
+  .table-card{overflow-x:auto}
+  /* 모달 */
+  .modal{max-width:calc(100vw - 32px)}
+}
+@media (max-width:420px){
+  .main{padding:12px 10px}
+  .gh-menu-btn{width:36px;height:36px}
+  .page-title{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Global Header (CLIPO 표준 g-hd) ===== -->
+<header class="g-hd" id="gnb">
+  <button class="gh-menu-btn" onclick="toggleNav()"><i data-lucide="menu" style="width:20px;height:20px"></i></button>
+  <svg width="76" height="16" viewBox="0 0 76 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer" onclick="location.href='../clipo/레퍼런스화면/home_v1_260612.html'"><path d="M11.3613 4.03516H4.09668V11.9629H8.88281L8.88086 11.9648H15.6016V16H4.02539C1.80242 15.9998 0 14.223 0 12.0322V3.96777C0 1.77696 1.80242 0.000177874 4.02539 0H15.4561L11.3613 4.03516ZM22.0703 11.9648H33.5781V16H22.002C19.7788 16 17.9756 14.2231 17.9756 12.0322V0H22.0703V11.9648ZM40.0459 16H35.9521V0H40.0459V16ZM54.5381 0C56.4564 0 58.0138 1.53228 58.0186 3.42285L58.0166 3.4248V8.54297C58.014 10.4333 56.4567 11.9648 54.5361 11.9648H46.5107L42.416 16V0H54.5381ZM71.9746 0C74.0086 0.000134956 75.6887 1.49046 75.958 3.42285H76V12.5771H75.958C75.6887 14.5095 74.011 15.9999 71.9746 16H64.4238C62.3897 16 60.7098 14.5096 60.4404 12.5771C60.4145 12.398 60.3984 12.2184 60.3984 12.0322V3.96777C60.3984 3.78159 60.4145 3.60205 60.4404 3.42285C60.7098 1.49037 62.3873 0 64.4238 0H71.9746ZM64.4922 12.5771H71.9062V3.42285H64.4922V12.5771ZM46.5107 3.42285V8.54004H53.9238V3.42285H46.5107Z" fill="#365EEF"/></svg>
+  <div class="g-hd-r">
+    <span class="plan-badge">학교 유료</span>
+    <span style="font-size:14px;color:#3b3f4c">D-180</span>
+    <div class="hd-div"></div>
+    <i data-lucide="sparkles" style="width:18px;height:18px;color:#416bff"></i>
+    <div class="credit-wrap">AI 크레딧 200</div>
+    <div class="hd-div"></div>
+    <button class="user-btn">최대표 선생님(대표교사) <i data-lucide="chevron-down" style="width:16px;height:16px"></i></button>
+  </div>
+</header>
+
+<!-- ===== Sidebar (CLIPO 표준 icon-sb) ===== -->
+<nav class="icon-sb" id="icon-sb">
+  <div class="si" onclick="location.href='../clipo/레퍼런스화면/home_v1_260612.html'"><div class="si-icon"><i data-lucide="home" style="width:20px;height:20px"></i></div><span class="si-label">홈</span><span class="si-tip">홈</span></div>
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="scissors" style="width:20px;height:20px"></i></div><span class="si-label">평가 준비</span><span class="si-tip">평가 준비</span></div>
+  <div class="si active" onclick="location.href='../clipo/레퍼런스화면/co_teacher_review_v1_260611.html'"><div class="si-icon"><i data-lucide="layout-grid" style="width:20px;height:20px"></i></div><span class="si-label">수업</span><span class="si-tip">수업</span></div>
+  <div class="si" onclick="location.href='../clipo/레퍼런스화면/creative_activity_list_v6_260507.html'"><div class="si-icon"><i data-lucide="notebook-pen" style="width:20px;height:20px"></i></div><span class="si-label">창의적 체험활동 <span style="font-size:10px;background:#416bff;color:#fff;padding:1px 5px;border-radius:3px;margin-left:2px">Beta</span></span><span class="si-tip">창의적 체험활동</span></div>
+  <div class="si" onclick="location.href='../clipo/레퍼런스화면/quick_seteuk_dev_list_v1_260604.html'"><div class="si-icon"><i data-lucide="zap" style="width:20px;height:20px"></i></div><span class="si-label">세특 간편 생성기</span><span class="si-tip">세특 간편 생성기</span></div>
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="smile" style="width:20px;height:20px"></i></div><span class="si-label">행동특성 및 종합기록</span><span class="si-tip">행동특성 및 종합기록</span></div>
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="bar-chart-2" style="width:20px;height:20px"></i></div><span class="si-label">리포트</span><span class="si-tip">리포트</span></div>
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="building-2" style="width:20px;height:20px"></i></div><span class="si-label">학교 설정</span><span class="si-tip">학교 설정</span></div>
+  <div class="nav-bottom">
+    <div class="nav-div"></div>
+    <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="file-down" style="width:20px;height:20px"></i></div><span class="si-label">매뉴얼 다운로드</span><span class="si-tip">매뉴얼 다운로드</span></div>
+    <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="credit-card" style="width:20px;height:20px"></i></div><span class="si-label">요금제</span><span class="si-tip">요금제</span></div>
+    <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="help-circle" style="width:20px;height:20px"></i></div><span class="si-label">고객센터</span><span class="si-tip">고객센터</span></div>
+  </div>
+</nav>
+
+<div class="main-wrap" id="main-wrap">
+  <!-- 상단 탭 밴드 (CLIPO 표준) -->
+  <div class="tab-band">
+    <div class="tab-band-inner">
+      <button class="sub-tab" onclick="location.href='../clipo/레퍼런스화면/co_teacher_review_v1_260611.html'">수업 홈</button>
+      <button class="sub-tab" onclick="location.href='../clipo/레퍼런스화면/task_direct_write_v1_260729.html#list'">평가 설계</button>
+      <button class="sub-tab" onclick="location.href='../clipo/레퍼런스화면/task_ocr_v3_260623.html'">과제물 관리</button>
+      <button class="sub-tab on">채점</button>
+      <button class="sub-tab" onclick="notReady()">세부능력 및 특기사항 지원</button>
+    </div>
+  </div>
+
+  <!-- 메인 -->
+  <main class="main">
+  <div class="container">
+
+    <!-- 페이지 헤더 -->
+    <div class="page-header">
+      <div class="ph-left">
+        <button class="btn-back" onclick="location.href='../clipo/레퍼런스화면/task_ocr_v3_260623.html#scoring'">
+          <i data-lucide="chevron-left" style="width:18px;height:18px"></i>이전으로
+        </button>
+        <h1 class="page-title">1학년 1반 채점 현황</h1>
+        <p class="page-desc">AI 채점 결과를 확인하고 점수를 확정하세요. 수정이 필요한 학생은 개별 조정할 수 있어요.</p>
+      </div>
+      <button class="btn-download" id="btnDownload" aria-expanded="false" aria-controls="xPanel" onclick="toggleExport()">
+        <i data-lucide="download" style="width:18px;height:18px"></i>채점 결과 다운로드<i data-lucide="chevron-down" class="dl-chev" style="width:16px;height:16px"></i>
+      </button>
+    </div>
+
+    <!-- 엑셀 내려받기 — 쓰임별로 고르기 (헤더 버튼 아래 인라인 패널) -->
+    <section class="xp" id="xPanel" hidden aria-label="엑셀 내려받기">
+      <div class="xp-hd">
+        <div class="xp-hd-left">
+          <h2 class="xp-title">어떤 엑셀을 내려받을까요?</h2>
+          <p class="xp-desc">쓸 곳에 맞는 파일을 고르면 어떤 칸이 들어가는지 먼저 볼 수 있어요.</p>
+        </div>
+        <button class="xp-close" onclick="closeExport()" aria-label="닫기"><i data-lucide="x"></i></button>
+      </div>
+      <div class="xp-cards" role="radiogroup">
+        <button class="xp-card" data-kind="manage" role="radio" onclick="pickExport('manage')">
+          <span class="xp-card-ic"><i data-lucide="folder-archive"></i></span>
+          <span class="xp-card-body"><span class="xp-card-t">관리용 엑셀</span><span class="xp-card-d">점수 · 근거 · 피드백을 담아 보관해요.</span></span>
+          <span class="xp-radio"></span>
+        </button>
+        <button class="xp-card" data-kind="neis" role="radio" onclick="pickExport('neis')">
+          <span class="xp-card-ic"><i data-lucide="file-up"></i></span>
+          <span class="xp-card-body"><span class="xp-card-t">나이스용 엑셀</span><span class="xp-card-d">점수를 나이스 양식에 담아 바로 올려요.</span></span>
+          <span class="xp-radio"></span>
+        </button>
+        <button class="xp-card" data-kind="answers" role="radio" onclick="pickExport('answers')">
+          <span class="xp-card-ic"><i data-lucide="table-2"></i></span>
+          <span class="xp-card-body"><span class="xp-card-t">학생 × 문항 엑셀</span><span class="xp-card-d">답변 원문을 문항별로 담아 세특에 써요.</span></span>
+          <span class="xp-radio"></span>
+        </button>
+      </div>
+      <div class="xp-prev">
+        <div class="xp-prev-hd">
+          <span class="xp-prev-lbl"><i data-lucide="file-spreadsheet"></i>미리보기</span>
+          <span class="xp-prev-file" id="xFile"></span>
+        </div>
+        <div class="xs-wrap"><table class="xs" id="xSheet"></table></div>
+        <p class="xp-prev-note" id="xNote"></p>
+      </div>
+      <div class="xp-ft">
+        <button class="ds-btn ds-btn--outline-gray" onclick="closeExport()">취소</button>
+        <button class="ds-btn ds-btn--success" onclick="doExport()"><i data-lucide="download"></i>내려받기</button>
+      </div>
+    </section>
+
+    <!-- 3단계 카드 -->
+    <section class="steps">
+      <div class="step-card">
+        <div class="step-card-head">
+          <span class="step-card-num">1단계. AI 채점</span>
+        </div>
+        <p class="step-card-desc">학급 단위의 AI 채점을 실행합니다.</p>
+        <button class="step-btn primary" onclick="runBulkAi()">
+          <i data-lucide="wand-sparkles" style="width:16px;height:16px"></i>AI 채점 시작하기
+        </button>
+      </div>
+      <div class="step-card">
+        <div class="step-card-head">
+          <span class="step-card-num">2단계. 점수 검토·확정</span>
+        </div>
+        <p class="step-card-desc">AI 예상 점수를 토대로 수정이 필요한 학생만 조정하세요.</p>
+        <button class="step-btn secondary" onclick="bulkConfirmScores()">
+          <i data-lucide="stamp" style="width:16px;height:16px"></i>점수 일괄 확정하기
+        </button>
+      </div>
+      <div class="step-card">
+        <div class="step-card-head">
+          <span class="step-card-num">3단계. 채점 결과 공개</span>
+        </div>
+        <p class="step-card-desc">선생님의 채점 결과와 피드백을 학생에게 공유합니다.</p>
+        <button class="step-btn secondary" onclick="bulkShareToStudents()">
+          <i data-lucide="send" style="width:16px;height:16px"></i>학생에게 결과 공개하기
+        </button>
+      </div>
+    </section>
+
+    <!-- 학생 테이블 -->
+    <section class="table-card">
+      <div class="table-card-hd">
+        <div class="table-card-hd-left">
+          <h2 class="table-card-title">학생 채점 현황</h2>
+          <p class="table-card-desc">AI 채점을 실행하고, 채점 결과를 참고하여 선생님이 최종 채점을 진행합니다.</p>
+        </div>
+        <div class="table-card-actions">
+          <button class="btn-table-action" onclick="resetAll()">
+            <i data-lucide="rotate-ccw" style="width:14px;height:14px"></i>초기화
+          </button>
+          <button class="btn-table-action" onclick="bulkEditScores()">
+            <i data-lucide="edit-3" style="width:14px;height:14px"></i>점수 일괄 수정
+          </button>
+          <button class="btn-table-action primary" onclick="viewAiResults()">
+            <i data-lucide="bar-chart-2" style="width:14px;height:14px"></i>AI 채점 결과 확인
+          </button>
+        </div>
+      </div>
+
+      <table class="student-table">
+        <thead>
+          <tr>
+            <th class="col-id">학번</th>
+            <th class="col-name" style="text-align:left;padding-left:20px">이름</th>
+            <th class="col-ai-status">AI 채점 결과</th>
+            <th class="col-ai-score">AI 점수</th>
+            <th class="col-final">최종 점수</th>
+            <th class="col-status">채점 상태</th>
+            <th class="col-action">학생 채점</th>
+          </tr>
+        </thead>
+        <tbody id="studentTbody"></tbody>
+      </table>
+    </section>
+
+  </div>
+</main>
+
+<!-- 학급 결과 공개 방법 선택 모달 -->
+<div class="modal-overlay" id="bulkMethodModal" onclick="if(event.target===this)closeBulkMethodModal()">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-title">학생에게 결과 공개</span>
+      <button class="modal-close" onclick="closeBulkMethodModal()"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+    </div>
+    <div class="modal-body">
+      <span class="method-section-lbl">공개 방법</span>
+      <div class="method-list">
+        <label class="method-card selected" data-method="online" onclick="selectBulkMethod(this)">
+          <div class="method-icon"><i data-lucide="monitor-smartphone" style="width:32px;height:32px"></i></div>
+          <div class="method-content">
+            <span class="method-title">클리포에서 결과 확인</span>
+            <span class="method-desc">학생이 클리포에서 직접 결과를 확인합니다.</span>
+          </div>
+          <div class="method-radio"><div class="radio-ring checked"></div></div>
+        </label>
+        <label class="method-card" data-method="pdf" onclick="selectBulkMethod(this)">
+          <div class="method-icon"><i data-lucide="printer" style="width:32px;height:32px"></i></div>
+          <div class="method-content">
+            <span class="method-title">PDF 다운로드 및 출력</span>
+            <span class="method-desc">채점 결과를 PDF로 저장하거나 인쇄합니다.</span>
+          </div>
+          <div class="method-radio"><div class="radio-ring"></div></div>
+        </label>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-modal-cancel" onclick="closeBulkMethodModal()">취소</button>
+      <button class="btn-modal-save" onclick="proceedBulkMethod()">상세 설정으로 이동<i data-lucide="chevron-right" style="width:14px;height:14px"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- AI 채점 실행 모달 (2-step) — 학급 단위 -->
+<div class="modal-overlay" id="bulkAiModal" onclick="if(event.target===this)closeBulkAiModal()">
+  <div class="modal bulk-ai-modal">
+    <!-- Step 1: 채점 옵션 -->
+    <div class="modal-step" id="bulkAiStep1">
+      <div class="modal-hd">
+        <span class="modal-title">AI 채점 실행 (1/2)</span>
+        <button class="modal-close" onclick="closeBulkAiModal()"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="model-section" id="bulkAiModelSection">
+          <div class="model-summary" onclick="toggleModelCard()">
+            <div class="model-badge-mini">3.2</div>
+            <span class="model-summary-title">채점 모델 v3.2</span>
+            <span class="model-summary-date">2026-05-20 업데이트</span>
+            <i data-lucide="chevron-down" class="model-chevron" style="width:16px;height:16px"></i>
+          </div>
+          <div class="model-detail" style="display:none">
+            <span class="model-desc">수식·그래프·서술형 답안 인식과 채점 정확도를 개선한 AI 모델입니다.</span>
+            <ul class="model-feats">
+              <li>수학, 과학, 정보 과목의 채점 정확도를 개선했어요.</li>
+              <li>손글씨·이미지 답안의 OCR 인식률을 높였어요.</li>
+              <li>지시문과 학생 답안을 더 정확히 구분해요.</li>
+            </ul>
+            <a class="model-link-btn" href="#" target="_blank" rel="noopener" onclick="event.preventDefault();showToast('success','채점 활용 예시 페이지로 이동합니다.')">채점 활용 예시보기 <i data-lucide="external-link" style="width:11px;height:11px"></i></a>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-lbl">점수 수준</span>
+          <div class="scoring-level-desc">채점요소별 점수를 얼마나 높게 또는 낮게 줄지 정해요. 점수에 맞춰 피드백도 함께 조절돼요.</div>
+          <div class="scoring-level">
+            <input type="range" class="scoring-level-slider" id="bulkAiLevelSlider" min="0" max="2" step="1" value="1" oninput="updateBulkAiLevelLabels()">
+            <div class="scoring-level-labels" id="bulkAiLevelLabels">
+              <span>점수 높게</span>
+              <span class="active">표준</span>
+              <span>점수 낮게</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <span class="credit-notice">
+          <i data-lucide="bot" style="width:14px;height:14px"></i>
+          AI 크레딧 <strong><span id="bulkAiCreditCount1">0</span>개</strong> 사용
+          <span class="credit-notice-sub">· 잔여 900개</span>
+          <span class="credit-tooltip-wrap" onclick="this.classList.toggle('show');event.stopPropagation()">
+            <i data-lucide="help-circle" class="credit-help" style="width:13px;height:13px"></i>
+            <span class="credit-tooltip">선택한 학생 수만큼 크레딧이 사용돼요. 네트워크 오류 등으로 실행이 실패한 경우, 사용한 크레딧은 자동으로 반환돼요.</span>
+          </span>
+        </span>
+        <div class="modal-actions">
+          <button class="btn-modal-cancel" onclick="closeBulkAiModal()">취소</button>
+          <button class="btn-modal-save" onclick="bulkAiNextStep()">다음으로<i data-lucide="arrow-right" style="width:14px;height:14px"></i></button>
+        </div>
+      </div>
+    </div>
+    <!-- Step 2: 학생 선택 -->
+    <div class="modal-step" id="bulkAiStep2" style="display:none">
+      <div class="modal-hd">
+        <span class="modal-title">AI 채점 실행 (2/2)</span>
+        <button class="modal-close" onclick="closeBulkAiModal()"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+      </div>
+      <div class="modal-body bulk-students">
+        <div class="bulk-ai-table-scroll">
+          <table class="bulk-ai-table">
+            <thead>
+              <tr>
+                <th><label class="checkbox-row" id="bulkAiHeaderCheckbox" onclick="toggleAllBulkAiStudents()"><span class="checkbox-box"><i data-lucide="check" style="width:12px;height:12px"></i></span></label></th>
+                <th>학번</th>
+                <th>이름</th>
+                <th class="col-result">AI 채점 결과</th>
+                <th class="col-status">선생님 채점 결과</th>
+              </tr>
+            </thead>
+            <tbody id="bulkAiStudentTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button class="btn-modal-cancel" onclick="bulkAiPrevStep()"><i data-lucide="arrow-left" style="width:14px;height:14px"></i>이전으로</button>
+        <div class="modal-actions">
+          <span class="credit-notice">
+            <i data-lucide="bot" style="width:14px;height:14px"></i>
+            AI 크레딧 <strong><span id="bulkAiCreditCount2">0</span>개</strong> 사용
+            <span class="credit-notice-sub">· 잔여 900개</span>
+          </span>
+          <button class="btn-modal-save" onclick="confirmBulkAi()"><i data-lucide="wand-sparkles" style="width:14px;height:14px"></i>AI 채점 실행</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /main-wrap -->
+
+<!-- 토스트 (ds-toast) -->
+<div class="ds-toast-region" aria-live="polite">
+  <div class="ds-toast ds-toast--success" id="toast" role="status">
+    <span class="ds-toast__icon" id="toastIcon"><i data-lucide="circle-check"></i></span>
+    <div class="ds-toast__body"><span class="ds-toast__title" id="toastMsg"></span></div>
+  </div>
+</div>
+
+<script>
+// ══════ 좌측 네비 토글 (CLIPO 표준) ══════
+function toggleNav(){ document.getElementById('icon-sb').classList.toggle('expanded'); document.body.classList.toggle('nav-expanded'); }
+
+// ══════ 학생 데이터 ══════
+// 1학년 1반 명단 · 채점요소 · 점수 = class_scoring_detail_v4_260930.html 「점수 저장을 마친 뒤(#done)」 상태 그대로
+// 평가 = 미래 예측 보고서 작성(30점)
+var CRIT = [
+  { name:'배경 지식', max:6,
+    bands:[ {lo:5,hi:6,t:'예측하려는 주제의 개념과 관련 사실을 정확하게 설명함'}, {lo:3,hi:4,t:'주제의 개념은 설명했으나 관련 사실이 일부 부정확함'}, {lo:0,hi:2,t:'주제의 개념 설명이 없거나 사실과 다름'} ] },
+  { name:'과거와 현재 비교', max:8,
+    bands:[ {lo:7,hi:8,t:'과거와 현재의 모습을 같은 기준으로 비교하고 달라진 점을 2가지 이상 제시함'}, {lo:4,hi:6,t:'과거와 현재의 모습을 제시했으나 비교 기준이 드러나지 않음'}, {lo:0,hi:3,t:'과거나 현재 중 한쪽만 서술함'} ] },
+  { name:'미래 예측의 근거', max:10,
+    bands:[ {lo:8,hi:10,t:'예측마다 자료에 나온 수치나 사례를 근거로 들고, 근거와 예측이 이어짐'}, {lo:4,hi:7,t:'근거를 들었으나 자료와 연결되지 않거나 1가지만 제시함'}, {lo:0,hi:3,t:'근거 없이 예측만 서술함'} ] },
+  { name:'표현과 구성', max:6,
+    bands:[ {lo:5,hi:6,t:'처음·가운데·끝이 구분되고 문장이 정확함'}, {lo:3,hi:4,t:'구성은 갖췄으나 문장이 어색한 곳이 있음'}, {lo:0,hi:2,t:'구성이 드러나지 않음'} ] }
+];
+var BASE = [
+  {id:'10101', name:'김서윤', ai:[6,7,8,5], fin:[6,7,8,5]},
+  {id:'10102', name:'이준호', ai:[5,6,5,5], fin:[5,6,5,5]},
+  {id:'10103', name:'박지민', ai:[5,7,4,5], fin:[5,7,4,5]},
+  {id:'10105', name:'정현우', ai:null,      fin:[4,5,3,4]},   // AI 채점 불가 파일 → 선생님이 직접 채점
+  {id:'10106', name:'한지우', ai:[6,8,9,6], fin:[6,8,9,6]},
+  {id:'10107', name:'조민재', ai:[5,7,7,5], fin:[5,6,6,5]},
+  {id:'10108', name:'윤하은', ai:[4,6,4,5], fin:[4,6,4,5]},
+  {id:'10109', name:'임도윤', ai:null,      fin:null, absent:true},
+  {id:'10110', name:'신예린', ai:[6,7,7,5], fin:[6,7,7,5]},
+  {id:'10111', name:'김도현', ai:[3,4,2,3], fin:[3,4,2,3]},
+  {id:'10112', name:'송하림', ai:[5,7,6,6], fin:[5,7,6,6]},
+  {id:'10113', name:'노유찬', ai:[5,5,4,4], fin:[5,5,4,4]},
+  {id:'10114', name:'백시우', ai:[4,6,5,4], fin:[4,6,5,4]}
+];
+function sumArr(a){ return a.reduce(function(x, y){ return x + y; }, 0); }
+var STUDENTS = BASE.map(function(b){
+  return { id:b.id, name:b.name, fin:b.fin,
+    aiStatus: b.ai ? '채점 완료' : '-',
+    aiScore: b.ai ? sumArr(b.ai) : '-',
+    finalScore: b.fin ? sumArr(b.fin) : '-',
+    status: b.absent ? '미제출' : '완료', statusCls: b.absent ? 'none' : 'done' };
+});
+
+function renderTable(){
+  var tbody = document.getElementById('studentTbody');
+  tbody.innerHTML = STUDENTS.map(function(s){
+    var aiStatusCls = s.aiStatus === '-' ? 'muted' : '';
+    var aiScoreCell = s.aiScore === '-' ? '<span class="muted">-</span>' : '('+s.aiScore+')';
+    var finalCell = s.finalScore === '-' ? '<span class="muted">-</span>' : s.finalScore;
+    var aiStatusHtml = s.scoreFail ? '<span style="color:#db3e51;font-weight:600;">'+s.aiStatus+'</span>' : s.aiStatus;
+    var rescoreInline = (s.scoreFail || s.stale)
+      ? '<button class="btn-rescore-text" onclick="rescoreStudent(\''+s.id+'\',\''+s.name+'\')"><i data-lucide="rotate-cw" style="width:13px;height:13px"></i>다시 채점</button>'
+      : '';
+    return '<tr>'
+      +'<td class="col-id">'+s.id+'</td>'
+      +'<td class="col-name" style="text-align:left;padding-left:20px">'+s.name+'</td>'
+      +'<td class="col-ai-status '+aiStatusCls+'">'+aiStatusHtml+'</td>'
+      +'<td class="col-ai-score">'+aiScoreCell+'</td>'
+      +'<td class="col-final">'+finalCell+'</td>'
+      +'<td class="col-status"><span style="display:inline-flex;align-items:center;gap:8px;justify-content:center;"><span class="status-badge '+s.statusCls+'">'+s.status+'</span>'+rescoreInline+'</span></td>'
+      +'<td class="col-action"><div class="col-action-group">'
+      +'<button class="btn-detail" onclick="openStudentScoring(\''+s.id+'\',\''+s.name+'\',\''+(s.link||'scoring_elementary_v2_260511.html')+'\')"><i data-lucide="user-round" style="width:14px;height:14px"></i>상세 보기</button>'
+      +'</div></td>'
+      +'</tr>';
+  }).join('');
+  lucide.createIcons();
+}
+
+function rescoreStudent(id, name){
+  showToast('loading', name + ' 학생 AI 채점을 다시 실행합니다.');
+}
+
+function openStudentScoring(id, name, link){ notReady(); }
+
+// ══════ 3단계 액션 (목업) ══════
+// ══════ 학급 단위 AI 채점 실행 (2-step 모달) ══════
+var BULK_AI_STATE = { selected: new Set(), mode: 'overwrite' };
+
+function toggleModelCard(){
+  var section = document.getElementById('bulkAiModelSection');
+  if(!section) return;
+  var detail = section.querySelector('.model-detail');
+  var isCollapsed = detail.style.display === 'none';
+  detail.style.display = isCollapsed ? 'flex' : 'none';
+  section.classList.toggle('expanded', isCollapsed);
+}
+
+function runBulkAi(){
+  // Step 1 초기엔 0명 (의도하지 않은 크레딧 사용 방지) — Step 2 첫 진입 시 전체 선택 디폴트
+  BULK_AI_STATE.selected = new Set();
+  BULK_AI_STATE.step2Initialized = false;
+  // 재실행은 항상 전체 덮어쓰기 (덮어쓰기/이어쓰기 모드 미제공)
+  // 슬라이더 리셋
+  document.getElementById('bulkAiLevelSlider').value = 1;
+  updateBulkAiLevelLabels();
+  // Step 1로 시작
+  showBulkAiStep(1);
+  updateBulkAiCreditCount();
+  document.getElementById('bulkAiModal').classList.add('show');
+  lucide.createIcons();
+}
+
+function showBulkAiStep(n){
+  document.getElementById('bulkAiStep1').style.display = n === 1 ? 'block' : 'none';
+  document.getElementById('bulkAiStep2').style.display = n === 2 ? 'block' : 'none';
+}
+
+function bulkAiNextStep(){
+  // Step 2 첫 진입 시 미제출 제외 전체 선택 디폴트 — 이후엔 사용자 선택 보존
+  if(!BULK_AI_STATE.step2Initialized){
+    STUDENTS.forEach(function(s){
+      if(s.status !== '미제출') BULK_AI_STATE.selected.add(s.id);
+    });
+    BULK_AI_STATE.step2Initialized = true;
+  }
+  renderBulkAiStudentTable();
+  showBulkAiStep(2);
+  lucide.createIcons();
+}
+function bulkAiPrevStep(){ showBulkAiStep(1); }
+function closeBulkAiModal(){ document.getElementById('bulkAiModal').classList.remove('show'); }
+
+function updateBulkAiLevelLabels(){
+  var v = parseInt(document.getElementById('bulkAiLevelSlider').value, 10);
+  var labels = document.getElementById('bulkAiLevelLabels').children;
+  for(var i=0; i<labels.length; i++) labels[i].classList.toggle('active', i === v);
+  var pct = (v/2) * 100;
+  document.getElementById('bulkAiLevelSlider').style.background =
+    'linear-gradient(to right, #365eef 0%, #365eef ' + pct + '%, #dde1e8 ' + pct + '%, #dde1e8 100%)';
+}
+
+function renderBulkAiStudentTable(){
+  var tbody = document.getElementById('bulkAiStudentTable');
+  tbody.innerHTML = STUDENTS.map(function(s){
+    var disabled = s.status === '미제출'; // 미제출 → AI 채점 대상 제외
+    var checked = BULK_AI_STATE.selected.has(s.id);
+    return '<tr class="' + (disabled ? 'disabled' : '') + '" data-id="' + s.id + '">'
+      + '<td><label class="checkbox-row ' + (checked ? 'checked' : '') + (disabled ? ' disabled' : '') + '" onclick="toggleBulkAiStudent(event, \'' + s.id + '\')">'
+      + '<span class="checkbox-box"><i data-lucide="check" style="width:12px;height:12px"></i></span></label></td>'
+      + '<td>' + s.id + '</td>'
+      + '<td>' + s.name + '</td>'
+      + '<td>' + (s.aiStatus === '-' ? '<span style="color:#9ca3af">-</span>' : s.aiStatus) + '</td>'
+      + '<td><span class="status-badge ' + s.statusCls + '">' + s.status + '</span></td>'
+      + '</tr>';
+  }).join('');
+  syncBulkAiHeaderCheckbox();
+  updateBulkAiCreditCount();
+}
+
+function toggleBulkAiStudent(ev, id){
+  ev.stopPropagation();
+  var row = document.querySelector('#bulkAiStudentTable tr[data-id="' + id + '"]');
+  if(!row || row.classList.contains('disabled')) return;
+  var label = row.querySelector('.checkbox-row');
+  if(BULK_AI_STATE.selected.has(id)){
+    BULK_AI_STATE.selected.delete(id);
+    label.classList.remove('checked');
+  } else {
+    BULK_AI_STATE.selected.add(id);
+    label.classList.add('checked');
+  }
+  syncBulkAiHeaderCheckbox();
+  updateBulkAiCreditCount();
+}
+
+function toggleAllBulkAiStudents(){
+  var selectableIds = STUDENTS.filter(function(s){ return s.status !== '미제출'; }).map(function(s){ return s.id; });
+  var allSelected = selectableIds.length > 0 && selectableIds.every(function(id){ return BULK_AI_STATE.selected.has(id); });
+  if(allSelected){
+    selectableIds.forEach(function(id){ BULK_AI_STATE.selected.delete(id); });
+  } else {
+    selectableIds.forEach(function(id){ BULK_AI_STATE.selected.add(id); });
+  }
+  renderBulkAiStudentTable();
+  lucide.createIcons();
+}
+
+function syncBulkAiHeaderCheckbox(){
+  var header = document.getElementById('bulkAiHeaderCheckbox');
+  if(!header) return;
+  var selectableIds = STUDENTS.filter(function(s){ return s.status !== '미제출'; }).map(function(s){ return s.id; });
+  var allSelected = selectableIds.length > 0 && selectableIds.every(function(id){ return BULK_AI_STATE.selected.has(id); });
+  header.classList.toggle('checked', allSelected);
+}
+
+function updateBulkAiCreditCount(){
+  var count = BULK_AI_STATE.selected.size;
+  var c1 = document.getElementById('bulkAiCreditCount1');
+  var c2 = document.getElementById('bulkAiCreditCount2');
+  var sel = document.getElementById('bulkAiSelCount');
+  if(c1) c1.textContent = count;
+  if(c2) c2.textContent = count;
+  if(sel) sel.textContent = count;
+}
+
+function confirmBulkAi(){
+  var count = BULK_AI_STATE.selected.size;
+  if(count === 0){
+    showToast('error', '채점할 학생을 1명 이상 선택해 주세요.');
+    return;
+  }
+  closeBulkAiModal();
+  showToast('success', 'AI 채점을 실행합니다.');
+}
+function bulkConfirmScores(){
+  showToast('success', 'AI 예상 점수가 학급 전체에 일괄 확정됐어요.');
+}
+function bulkShareToStudents(){
+  openBulkMethodModal();
+}
+
+// 학급 결과 공개 방법 선택 모달
+function openBulkMethodModal(){
+  document.getElementById('bulkMethodModal').classList.add('show');
+  lucide.createIcons();
+}
+function closeBulkMethodModal(){ document.getElementById('bulkMethodModal').classList.remove('show'); }
+function selectBulkMethod(el){
+  document.querySelectorAll('#bulkMethodModal .method-card').forEach(function(c){
+    c.classList.remove('selected');
+    c.querySelector('.radio-ring').classList.remove('checked');
+  });
+  el.classList.add('selected');
+  el.querySelector('.radio-ring').classList.add('checked');
+}
+function proceedBulkMethod(){
+  var sel = document.querySelector('#bulkMethodModal .method-card.selected');
+  var method = sel ? sel.getAttribute('data-method') : 'online';
+  closeBulkMethodModal();
+  if(method === 'online'){
+    notReady();
+  } else {
+    notReady();
+  }
+}
+function gotoIndividual(){
+  closeBulkMethodModal();
+  showToast('success', '학생별 채점 화면의 [상세 보기]에서 개별 공개를 진행할 수 있어요.');
+}
+
+// Esc로 모달 닫기
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && document.getElementById('bulkMethodModal').classList.contains('show')){
+    closeBulkMethodModal();
+  }
+});
+
+// ══════ 테이블 액션 ══════
+function resetAll(){ showToast('success', '채점 결과가 초기화됐어요.'); }
+function bulkEditScores(){ showToast('success', '점수 일괄 수정 모달이 열립니다.'); }
+function viewAiResults(){ showToast('success', 'AI 채점 결과 확인 화면으로 이동합니다.'); }
+
+// ══════ 토스트 (ds-toast) ══════
+var toastTimer = null;
+function showToast(type, msg){
+  if(toastTimer) clearTimeout(toastTimer);
+  var t = document.getElementById('toast');
+  var kind = type === 'loading' ? 'loading' : (type === 'error' ? 'error' : 'success');
+  t.className = 'ds-toast ds-toast--' + kind + ' is-on';
+  document.getElementById('toastIcon').innerHTML = kind === 'loading' ? '<span class="ds-spinner"></span>' : '<i data-lucide="' + (kind === 'error' ? 'circle-alert' : 'circle-check') + '"></i>';
+  document.getElementById('toastMsg').textContent = msg;
+  lucide.createIcons();
+  toastTimer = setTimeout(function(){ t.classList.remove('is-on'); }, 2400);
+}
+function notReady(){ showToast('success', '준비 중인 메뉴예요.'); }
+
+// ══════ 엑셀 내려받기 — 쓰임별 3가지 ══════
+// 문항 · 답변 원문 = task_ocr_v3_260623.html 미래 예측 보고서(문항 1~6) · 10101~10103 인식 결과
+var QUESTIONS = [
+  '관심 분야 선정',
+  '해당 분야의 미래 모습에 대하여 질문을 작성해보자',
+  '해당 분야 또는 질문에 대한 배경지식을 작성해보자',
+  '해당 분야의 현재 모습에 대해 기사, 통계자료를 바탕으로 표현해보자',
+  '해당 내용과 관련된 과거의 기사 또는 통계 자료를 구체적으로 작성해보자',
+  '현재의 모습이 나타나게 된 원인을 분석해보자'
+];
+var ANSWERS = {
+  '10101': ['도시 환경',
+    '도시화가 계속 진행되면 녹지 공간은 얼마나 줄어들까? 대기오염이 심화될 경우 도시 거주민의 건강에 어떤 영향을 미칠까?',
+    '도시 열섬 현상은 콘크리트와 아스팔트가 열을 흡수하여 도심 기온이 주변보다 높아지는 현상이다. 이는 에너지 소비 증가, 대기오염 심화, 건강 문제 등을 유발하며 전 세계 주요 도시에서 공통적으로 나타나고 있다.',
+    '서울시 도심의 여름 평균기온은 근교 대비 약 2~3°C 높으며, 이로 인한 냉방 에너지 소비는 연간 약 20% 더 많다. (출처: 서울연구원 도시기후 보고서 2022.8)',
+    '1990년대 이후 서울의 도심 녹지 비율은 꾸준히 감소하였으며, 2000년대 초반 도심 재개발로 인해 기존 녹지의 30% 이상이 건물로 대체되었다. (출처: 환경부 도시녹지 현황 통계 2020.5)',
+    '급속한 경제 성장과 인구 집중으로 인해 도시 개발이 환경 고려 없이 진행되었고, 녹지보다 주거·상업 공간 확보가 우선시된 결과 현재의 열섬 및 대기오염 문제가 심화되었다.'],
+  '10102': ['해양',
+    '해양오염으로 인해 물부족현상이 심해질 수 있을까? 생물 다양성이 감소하면 인간의 식량 공급에도 영향을 미칠까?',
+    '전 세계적으로 해양오염이 심각해지고 있으며, 특히 플라스틱 폐기물과 화학물질이 해양생태계를 위협하고 있다. 기후변화로 인한 해수면 상승으로 지수온화가 가속화되고 있으며, 이는 해양 생물의 서식 환경을 변화시키고 있다. 산호초의 백화 현상, 어류 개체수 감소 등이 대표적인 사례이다.',
+    '매년 약 800만 톤의 플라스틱이 바다로 유입되며, 현재 해양에는 약 1억 5천만 톤의 플라스틱이 존재한다. (출처: 바닷물 흐름도 = 결석 2021/6.30)',
+    '1960년대 이후 해양 플라스틱 오염이 급격히 증가하였으며, 1984년 조사에 따르면 북태평양 해역에서 이미 높은 농도의 플라스틱이 검출되었다. (출처: 고래류 골격 분포 2019.4)',
+    '산업화 이후 플라스틱 생산량이 급격히 증가하면서 폐기물 관리가 제대로 이루어지지 않아 해양으로 유입되는 양이 늘어났다.'],
+  '10103': ['환경',
+    '기후 변화로 인해 극단적인 기상 현상이 더 자주 발생할까? 재생에너지 전환이 늦어질 경우 지구 평균기온은 얼마나 상승할까?',
+    '온실가스 증가로 지구 온난화가 심화되고 있으며, 이는 이상기후, 해수면 상승, 생물 다양성 감소 등을 초래한다. 1990년대 이후 세계 각국이 탄소 감축 협약을 맺고 있으나, 실질적 실행이 부족하여 온난화 추세가 지속되고 있다는 주장이 있다.',
+    'IPCC 보고서에 따르면 산업화 이전 대비 현재 지구 평균기온은 이미 1.1°C 상승하였다. (출처: 기후변화 현황 리포트 2022/3.15) 2022년 한반도 여름 평균기온은 관측 이래 역대 3위를 기록하였다.',
+    '1970년대 이후 전 세계 이산화탄소 농도가 지속적으로 상승하였으며, 2020년 기준 400ppm을 초과하였다. (출처: 환경부 기후변화 통계 2021.6)',
+    '화석연료 중심의 산업 발전과 삼림 벌채가 주요 원인으로, 대기 중 온실가스 농도를 높여 지구 열평형이 무너지게 되었다.']
+};
+var EXPORTS = {
+  manage:  { label:'관리용 엑셀',     file:'1학년 1반_미래 예측 보고서 작성_관리용.xlsx' },
+  neis:    { label:'나이스용 엑셀',   file:'1학년 1반_미래 예측 보고서 작성_나이스용.xlsx' },
+  answers: { label:'학생 × 문항 엑셀', file:'1학년 1반_미래 예측 보고서 작성_학생별 문항 답변.xlsx' }
+};
+var PREVIEW_ROWS = 3;
+var xKind = null;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function colName(i){ var s = ''; i++; while(i > 0){ var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function bandText(c, v){ for(var i = 0; i < c.bands.length; i++){ if(v >= c.bands[i].lo && v <= c.bands[i].hi) return c.bands[i].t; } return ''; }
+
+// 열 정의 → { head:[[{t, span, cls}]...], rows:[[{t, cls}]...], cols:n }
+function buildSheet(kind){
+  var shown = STUDENTS.slice(0, PREVIEW_ROWS), head = [], rows = [];
+  if(kind === 'manage'){
+    var r1 = [{t:'학번', rs:2}, {t:'이름', rs:2}, {t:'채점 상태', rs:2}, {t:'AI 점수', rs:2}, {t:'최종 점수', rs:2}], r2 = [];
+    CRIT.forEach(function(c){ r1.push({t:c.name + ' (' + c.max + '점)', span:3}); r2.push({t:'점수'}, {t:'채점 근거'}, {t:'피드백'}); });
+    head = [r1, r2];
+    rows = shown.map(function(s){
+      var r = [{t:s.id}, {t:s.name}, {t:s.status}, {t:s.aiScore}, {t:s.finalScore}];
+      CRIT.forEach(function(c, i){
+        var v = s.fin ? s.fin[i] : '-';
+        r.push({t:v}, {t:s.fin ? bandText(c, v) : '-', cls:'xs-txt'}, {t:'선생님이 저장한 피드백', cls:'xs-txt xs-muted'});
+      });
+      return r;
+    });
+  } else if(kind === 'neis'){
+    head = [[{t:'학번'}, {t:'이름'}, {t:'점수'}]];
+    rows = shown.map(function(s){ return [{t:s.id}, {t:s.name}, {t:s.finalScore}]; });
+  } else {
+    var h = [{t:'학번'}, {t:'이름'}];
+    QUESTIONS.forEach(function(q, i){ h.push({t:'문항 ' + (i + 1) + '. ' + q, cls:'xs-txt'}); });
+    head = [h];
+    rows = shown.map(function(s){
+      var r = [{t:s.id}, {t:s.name}];
+      (ANSWERS[s.id] || []).forEach(function(a){ r.push({t:a, cls:'xs-txt'}); });
+      return r;
+    });
+  }
+  var cols = 0; head[0].forEach(function(c){ cols += c.span || 1; });
+  return { head:head, rows:rows, cols:cols };
+}
+
+function renderSheet(kind){
+  var sh = buildSheet(kind), html = '<thead><tr><th class="xs-row"></th>';
+  for(var i = 0; i < sh.cols; i++) html += '<th class="xs-col">' + colName(i) + '</th>';
+  html += '</tr></thead><tbody>';
+  var rn = 1;
+  sh.head.forEach(function(row, ri){
+    html += '<tr><td class="xs-row">' + (rn++) + '</td>' + row.map(function(c){
+      return '<td class="' + (ri === 0 ? 'xs-h' : 'xs-h2') + (c.cls ? ' ' + c.cls : '') + '"'
+        + (c.span ? ' colspan="' + c.span + '"' : '') + (c.rs ? ' rowspan="' + c.rs + '"' : '') + '>'
+        + (c.cls && c.cls.indexOf('xs-txt') > -1 ? '<span>' + esc(c.t) + '</span>' : esc(c.t)) + '</td>';
+    }).join('') + '</tr>';
+  });
+  sh.rows.forEach(function(row){
+    html += '<tr><td class="xs-row">' + (rn++) + '</td>' + row.map(function(c){
+      return '<td' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + (c.cls && c.cls.indexOf('xs-txt') > -1 ? '<span>' + esc(c.t) + '</span>' : esc(c.t)) + '</td>';
+    }).join('') + '</tr>';
+  });
+  html += '<tr class="xs-more"><td class="xs-row">' + rn + '</td><td colspan="' + sh.cols + '">…</td></tr></tbody>';
+  document.getElementById('xSheet').innerHTML = html;
+  document.getElementById('xFile').textContent = EXPORTS[kind].file;
+  document.getElementById('xNote').textContent = '학급 ' + STUDENTS.length + '명 가운데 앞 ' + PREVIEW_ROWS + '명을 보여 줘요.';
+}
+
+function applyExport(kind){
+  var panel = document.getElementById('xPanel'), btn = document.getElementById('btnDownload');
+  xKind = kind;
+  panel.hidden = !kind;
+  btn.setAttribute('aria-expanded', kind ? 'true' : 'false');
+  document.querySelectorAll('.xp-card').forEach(function(c){
+    var on = c.getAttribute('data-kind') === kind;
+    c.classList.toggle('is-on', on);
+    c.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  if(kind) renderSheet(kind);
+  lucide.createIcons();
+}
+function setHash(h){ if(location.hash !== '#' + h) location.hash = h; else route(); }
+function toggleExport(){ setHash(xKind ? 'scoring' : 'manage'); }
+function closeExport(){ setHash('scoring'); }
+function pickExport(kind){ setHash(kind); }
+function doExport(){ if(xKind) showToast('success', EXPORTS[xKind].label + '을 내려받았어요.'); }
+
+// ══════ 화면마다 고유 URL (#scoring · #manage · #neis · #answers) ══════
+function route(){
+  var h = location.hash.replace('#', '');
+  applyExport(EXPORTS[h] ? h : null);
+}
+window.addEventListener('hashchange', route);
+
+renderTable();
+route();
+lucide.createIcons();
+</script>
+</body>
+</html>
