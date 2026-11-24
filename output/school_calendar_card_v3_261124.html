@@ -781,7 +781,8 @@ function calRoute(){
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && location.hash === '#home-cal') closeCal(); });
 window.addEventListener('hashchange', calRoute);
 renderSchoolCal();
-calRoute();
+/* 팝업 HTML이 이 스크립트 뒤에 있어 문서를 다 읽은 뒤 연다 */
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', calRoute); else calRoute();
 </script>
 
 <!-- 2-7 학사일정 달력 팝업 (Basic 모달) -->
