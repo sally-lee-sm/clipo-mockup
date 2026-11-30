@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<!--
+  C-2612 마케팅 수신 동의 프로모션 — PRD 3절 「노출 경로별 동의 방법」 v1 (2026-11-30)
+  기준 화면: 레퍼런스화면/home_v1_260612.html 통째 복제(헤더 · NB · 홈 본문 · 레일 · 기존 모달 그대로).
+    내 정보 = rep_teacher_succession_v1_260731.html 씬 7 「내 정보」 카드 모양.
+    이용권 관리 · 홈 상단 이용권 배너 · 크레딧 지급 모달 모양 = 실서버 캡처(11/30 사용자 제공)를 보고 맞춤.
+  동의 모달 문구 = PRD 3절 모달 구성 그림 그대로. 배너 · 메일 문구는 예시(PRD: 세부 기획에서 정함).
+  오늘 = 2026. 12. 1.(PRD 그림의 동의일), 만료 = 2027. 6. 1. 수신 이메일 abc@school.kr = PRD 그림 예시.
+  크레딧 숫자(데일리 750 · 온보딩 50 · 합계 800)와 이용권 카드 = 이용권 관리 캡처 값. 학교 · 이름은 기준 화면(경기도테스트중학교 · 최대표).
+
+  케이스 → 해시
+  ① 홈 상단 배너      #home-banner (배너가 동의 안내 차례) → #home-banner-consent → #home-banner-done
+  ② 홈 진입 모달      #home-enter (홈에 들어오자마자 동의 모달) → #home-enter-done
+  ③ 내 정보 메일 수신  #me (토글 옆 혜택 안내) → 토글 켜기 → #me-done → #me-after
+  ④ 이용권 관리       #plan (같은 안내 배너) → #plan-consent → #plan-done → #plan-after (추가 크레딧에 이벤트 크레딧)
+  ⑤ 메일             메일 본문은 스티비에서 작성(목업에서 뺌). 메일 배너로 클리포가 열린 뒤만 → #mail-consent → #mail-done
+  받은 뒤 홈           #home-after (동의 안내 배너 빠짐)
+  [다음에] = 모달만 닫힘(홈 · 메일 → #home-banner, 이용권 관리 → #plan). 숨김 기간은 세부 기획.
+  목업 알약(오른쪽 아래 MOCKUP) = 사용자 요청(11/30)으로 ①~④ 케이스를 바로 고르게 함. 화면 안 버튼으로 움직여도 지금 케이스를 따라감.
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="../clipo/레퍼런스화면/clipo_favicon.png">
+  <title>마케팅 수신 동의 — 노출 경로별 (CLIPO)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
+  <link rel="stylesheet" href="../clipo/ds/clipo_tokens.css">
+  <link rel="stylesheet" href="../clipo/ds/clipo_components.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    *{ font-family:'Pretendard GOV',-apple-system,sans-serif; box-sizing:border-box; }
+    body{ margin:0; background:#f6f7f9; color:#222631; font-size:16px; min-width:1280px; }
+    a{ text-decoration:none; color:inherit; }
+    button{ font-family:inherit; }
+
+    /* ===== Global Header (CLIPO 표준) ===== */
+    .g-hd { height:56px; background:#fff; border-bottom:1px solid #d9d9d9; display:flex; align-items:center; padding:0 20px 0 8px; position:fixed; top:0; left:0; right:0; z-index:200; }
+    .gh-menu-btn { width:36px; height:36px; border:none; background:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:#3b3f4c; margin-right:8px; line-height:1; }
+    .gh-logo { display:inline-flex; align-items:center; cursor:pointer; padding:4px; border-radius:4px; }
+    .g-hd-r { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:14px; color:#3b3f4c; }
+    .plan-badge { background:#eef3ff; color:#416bff; font-size:12px; font-weight:600; padding:3px 10px; border-radius:12px; }
+    .hd-div { width:1px; height:14px; background:#d9d9d9; margin:0 4px; }
+    .credit-wrap { display:flex; align-items:center; gap:4px; font-size:14px; font-weight:500; color:#3b3f4c; }
+    .user-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0; border:none; background:none; font-size:14px; color:#222631; cursor:pointer; line-height:1; font-weight:500; }
+
+    /* ===== Sidebar (CLIPO 표준 icon-sb) ===== */
+    .icon-sb { width:56px; background:#fff; border-right:1px solid #d9d9d9; position:fixed; top:56px; bottom:0; left:0; display:flex; flex-direction:column; padding:8px 0; z-index:150; transition:width .2s ease; }
+    .icon-sb.expanded { width:200px; }
+    .si { height:40px; display:flex; align-items:center; border-radius:8px; color:#6d7381; cursor:pointer; margin:0 8px 2px; position:relative; padding:0 4px 0 8px; gap:10px; white-space:nowrap; flex-shrink:0; }
+    .si:hover { background:#f1f3f5; }
+    .si.active { background:#e9f2ff; color:#416bff; }
+    .si-icon { width:24px; height:24px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .si-label { font-size:13px; font-weight:500; opacity:0; transition:opacity .1s; overflow:hidden; }
+    .icon-sb.expanded .si-label { opacity:1; }
+    .si-tip { position:absolute; left:48px; top:50%; transform:translateY(-50%); background:#222631; color:#fff; font-size:11px; padding:3px 8px; border-radius:4px; white-space:nowrap; display:none; z-index:300; pointer-events:none; }
+    .si:hover .si-tip { display:block; }
+    .icon-sb.expanded .si-tip { display:none !important; }
+    .nav-bottom { margin-top:auto; width:100%; }
+    .nav-div { height:1px; background:#f1f3f5; margin:4px 8px; }
+
+    /* ===== Layout ===== */
+    .main-wrap{ padding-top:56px; padding-left:56px; transition:padding-left .2s; min-height:100vh; display:flex; flex-direction:column; }
+    body.nav-expanded .main-wrap{ padding-left:200px; }
+    .page-wrap{ max-width:1320px; width:100%; margin:0 auto; padding:28px 32px 0; flex:1; display:flex; flex-direction:column; }
+    .home-cols{ display:flex; gap:24px; align-items:flex-start; }
+    .home-main{ flex:1; min-width:0; }
+    .home-rail{ width:320px; flex-shrink:0; display:flex; flex-direction:column; gap:20px; }
+
+    /* ===== 확인 요청 스트립 (공동교사) — 공지가 아닌 '내 할 일'이라 한 줄로 슬림하게 ===== */
+    .rv-strip{ background:#e9f2ff; border:1px solid #ccdfff; border-radius:10px; padding:10px 12px 10px 16px; margin-bottom:14px; }
+    .rv-row{ display:flex; align-items:center; gap:12px; min-height:36px; }
+    .rv-row + .rv-row{ border-top:1px solid #ccdfff; margin-top:8px; padding-top:8px; }
+    .rv-label{ display:inline-flex; align-items:center; gap:6px; font-size:15px; font-weight:700; color:#3151c4; flex-shrink:0; }
+    .rv-cnt{ min-width:20px; height:20px; border-radius:100px; background:#416bff; color:#fff; font-size:12px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; padding:0 6px; }
+    .rv-info{ flex:1; min-width:0; font-size:15px; color:#3b3f4c; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .rv-info strong{ color:#222631; font-weight:600; }
+    .rv-more-btn{ background:none; border:none; cursor:pointer; font-family:inherit; font-size:14px; font-weight:600; color:#3151c4; flex-shrink:0; display:inline-flex; align-items:center; gap:2px; padding:4px 6px; border-radius:4px; line-height:1; }
+    .rv-more-btn:hover{ background:#dbe8ff; }
+    .rv-go{ height:34px; padding:0 16px; border-radius:6px; background:#416bff; color:#fff; border:none; font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; flex-shrink:0; }
+    .rv-go:hover{ background:#365eef; }
+
+    /* ===== 온보딩 배너 ===== */
+    .ob-banner{ background:#e9f2ff; border:1px solid #ccdfff; border-radius:12px; padding:22px 24px; display:flex; gap:18px; align-items:flex-start; margin-bottom:28px; position:relative; }
+    .ob-emoji{ font-size:40px; line-height:1; flex-shrink:0; }
+    .ob-title{ font-size:18px; font-weight:700; color:#222631; margin:0 0 6px; }
+    .ob-desc{ font-size:15px; color:#3b3f4c; line-height:1.55; margin:0 0 14px; }
+    .ob-actions{ display:flex; gap:8px; }
+    .ob-meta{ position:absolute; top:16px; right:18px; display:flex; align-items:center; gap:14px; font-size:14px; color:#3b3f4c; }
+    .ob-meta label{ display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+    .ob-meta button{ background:none; border:none; cursor:pointer; color:#3b3f4c; font-size:14px; display:inline-flex; align-items:center; gap:2px; padding:2px 4px; line-height:1; }
+
+    /* ===== 내 수업 헤더 ===== */
+    .my-hd{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; }
+    .my-title{ font-size:26px; font-weight:700; margin:0; }
+    .my-tools{ display:flex; align-items:center; gap:14px; }
+    .tgl{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none; font-size:15px; color:#3b3f4c; }
+    .tgl-track{ width:40px; height:22px; border-radius:100px; background:#d9d9d9; position:relative; transition:background .15s; flex-shrink:0; }
+    .tgl-knob{ position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .15s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+    .tgl.on .tgl-track{ background:#416bff; }
+    .tgl.on .tgl-knob{ left:20px; }
+    .sort-sel{ height:38px; padding:0 10px; border:1px solid #d9d9d9; border-radius:6px; font-family:inherit; font-size:14px; color:#3b3f4c; background:#fff; cursor:pointer; }
+    .btn-make{ height:40px; border-radius:100px; padding:0 18px; background:#416bff; color:#fff; border:none; font-size:15px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; gap:6px; }
+    .btn-make:hover{ background:#365eef; }
+
+    /* ===== 학기 섹션 ===== */
+    .sem{ margin-bottom:10px; }
+    .sem-hd{ display:flex; align-items:center; gap:12px; padding:14px 0; cursor:pointer; user-select:none; }
+    .sem-title{ font-size:20px; font-weight:700; }
+    .sem-meta{ font-size:14px; color:#6d7381; }
+    .sem-chev{ margin-left:auto; color:#6d7381; transition:transform .15s; }
+    .sem.closed .sem-chev{ transform:rotate(180deg); }
+    .sem.closed .sem-body{ display:none; }
+    .sem-body{ padding-bottom:18px; }
+    .sem-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    /* 학기 내 서브 그룹 구분 (공유받은 수업 / 보관 중) */
+    .sub-div{ display:flex; align-items:center; gap:10px; margin:22px 0 14px; }
+    .sub-div-label{ font-size:15px; font-weight:600; color:#3b3f4c; display:inline-flex; align-items:center; gap:6px; flex-shrink:0; }
+    .sub-div-desc{ font-size:13px; color:#9ea3ad; flex-shrink:0; }
+    .sub-div-line{ flex:1; height:1px; background:#dde1e8; }
+
+    /* ===== 수업 카드 ===== */
+    .cc{ background:#fff; border-radius:12px; padding:20px; min-height:172px; display:flex; flex-direction:column; cursor:pointer; box-shadow:0 0 1px #2226314D, 0 2px 8px #0000000F; position:relative; transition:box-shadow .12s; }
+    .cc:hover{ box-shadow:0 0 0 1.5px #ccdfff, 0 4px 12px #0000001A; }
+    .cc.arch{ background:#fbfbfc; }
+    .cc.arch .cc-name, .cc.arch .cc-evals{ color:#9ea3ad; }
+    .cc-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .cc-name{ font-size:17px; font-weight:600; line-height:1.45; margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .cc-menu-btn{ width:30px; height:30px; border:none; background:none; border-radius:6px; cursor:pointer; color:#6d7381; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .cc-menu-btn:hover{ background:#f1f3f5; }
+    .cc-evals{ font-size:15px; color:#3b3f4c; margin-top:14px; }
+    .cc-tags{ display:flex; align-items:center; gap:6px; margin-top:auto; padding-top:16px; flex-wrap:wrap; }
+    .tag-subj{ display:inline-flex; align-items:center; justify-content:center; background:#e9f2ff; color:#3151c4; font-size:13px; font-weight:600; border-radius:6px; padding:3px 10px; }
+    .tag-shared{ display:inline-flex; align-items:center; justify-content:center; gap:4px; background:#eefcf4; color:#27724b; font-size:13px; font-weight:600; border-radius:6px; padding:3px 10px; }
+    .tag-arch{ display:inline-flex; align-items:center; justify-content:center; gap:4px; background:#f1f3f5; color:#6d7381; font-size:13px; font-weight:600; border-radius:6px; padding:3px 10px; }
+    .tag-owner{ display:inline-flex; align-items:center; justify-content:center; background:#ebdfff; color:#6f34db; font-size:13px; font-weight:600; border-radius:6px; padding:3px 10px; }
+    .cc-noti{ position:absolute; top:-9px; right:-9px; min-width:24px; height:24px; border-radius:100px; background:#f2525f; color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0 7px; box-shadow:0 1px 4px rgba(0,0,0,.2); z-index:5; }
+    .cc-pop{ position:absolute; top:46px; right:14px; background:#fff; border-radius:8px; box-shadow:0 0 1px #2226314D, 0 8px 24px #00000026; padding:6px; z-index:50; min-width:148px; display:none; }
+    .cc-pop.open{ display:block; }
+    .cc-pop button{ width:100%; display:flex; align-items:center; gap:8px; padding:9px 12px; border:none; background:none; border-radius:6px; font-size:14px; color:#222631; cursor:pointer; text-align:left; }
+    .cc-pop button:hover{ background:#f6f7f9; }
+    .cc-pop-div{ height:1px; background:#f1f3f5; margin:4px 6px; }
+    .cc-pop button.cc-del{ color:#f2525f; }
+    .cc-pop button.cc-del:hover{ background:#fdeef0; }
+
+    /* ===== 우측 레일 ===== */
+    .rail-card{ background:#fff; border-radius:12px; padding:20px; box-shadow:0 0 1px #2226314D, 0 2px 8px #0000000F; }
+    .rail-hd{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .rail-title{ font-size:17px; font-weight:700; }
+    .rail-more{ font-size:13px; color:#6d7381; background:none; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:2px; }
+    .notice-row{ display:flex; align-items:center; gap:8px; padding:7px 0; font-size:14px; color:#3b3f4c; cursor:pointer; }
+    .notice-row:hover{ color:#222631; }
+    .notice-txt{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .notice-date{ font-size:13px; color:#9ea3ad; flex-shrink:0; }
+    .event-card{ background:#ffedd5; border-radius:12px; padding:18px 20px; cursor:pointer; }
+    .event-title{ font-size:15px; font-weight:700; color:#7c2d12; line-height:1.5; margin:0 0 8px; }
+    .event-link{ font-size:13px; font-weight:600; color:#9a4806; display:inline-flex; align-items:center; gap:2px; }
+    .res-row{ display:flex; align-items:flex-start; gap:10px; border-radius:8px; padding:12px; cursor:pointer; }
+    .res-row:hover{ background:#f6f7f9; }
+    .res-name{ font-size:14px; font-weight:600; color:#222631; margin:0 0 3px; }
+    .res-desc{ font-size:13px; color:#6d7381; margin:0; line-height:1.45; }
+    .school-row{ display:flex; gap:10px; margin-top:10px; }
+    .school-stat{ flex:1; background:#f6f7f9; border-radius:8px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; font-size:14px; color:#3b3f4c; }
+    .school-stat strong{ font-size:16px; color:#222631; }
+
+    /* ===== Toast / Footer ===== */
+    .toast{ position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(12px); opacity:0; min-width:320px; max-width:520px; padding:14px 22px 14px 16px; border-radius:4px; display:flex; align-items:center; gap:12px; font-size:15px; font-weight:600; box-shadow:0 0 1px #2226314D, 0 4px 12px #00000026; z-index:9999; transition:opacity .2s, transform .2s; pointer-events:none; background:#319d64; color:#fff; }
+    .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+    .toast.info{ background:#416bff; }
+    .site-footer{ margin-top:auto; padding:48px 0 40px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+    .sf-links{ display:flex; align-items:center; }
+    .sf-links a{ font-size:14px; color:#3b3f4c; padding:0 16px; }
+    .sf-links a + a{ border-left:1px solid #dde1e8; }
+    .sf-copy{ font-size:14px; color:#9aa0ad; }
+
+    /* ===== C-2612 상단 배너 (실서버 이용권 배너 모양) ===== */
+    .tb{ position:relative; height:88px; border-radius:8px; margin-bottom:28px; overflow:hidden; background:linear-gradient(90deg,#2f5ae8,#3f6cf6); color:#fff; }
+    .tb-slide{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; gap:22px; cursor:pointer; padding:0 60px; }
+    .tb-slide.on{ display:flex; }
+    .tb-ic{ width:52px; height:52px; border-radius:14px; background:rgba(255,255,255,.16); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .tb-ic svg{ width:28px; height:28px; color:#fff; }
+    .tb-txt{ text-align:center; }
+    .tb-t{ font-size:23px; font-weight:800; margin:0; letter-spacing:-.01em; }
+    .tb-t em{ font-style:normal; color:#ffd54a; }
+    .tb-s{ font-size:14px; margin:6px 0 0; opacity:.92; }
+    .tb-x{ position:absolute; top:10px; right:14px; width:28px; height:28px; border:none; background:none; color:#fff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; z-index:2; }
+    .tb-dots{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:2; }
+    .tb-dot{ width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.45); border:none; padding:0; cursor:pointer; }
+    .tb-dot.on{ background:#fff; }
+
+    /* ===== 장면 ===== */
+    .scene{ display:none; }
+    .scene.on{ display:block; }
+    .page-h1{ font-size:26px; font-weight:700; margin:8px 0 6px; }
+    .page-sub{ font-size:16px; color:#6d7381; margin:0; line-height:1.55; }
+    .in-wrap{ max-width:1248px; width:100%; margin:0 auto; }
+
+    /* ===== 내 정보 (기준: rep_teacher_succession 씬 7) ===== */
+    .me-wrap{ max-width:880px; margin:0 auto; width:100%; }
+    .card{ background:#fff; border-radius:12px; padding:24px; margin-top:20px; box-shadow:0 0 1px #2226314D, 0 2px 8px #0000000F; }
+    .card-t{ font-size:20px; font-weight:600; margin:0 0 6px; display:flex; align-items:center; gap:8px; }
+    .card-d{ font-size:16px; color:#6d7381; margin:0 0 16px; line-height:1.5; }
+    .me-row{ display:flex; align-items:center; gap:16px; padding:13px 0; }
+    .me-lb{ width:120px; flex-shrink:0; font-size:16px; color:#6d7381; }
+    .me-vl{ flex:1; min-width:0; font-size:16px; font-weight:500; }
+    .btn-sm{ height:38px; padding:0 14px; border:1px solid #ccdfff; background:#f4f8ff; color:#3151c4; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; gap:6px; vertical-align:middle; flex-shrink:0; }
+    .txt-btn{ background:none; border:none; padding:4px 0; font-size:15px; color:#6d7381; cursor:pointer; text-decoration:underline; line-height:1; }
+    .me-tgl{ gap:10px; }
+    .me-tgl .tgl-track{ width:44px; height:24px; }
+    .me-tgl .tgl-knob{ top:3px; left:3px; }
+    .me-tgl.on .tgl-knob{ left:23px; }
+    .me-perk{ display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:100px; background:#e9f2ff; color:#3151c4; font-size:14px; font-weight:600; flex-shrink:0; }
+    .me-perk svg{ width:15px; height:15px; }
+
+    /* ===== 이용권 관리 (실서버 캡처) ===== */
+    .pl-hd{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:24px; }
+    .pl-buy{ height:44px; padding:0 20px; border-radius:100px; background:#365eef; color:#fff; border:none; font-size:16px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; line-height:1; }
+    .pl-buy svg{ width:18px; height:18px; }
+    .pl-grid3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin-bottom:20px; }
+    .pl-grid2{ display:grid; grid-template-columns:2fr 1fr; gap:20px; margin-bottom:20px; align-items:stretch; }
+    .pl-card{ background:#fff; border-radius:12px; padding:22px 24px; box-shadow:0 0 1px #2226314D, 0 2px 8px #0000000F; }
+    .pl-sm{ font-size:14px; color:#52525b; margin:0; }
+    .pl-name{ font-size:18px; font-weight:700; margin:8px 0 10px; }
+    .pl-pass{ display:flex; gap:16px; align-items:flex-start; }
+    .pl-pass-ic{ width:56px; height:56px; border-radius:10px; background:#f1f3f5; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; color:#6d7381; }
+    .pl-pass-ic.blue{ background:#e9f2ff; color:#416bff; }
+    .pl-pass-ic svg{ width:26px; height:26px; }
+    .pl-pass-t{ font-size:18px; font-weight:700; margin:8px 0 10px; display:flex; align-items:center; gap:4px; }
+    .pl-pass-t.off{ color:#9aa0ad; font-weight:600; }
+    .pl-ch{ display:flex; align-items:center; justify-content:space-between; padding-bottom:18px; border-bottom:1px solid #eceef2; }
+    .pl-ch-t{ font-size:18px; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
+    .pl-ch-t svg{ width:16px; height:16px; color:#6d7381; }
+    .pl-total{ font-size:18px; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
+    .pl-total svg{ width:18px; height:18px; color:#416bff; }
+    .pl-sec{ padding:20px 0; }
+    .pl-sec + .pl-sec{ border-top:1px solid #eceef2; }
+    .pl-sec-hd{ display:flex; justify-content:space-between; align-items:baseline; }
+    .pl-sec-t{ font-size:16px; font-weight:700; }
+    .pl-sec-n{ font-size:18px; font-weight:700; }
+    .pl-sec-n small{ font-size:18px; font-weight:600; color:#9aa0ad; }
+    .pl-sec-d{ font-size:13px; color:#52525b; margin:4px 0 12px; }
+    .pl-list{ background:#f6f7f9; border-radius:8px; padding:4px 16px; }
+    .pl-li{ display:flex; align-items:center; gap:8px; padding:12px 0; font-size:15px; }
+    .pl-li + .pl-li{ border-top:1px dashed #dde1e8; }
+    .pl-li b{ font-weight:600; }
+    .pl-li .dt{ font-size:13px; color:#52525b; }
+    .pl-li .n{ margin-left:auto; font-size:15px; }
+    .pl-li.new{ animation:plNew 1.6s ease; }
+    @keyframes plNew{ 0%{ background:#dbe8ff; } 100%{ background:transparent; } }
+    .pl-more{ display:flex; justify-content:flex-end; padding-top:4px; }
+    .pl-more button{ background:none; border:none; cursor:pointer; font-size:14px; font-weight:600; color:#222631; display:inline-flex; align-items:center; gap:4px; }
+    .pl-cp-in{ width:100%; height:44px; border:1px solid #dde1e8; border-radius:6px; padding:0 14px; font-size:16px; font-family:inherit; margin-top:20px; }
+    .pl-cp-btn{ height:40px; padding:0 18px; border-radius:6px; background:#365eef; color:#fff; border:none; font-size:15px; font-weight:600; cursor:pointer; margin-top:12px; }
+    .pl-hist{ display:flex; align-items:center; justify-content:space-between; }
+    .pl-hist-btn{ height:42px; padding:0 16px; border-radius:6px; border:1px solid #ccdfff; background:#f4f8ff; color:#3151c4; font-size:15px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+
+    /* ===== 동의 모달 · 지급 완료 모달 (실서버 크레딧 지급 모달 모양) ===== */
+    .mc-bg{ position:fixed; inset:0; background:rgba(34,38,49,.45); z-index:800; display:none; align-items:center; justify-content:center; }
+    .mc-bg.open{ display:flex; }
+    .mc{ background:#fff; border-radius:12px; width:440px; max-width:calc(100vw - 48px); padding:32px 28px 24px; box-shadow:0 0 1px #2226314D,0 8px 16px #0000001A; display:flex; flex-direction:column; align-items:center; text-align:center; }
+    .mc-ic{ width:48px; height:48px; border-radius:50%; background:#416bff; box-shadow:0 0 0 6px #e9f2ff; display:inline-flex; align-items:center; justify-content:center; color:#fff; margin-bottom:20px; }
+    .mc-ic svg{ width:22px; height:22px; }
+    .mc-t{ font-size:20px; font-weight:700; color:#18181b; margin:0 0 18px; line-height:1.4; }
+    .mc-gift{ display:inline-flex; align-items:center; gap:14px; padding:12px 20px; border-radius:8px; background:#eef4ff; border:1px solid #ccdfff; text-align:left; margin-bottom:16px; }
+    .mc-gift svg{ width:34px; height:34px; color:#5b82ff; }
+    .mc-gift-l{ font-size:13px; color:#3b3f4c; margin:0; }
+    .mc-gift-n{ font-size:20px; font-weight:700; color:#18181b; margin:2px 0 0; }
+    .mc-d{ font-size:15px; color:#3b3f4c; line-height:1.55; margin:0 0 16px; }
+    .mc-info{ width:100%; background:#f6f7f9; border-radius:8px; padding:12px 16px; text-align:left; margin-bottom:22px; }
+    .mc-info li{ list-style:none; font-size:13px; color:#52525b; line-height:1.55; padding:2px 0; display:flex; gap:6px; }
+    .mc-info li::before{ content:'·'; color:#9aa0ad; }
+    .mc-info b{ font-weight:600; color:#3b3f4c; }
+    .mc-btns{ width:100%; display:flex; flex-direction:column; gap:8px; }
+    .mc-btn{ height:44px; border-radius:100px; font-size:16px; font-weight:600; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
+    .mc-btn.solid{ background:#365eef; color:#fff; border:none; }
+    .mc-btn.solid:hover{ background:#3151c4; }
+    .mc-btn.line{ background:#fff; color:#3151c4; border:1px solid #416bff; }
+    .mc-btn.line:hover{ background:#f4f8ff; }
+    .mc-foot{ font-size:13px; color:#52525b; margin:12px 0 0; }
+  </style>
+</head>
+<body>
+
+<!-- ===== Global Header ===== -->
+<header class="g-hd">
+  <button class="gh-menu-btn" onclick="toggleNav()"><i data-lucide="menu" style="width:20px;height:20px"></i></button>
+  <a class="gh-logo" href="#home-banner" title="홈으로">
+    <svg width="76" height="16" viewBox="0 0 76 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.3613 4.03516H4.09668V11.9629H8.88281L8.88086 11.9648H15.6016V16H4.02539C1.80242 15.9998 0 14.223 0 12.0322V3.96777C0 1.77696 1.80242 0.000177874 4.02539 0H15.4561L11.3613 4.03516ZM22.0703 11.9648H33.5781V16H22.002C19.7788 16 17.9756 14.2231 17.9756 12.0322V0H22.0703V11.9648ZM40.0459 16H35.9521V0H40.0459V16ZM54.5381 0C56.4564 0 58.0138 1.53228 58.0186 3.42285L58.0166 3.4248V8.54297C58.014 10.4333 56.4567 11.9648 54.5361 11.9648H46.5107L42.416 16V0H54.5381ZM71.9746 0C74.0086 0.000134956 75.6887 1.49046 75.958 3.42285H76V12.5771H75.958C75.6887 14.5095 74.011 15.9999 71.9746 16H64.4238C62.3897 16 60.7098 14.5096 60.4404 12.5771C60.4145 12.398 60.3984 12.2184 60.3984 12.0322V3.96777C60.3984 3.78159 60.4145 3.60205 60.4404 3.42285C60.7098 1.49037 62.3873 0 64.4238 0H71.9746ZM64.4922 12.5771H71.9062V3.42285H64.4922V12.5771ZM46.5107 3.42285V8.54004H53.9238V3.42285H46.5107Z" fill="#365EEF"/></svg>
+  </a>
+  <div class="g-hd-r">
+    <span class="plan-badge">학교 유료</span>
+    <span style="font-size:14px;color:#3b3f4c">D-180</span>
+    <div class="hd-div"></div>
+    <i data-lucide="sparkles" style="width:18px;height:18px;color:#416bff"></i>
+    <div class="credit-wrap">AI 크레딧 <span id="hdCredit">800</span></div>
+    <div class="hd-div"></div>
+    <div style="position:relative">
+      <button class="user-btn" onclick="event.stopPropagation();document.getElementById('userPop').classList.toggle('open')">최대표 선생님(대표교사) <i data-lucide="chevron-down" style="width:16px;height:16px"></i></button>
+      <div class="cc-pop" id="userPop" style="top:30px;right:0;">
+        <button onclick="go('me')"><i data-lucide="user" style="width:15px;height:15px"></i>내 정보</button>
+        <button onclick="go('plan')"><i data-lucide="credit-card" style="width:15px;height:15px"></i>이용권 관리</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Sidebar ===== -->
+<nav class="icon-sb" id="icon-sb">
+  <div class="si active" id="nbHome" onclick="go('home-banner')"><div class="si-icon"><i data-lucide="home" style="width:20px;height:20px"></i></div><span class="si-label">홈</span><span class="si-tip">홈</span></div>
+  <div class="si" onclick="location.href='../clipo/레퍼런스화면/eval_plan_v1_260619.html'"><div class="si-icon"><i data-lucide="scissors" style="width:20px;height:20px"></i></div><span class="si-label">평가 준비</span><span class="si-tip">평가 준비</span></div>
+  <div class="si" onclick="location.href='../clipo/레퍼런스화면/co_teacher_review_v1_260611.html'"><div class="si-icon"><i data-lucide="layout-grid" style="width:20px;height:20px"></i></div><span class="si-label">수업</span><span class="si-tip">수업</span></div>
+  <div class="si" onclick="location.href='../clipo/레퍼런스화면/creative_activity_list_v6_260507.html'"><div class="si-icon"><i data-lucide="notebook-pen" style="width:20px;height:20px"></i></div><span class="si-label">창의적 체험활동 <span style="font-size:10px;background:#416bff;color:#fff;padding:1px 5px;border-radius:3px;margin-left:2px">Beta</span></span><span class="si-tip">창의적 체험활동</span></div>
+  <div class="si" onclick="location.href='../clipo/레퍼런스화면/quick_seteuk_dev_list_v1_260604.html'"><div class="si-icon"><i data-lucide="zap" style="width:20px;height:20px"></i></div><span class="si-label">세특 간편 생성기</span><span class="si-tip">세특 간편 생성기</span></div>
+  <div class="si" onclick="notReady('행동특성 및 종합기록')"><div class="si-icon"><i data-lucide="smile" style="width:20px;height:20px"></i></div><span class="si-label">행동특성 및 종합기록</span><span class="si-tip">행동특성 및 종합기록</span></div>
+  <div class="si" onclick="notReady('리포트')"><div class="si-icon"><i data-lucide="bar-chart-2" style="width:20px;height:20px"></i></div><span class="si-label">리포트</span><span class="si-tip">리포트</span></div>
+  <div class="si" onclick="notReady('학교 설정')"><div class="si-icon"><i data-lucide="building-2" style="width:20px;height:20px"></i></div><span class="si-label">학교 설정</span><span class="si-tip">학교 설정</span></div>
+  <div class="nav-bottom">
+    <div class="nav-div"></div>
+    <div class="si" onclick="notReady('매뉴얼 다운로드')"><div class="si-icon"><i data-lucide="file-down" style="width:20px;height:20px"></i></div><span class="si-label">매뉴얼 다운로드</span><span class="si-tip">매뉴얼 다운로드</span></div>
+    <div class="si" id="nbPlan" onclick="go('plan')"><div class="si-icon"><i data-lucide="credit-card" style="width:20px;height:20px"></i></div><span class="si-label">이용권 관리</span><span class="si-tip">이용권 관리</span></div>
+    <div class="si" onclick="notReady('고객센터')"><div class="si-icon"><i data-lucide="help-circle" style="width:20px;height:20px"></i></div><span class="si-label">고객센터</span><span class="si-tip">고객센터</span></div>
+  </div>
+</nav>
+
+<div class="main-wrap">
+<div class="page-wrap">
+
+  <div class="scene" id="scene-home">
+  <!-- ① 홈 상단 배너 — 지금 있는 이용권 배너와 롤링(실서버 캡처 모양). 받은 계정에는 동의 안내 차례가 빠진다 -->
+  <div class="tb" id="homeTb">
+    <div class="tb-slide" data-k="promo" onclick="toastMsg('이용권 이벤트 화면은 이 목업에서 제공하지 않습니다.', true)">
+      <span class="tb-ic"><i data-lucide="calendar-days"></i></span>
+      <div class="tb-txt"><p class="tb-t">1년 이용권 구매 시, <em>내년 12월까지</em> 기간 연장 이벤트!</p><p class="tb-s">*11월 구매 고객 한정 혜택</p></div>
+      <span class="tb-ic"><i data-lucide="megaphone"></i></span>
+    </div>
+    <div class="tb-slide" data-k="consent" onclick="go('home-banner-consent')">
+      <span class="tb-ic"><i data-lucide="gift"></i></span>
+      <div class="tb-txt"><p class="tb-t">클리포 새 소식 받고 <em>이벤트 크레딧 300개</em> 받아 가세요!</p><p class="tb-s">*마케팅 정보 수신에 동의하면 바로 드려요</p></div>
+      <span class="tb-ic"><i data-lucide="mail"></i></span>
+    </div>
+    <button class="tb-x" aria-label="닫기" onclick="event.stopPropagation();document.getElementById('homeTb').style.display='none'"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+    <div class="tb-dots" id="tbDots"></div>
+  </div>
+
+  <!-- 확인 요청 스트립 (공동교사) — 한 줄 슬림, 온보딩 배너와 공존 -->
+  <div class="rv-strip" id="rv-banner" style="display:none;"></div>
+
+  <!-- 온보딩 배너 -->
+  <div class="ob-banner" id="ob-banner" style="display:none">
+    <div class="ob-emoji">🚀</div>
+    <div style="flex:1;min-width:0;">
+      <p class="ob-title">클리포가 처음이신가요?</p>
+      <p class="ob-desc">클리포의 주요 메뉴 살펴보고, 평가 설계부터 AI 채점까지의 과정을 미리 체험할 수 있어요. 체험 완료하시면 AI 크레딧도 드려요!</p>
+      <div class="ob-actions">
+        <button class="btn-make" style="border-radius:6px;" onclick="toastMsg('체험 모드는 이 목업에서 제공하지 않습니다.', true)">체험 시작하기 <i data-lucide="chevron-right" style="width:15px;height:15px"></i></button>
+        <button style="height:40px;border-radius:6px;padding:0 16px;background:#fff;border:1px solid #ccdfff;color:#3151c4;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;gap:6px;" onclick="toastMsg('AI 채점 예시는 이 목업에서 제공하지 않습니다.', true)"><i data-lucide="wand-sparkles" style="width:15px;height:15px"></i>AI 채점 예시</button>
+      </div>
+    </div>
+    <div class="ob-meta">
+      <label><input type="checkbox" style="width:15px;height:15px;accent-color:#416bff;"> 다시 보지 않기</label>
+      <button onclick="document.getElementById('ob-banner').style.display='none'"><i data-lucide="x" style="width:15px;height:15px"></i> 닫기</button>
+    </div>
+  </div>
+
+  <div class="home-cols">
+    <!-- ===== 메인: 내 수업 ===== -->
+    <div class="home-main">
+      <div class="my-hd">
+        <h1 class="my-title">내 수업</h1>
+        <div class="my-tools">
+          <select class="sort-sel" id="sort-sel" onchange="renderAll()">
+            <option value="recent">최근 활동순</option>
+            <option value="name">수업명순</option>
+          </select>
+          <span class="tgl" id="arch-tgl" onclick="toggleArchived()">
+            <span class="tgl-track"><span class="tgl-knob"></span></span>
+            보관한 수업 보기
+          </span>
+          <button class="btn-make" onclick="location.href='../clipo/레퍼런스화면/class_create_v1_260429.html'"><i data-lucide="plus" style="width:16px;height:16px"></i>수업 만들기</button>
+        </div>
+      </div>
+      <div id="sem-list"></div>
+    </div>
+
+    <!-- ===== 우측 레일 ===== -->
+    <div class="home-rail">
+      <div class="rail-card">
+        <div class="rail-hd">
+          <span class="rail-title">공지사항</span>
+          <button class="rail-more" onclick="toastMsg('공지사항 목록은 이 목업에서 제공하지 않습니다.', true)">더보기 <i data-lucide="chevron-right" style="width:13px;height:13px"></i></button>
+        </div>
+        <div class="notice-row" onclick="toastMsg('공지 본문은 이 목업에서 제공하지 않습니다.', true)">🔔 <span class="notice-txt">클리포 충남교육청 '인수레' 연수 안내</span><span class="notice-date">26/06/12</span></div>
+        <div class="notice-row" onclick="toastMsg('공지 본문은 이 목업에서 제공하지 않습니다.', true)">🔔 <span class="notice-txt">[신규] 창의적 체험활동 기록 지원 오픈</span><span class="notice-date">26/06/09</span></div>
+        <div class="notice-row" onclick="toastMsg('공지 본문은 이 목업에서 제공하지 않습니다.', true)">🔔 <span class="notice-txt">선생님의 1학기 마무리를 도와드려요</span><span class="notice-date">26/06/05</span></div>
+        <div class="notice-row" onclick="toastMsg('공지 본문은 이 목업에서 제공하지 않습니다.', true)"><span style="width:18px;"></span><span class="notice-txt">[6/1 적용] 클리포 채점이 더 정확해져요</span><span class="notice-date">26/05/29</span></div>
+      </div>
+
+      <div class="event-card" onclick="toastMsg('이용권 혜택 안내는 이 목업에서 제공하지 않습니다.', true)">
+        <p class="event-title">🎁 [EVENT] 6개월권 기간 연장<br>지금 구매하면 12/31까지 쭉!</p>
+        <span class="event-link">이용권 혜택 보기 <i data-lucide="chevron-right" style="width:13px;height:13px"></i></span>
+      </div>
+
+      <div class="rail-card" style="padding:14px;">
+        <div class="rail-hd" style="padding:6px 6px 0;"><span class="rail-title">자료실</span></div>
+        <div class="res-row" onclick="toastMsg('외부 링크는 이 목업에서 연결하지 않습니다.', true)">
+          <span style="font-size:18px;">▶️</span>
+          <div><p class="res-name">클리포 유튜브</p><p class="res-desc">기능별 가이드 영상을 보며 따라해 보세요.</p></div>
+        </div>
+        <div class="res-row" onclick="toastMsg('외부 링크는 이 목업에서 연결하지 않습니다.', true)">
+          <span style="font-size:18px;">✅</span>
+          <div><p class="res-name">학습지원 소프트웨어 체크리스트</p><p class="res-desc">학운위 심의 참고 자료를 확인해 보세요.</p></div>
+        </div>
+        <div class="res-row" onclick="toastMsg('외부 링크는 이 목업에서 연결하지 않습니다.', true)">
+          <span style="font-size:18px;">✏️</span>
+          <div><p class="res-name">개인정보 동의서 양식</p><p class="res-desc">학부모 안내용 가정통신문으로 활용하세요.</p></div>
+        </div>
+      </div>
+
+      <div class="rail-card">
+        <div class="rail-hd">
+          <span class="rail-title">학교 정보</span>
+          <button class="rail-more" onclick="toastMsg('학교 설정은 이 목업에서 제공하지 않습니다.', true)">더보기 <i data-lucide="chevron-right" style="width:13px;height:13px"></i></button>
+        </div>
+        <div style="font-size:13px;color:#6d7381;margin-bottom:4px;">학교명</div>
+        <div style="font-size:16px;font-weight:600;">경기도테스트중학교</div>
+        <div style="font-size:13px;color:#6d7381;margin-top:14px;">선생님</div>
+        <div class="school-row" style="margin-top:6px;">
+          <div class="school-stat">대표교사 <strong>1명</strong></div>
+          <div class="school-stat">일반교사 <strong>4명</strong></div>
+        </div>
+        <div style="font-size:13px;color:#6d7381;margin-top:14px;">등록 학생</div>
+        <div class="school-row" style="margin-top:6px;">
+          <div class="school-stat">2026학년도 <strong>31명</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /scene-home -->
+
+  <!-- ③ 내 정보 › 메일 수신 (기준: rep_teacher_succession 씬 7) -->
+  <div class="scene" id="scene-me"><div class="me-wrap">
+    <h1 class="page-h1" style="margin-top:0">내 정보</h1>
+    <p class="page-sub">계정 정보와 학교 정보를 확인하고 수정할 수 있어요.</p>
+    <div class="card">
+      <p class="card-t" style="margin-bottom:8px">계정 정보</p>
+      <div class="me-row"><span class="me-lb">이름</span><span class="me-vl">최대표</span><button class="btn-sm" onclick="notReady('이름 변경')"><i data-lucide="pencil" style="width:15px;height:15px"></i>이름 변경</button></div>
+      <div class="me-row"><span class="me-lb">이메일(ID)</span><span class="me-vl">abc@school.kr</span></div>
+    </div>
+    <div class="card">
+      <p class="card-t" style="margin-bottom:8px">학교 정보</p>
+      <div class="me-row"><span class="me-lb">학교</span><span class="me-vl">경기도테스트중학교 <span class="ds-badge ds-badge--green" style="margin-left:6px">인증 완료</span></span></div>
+    </div>
+    <div class="card">
+      <p class="card-t">메일 수신</p>
+      <p class="card-d">과목별 채점 팁, AI 활용법 등 평가 시간을 줄여주는 실전 정보와 혜택 소식을 보내드려요.</p>
+      <div class="me-row" style="padding-top:4px">
+        <span class="me-lb">이메일</span><span class="me-vl">abc@school.kr</span>
+        <span class="me-perk" id="mePerk"><i data-lucide="gift"></i>수신 동의하시면 이벤트 크레딧 300개를 드려요</span>
+        <span class="tgl me-tgl" id="mail-tgl" onclick="meToggle()"><span style="font-size:15px;color:#3b3f4c">메일 수신</span><span class="tgl-track"><span class="tgl-knob"></span></span></span>
+      </div>
+    </div>
+    <div style="padding:18px 4px 0"><button class="txt-btn" onclick="notReady('회원 탈퇴')">회원 탈퇴</button></div>
+  </div></div>
+
+  <!-- ④ 이용권 관리 (실서버 캡처 모양) — ①과 같은 안내 배너 -->
+  <div class="scene" id="scene-plan"><div class="in-wrap">
+    <div class="pl-hd">
+      <div><h1 class="page-h1" style="margin-top:0">이용권 관리</h1><p class="page-sub">요금제 정보와 AI 크레딧 현황을 확인할 수 있습니다.</p></div>
+      <button class="pl-buy" onclick="notReady('이용권 구매')"><i data-lucide="credit-card"></i>이용권 구매</button>
+    </div>
+    <div class="tb" id="planTb">
+      <div class="tb-slide on" data-k="consent" onclick="go('plan-consent')">
+      <span class="tb-ic"><i data-lucide="gift"></i></span>
+      <div class="tb-txt"><p class="tb-t">클리포 새 소식 받고 <em>이벤트 크레딧 300개</em> 받아 가세요!</p><p class="tb-s">*마케팅 정보 수신에 동의하면 바로 드려요</p></div>
+      <span class="tb-ic"><i data-lucide="mail"></i></span>
+    </div>
+    </div>
+    <div class="pl-grid3">
+      <div class="pl-card"><p class="pl-sm">내 정보</p><p class="pl-name">최대표</p><p class="pl-sm">경기도테스트중학교</p></div>
+      <div class="pl-card pl-pass"><span class="pl-pass-ic"><i data-lucide="user"></i></span><div><span class="ds-badge ds-badge--gray">이용 만료</span><p class="pl-pass-t off">개인 이용권 만료</p><p class="pl-sm" style="color:#9aa0ad">만료됨</p></div></div>
+      <div class="pl-card pl-pass"><span class="pl-pass-ic blue"><i data-lucide="school"></i></span><div><span class="ds-badge ds-badge--blue">이용 중</span><p class="pl-pass-t">학교 이용권 <i data-lucide="chevron-right" style="width:18px;height:18px"></i></p><p class="pl-sm">만료일 : 2026년 12월 31일</p></div></div>
+    </div>
+    <div class="pl-grid2">
+      <div class="pl-card">
+        <div class="pl-ch"><span class="pl-ch-t">AI 크레딧 <i data-lucide="circle-help"></i></span><span class="pl-total"><i data-lucide="wand-sparkles"></i><span id="plTotal">800</span>개</span></div>
+        <div class="pl-sec">
+          <div class="pl-sec-hd"><span class="pl-sec-t">데일리 크레딧</span><span class="pl-sec-n">750 <small>/ 750개</small></span></div>
+          <p class="pl-sec-d">매일 자정에 새로 충전 · 남은 크레딧 당일 소진</p>
+          <div class="pl-list">
+            <div class="pl-li">• <b>학교 이용권</b><span class="dt">내역 상세에서 확인</span><span class="n">500개</span></div>
+            <div class="pl-li">• <b>학교 이용권 (미래)</b><span class="dt">~26.12.30</span><span class="n">250개</span></div>
+          </div>
+        </div>
+        <div class="pl-sec">
+          <div class="pl-sec-hd"><span class="pl-sec-t">추가 크레딧</span><span class="pl-sec-n" id="plExtra">50개</span></div>
+          <p class="pl-sec-d">쓴 만큼 차감 · 크레딧 별로 유효 기간까지 유지</p>
+          <div class="pl-list" id="plExtraList">
+            <div class="pl-li">• <b>온보딩 크레딧</b><span class="dt">~26.12.05</span><span class="n">50개</span></div>
+          </div>
+        </div>
+        <div class="pl-more"><button onclick="notReady('내역 상세')">내역 상세 <i data-lucide="chevron-right" style="width:16px;height:16px"></i></button></div>
+      </div>
+      <div class="pl-card">
+        <div class="pl-ch"><span class="pl-ch-t">쿠폰 등록</span></div>
+        <input class="pl-cp-in" placeholder="쿠폰 코드를 입력해 주세요">
+        <button class="pl-cp-btn" onclick="notReady('쿠폰 등록')">쿠폰 등록</button>
+      </div>
+    </div>
+    <div class="pl-card pl-hist"><span class="pl-ch-t">개인 이용권 구매 내역</span><button class="pl-hist-btn" onclick="notReady('구매 내역 상세')">구매 내역 상세 <i data-lucide="chevron-right" style="width:16px;height:16px"></i></button></div>
+  </div></div>
+
+  <footer class="site-footer">
+    <div class="sf-links"><a href="#" onclick="return false;">회사소개</a><a href="#" onclick="return false;">이용약관</a><a href="#" onclick="return false;">개인정보처리방침</a><a href="#" onclick="return false;">고객센터</a></div>
+    <div class="sf-copy">© 2026. Datadriven Inc. All rights reserved.</div>
+  </footer>
+</div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<script>
+function toggleNav(){ document.getElementById('icon-sb').classList.toggle('expanded'); document.body.classList.toggle('nav-expanded'); }
+function notReady(name){ toastMsg((name || '해당 화면') + ' 은(는) 아직 준비 중입니다.', true); }
+var _toastTimer = null;
+function toastMsg(msg, info){
+  var t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.toggle('info', !!info);
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+}
+
+// ── 수업 데이터 ──
+// shared: 공유받은 수업(다른 선생님 소유) / archived: 보관(숨김, 삭제 아님) / last: 최근 활동(정렬용)
+var CLASSES = [
+  { id:'c1',  sem:'2026학년도 2학기', name:'사회',     evals:5, subj:'사회', shared:false, archived:false, last:260610 },
+  { id:'c5',  sem:'2026학년도 1학기', name:'사회',     evals:2, subj:'사회', shared:false, archived:false, last:260612, link:'../clipo/레퍼런스화면/co_teacher_review_v1_260611.html' },
+  { id:'c6',  sem:'2026학년도 1학기', name:'미술',     evals:1, subj:'미술', shared:false, archived:false, last:260520, hasData:false },
+  { id:'c11', sem:'2026학년도 1학기', name:'한국사',   evals:2, subj:'사회', shared:true,  sharedBy:'최대표 선생님', reviewReq:1, archived:false, last:260611, link:'../clipo/레퍼런스화면/co_teacher_review_v1_260611.html#step4' },
+  { id:'c7',  sem:'2026학년도 1학기', name:'역사',     evals:1, subj:'사회', shared:true,  sharedBy:'김하나 선생님', reviewReq:1, archived:false, last:260610, link:'../clipo/레퍼런스화면/co_teacher_review_v1_260611.html#step4' },
+  { id:'c8',  sem:'2026학년도 1학기', name:'통합사회', evals:1, subj:'사회', shared:true,  sharedBy:'박지원 선생님', archived:false, last:260601 },
+  { id:'c9',  sem:'2026학년도 1학기', name:'국어',     evals:1, subj:'국어', shared:false, archived:true,  last:260430 },
+  { id:'c10', sem:'2026학년도 1학기', name:'도덕',     evals:1, subj:'사회', shared:false, archived:true,  last:260422 }
+];
+var SEM_ORDER = ['2026학년도 2학기', '2026학년도 1학기'];
+var showArchived = false;
+var closedSems = {};
+
+// ── 정렬 규칙: 내 수업 → 공유받은 수업 → (토글 시) 보관 중 / 그룹 안에서는 선택한 정렬 기준 ──
+function sortCards(list){
+  var mode = document.getElementById('sort-sel').value;
+  function group(c){ return c.archived ? 2 : (c.shared ? 1 : 0); }
+  return list.slice().sort(function(a, b){
+    if (group(a) !== group(b)) return group(a) - group(b);
+    if (mode === 'name') return a.name.localeCompare(b.name, 'ko');
+    return b.last - a.last;
+  });
+}
+
+function cardHTML(c){
+  // 공유/보관 여부는 서브 그룹 헤더가 이미 말해주므로 카드에는 공유자 태그만 남긴다
+  var tags = '<span class="tag-subj">' + c.subj + '</span>';
+  if (c.shared) tags += '<span class="tag-owner" title="' + c.sharedBy + '이 공유한 수업이에요">' + c.sharedBy + '</span>';
+  var noti = c.reviewReq ? '<span class="cc-noti">' + c.reviewReq + '</span>' : '';
+  var evalsTxt = '수행평가 ' + c.evals + '개' + (c.reviewReq ? ' · 확인 요청 ' + c.reviewReq + '건' : '');
+  var open = c.link ? "location.href='" + c.link + "'" : "toastMsg('수업 홈은 내 수업의 사회 카드에서 체험할 수 있어요.', true)";
+  return '<div class="cc' + (c.archived ? ' arch' : '') + '" onclick="' + open + '">'
+    + noti
+    + '<div class="cc-top">'
+    + '<h3 class="cc-name">' + c.name + '</h3>'
+    + '<button class="cc-menu-btn" onclick="event.stopPropagation();togglePop(\'' + c.id + '\')"><i data-lucide="more-vertical" style="width:17px;height:17px"></i></button>'
+    + '</div>'
+    + '<div class="cc-evals">' + evalsTxt + '</div>'
+    + '<div class="cc-tags">' + tags + '</div>'
+    + '<div class="cc-pop" id="pop-' + c.id + '" onclick="event.stopPropagation()">'
+    + (c.archived
+        ? '<button onclick="setArchived(\'' + c.id + '\', false)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="m9.5 17 5-5"/><path d="m9.5 12 5 5"/></svg>보관 해제</button>'
+        : '<button onclick="setArchived(\'' + c.id + '\', true)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>보관하기</button>')
+    + '<button onclick="openCe(\'has\', \'' + c.name + '\', \'' + c.subj + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>수업 정보 수정</button>'
+    + (c.shared ? '' : '<div class="cc-pop-div"></div>'
+        + '<button class="cc-del" onclick="openDelete(\'' + c.id + '\', \'' + c.name + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>수업 삭제</button>')
+    + '</div>'
+    + '</div>';
+}
+
+function renderAll(){
+  var wrap = document.getElementById('sem-list');
+  var html = '';
+  SEM_ORDER.forEach(function(sem){
+    var all = CLASSES.filter(function(c){ return c.sem === sem; });
+    var mine = all.filter(function(c){ return !c.archived && !c.shared; });
+    var shared = all.filter(function(c){ return !c.archived && c.shared; });
+    var archived = all.filter(function(c){ return c.archived; });
+    var meta = '진행 중 ' + (mine.length + shared.length) + '개'
+      + (shared.length ? ' (공유받음 ' + shared.length + '개)' : '')
+      + ' · 보관 중 ' + archived.length + '개';
+    var closed = !!closedSems[sem];
+
+    // 학기 안 서브 그룹: 내 수업 → 공유받은 수업 → (토글 시) 보관 중
+    var body = '<div class="sem-grid">' + sortCards(mine).map(cardHTML).join('') + '</div>';
+    if (shared.length) {
+      body += '<div class="sub-div">'
+        + '<span class="sub-div-label"><i data-lucide="users" style="width:15px;height:15px;color:#27724b;"></i>공유받은 수업 ' + shared.length + '</span>'
+        + '<span class="sub-div-desc">동료 선생님이 공동 확인을 위해 공유한 수업이에요</span>'
+        + '<span class="sub-div-line"></span>'
+        + '</div>'
+        + '<div class="sem-grid">' + sortCards(shared).map(cardHTML).join('') + '</div>';
+    }
+    if (showArchived && archived.length) {
+      body += '<div class="sub-div">'
+        + '<span class="sub-div-label"><i data-lucide="archive" style="width:15px;height:15px;color:#6d7381;"></i>보관 중 ' + archived.length + '</span>'
+        + '<span class="sub-div-desc">목록에서 숨겨둔 수업이에요 · 보관 해제하면 다시 표시돼요</span>'
+        + '<span class="sub-div-line"></span>'
+        + '</div>'
+        + '<div class="sem-grid">' + sortCards(archived).map(cardHTML).join('') + '</div>';
+    }
+
+    html += '<div class="sem' + (closed ? ' closed' : '') + '" id="sem-' + sem.replace(/\s/g,'') + '">'
+      + '<div class="sem-hd" onclick="toggleSem(\'' + sem + '\')">'
+      + '<span class="sem-title">' + sem + '</span>'
+      + '<span class="sem-meta">' + meta + '</span>'
+      + '<i data-lucide="chevron-up" class="sem-chev" style="width:20px;height:20px"></i>'
+      + '</div>'
+      + '<div class="sem-body">' + body + '</div>'
+      + '</div>';
+  });
+  wrap.innerHTML = html;
+  lucide.createIcons();
+}
+
+function toggleSem(sem){ closedSems[sem] = !closedSems[sem]; renderAll(); }
+function toggleArchived(){
+  showArchived = !showArchived;
+  document.getElementById('arch-tgl').classList.toggle('on', showArchived);
+  renderAll();
+}
+function togglePop(id){
+  var target = document.getElementById('pop-' + id);
+  var wasOpen = target.classList.contains('open');
+  document.querySelectorAll('.cc-pop').forEach(function(p){ p.classList.remove('open'); });
+  if (!wasOpen) target.classList.add('open');
+}
+document.addEventListener('click', function(){ document.querySelectorAll('.cc-pop').forEach(function(p){ p.classList.remove('open'); }); });
+function setArchived(id, on){
+  var c = CLASSES.find(function(x){ return x.id === id; });
+  if (!c) return;
+  c.archived = on;
+  renderAll();
+  toastMsg(on
+    ? '수업을 보관했어요. 삭제가 아니라 목록에서만 숨겨져요 — \'보관한 수업 보기\'를 켜면 다시 볼 수 있어요.'
+    : '보관을 해제했어요. 수업이 다시 목록에 표시됩니다.');
+}
+
+// ── 확인 요청 스트립: '내 할 일'이라 한 줄로 표시, 여러 건이면 +N건 펼침 ──
+var REVIEW_REQUESTS = [
+  { evalName:'미래 예측 시나리오 작성 2', cls:'한국사', by:'최대표 선생님', date:'06/11', msg:'서술형 부분점수 위주로 봐주세요', link:'../clipo/레퍼런스화면/co_teacher_review_v1_260611.html#step4' },
+  { evalName:'설득하는 글쓰기', cls:'역사', by:'김하나 선생님', date:'06/12', msg:'근거 채점요소 위주로 확인 부탁드려요', link:'../clipo/레퍼런스화면/co_teacher_review_v1_260611.html#step4' }
+];
+var rvExpanded = false;
+function rvRowHTML(req, withLabel){
+  var label = withLabel
+    ? '<span class="rv-label"><i data-lucide="user-check" style="width:16px;height:16px;"></i>확인 요청<span class="rv-cnt">' + REVIEW_REQUESTS.length + '</span></span>'
+    : '<span class="rv-label" style="visibility:hidden;"><i data-lucide="user-check" style="width:16px;height:16px;"></i>확인 요청<span class="rv-cnt">' + REVIEW_REQUESTS.length + '</span></span>';
+  var moreBtn = (withLabel && REVIEW_REQUESTS.length > 1)
+    ? '<button class="rv-more-btn" onclick="rvToggleMore()">' + (rvExpanded ? '접기' : '+' + (REVIEW_REQUESTS.length - 1) + '건 보기') + ' <i data-lucide="' + (rvExpanded ? 'chevron-up' : 'chevron-down') + '" style="width:13px;height:13px;"></i></button>'
+    : '';
+  return '<div class="rv-row">'
+    + label
+    + '<span class="rv-info" title="' + req.by + ' · ' + req.date + ' 요청 · 💬 ' + req.msg + '"><strong>' + req.evalName + '</strong> · ' + req.cls + ' — ' + req.by + ' · ' + req.date + ' 요청</span>'
+    + moreBtn
+    + '<button class="rv-go" onclick="location.href=\'' + req.link + '\'">검토</button>'
+    + '</div>';
+}
+function renderReviewStrip(){
+  var el = document.getElementById('rv-banner');
+  if (!REVIEW_REQUESTS.length) { el.style.display = 'none'; return; }
+  var html = rvRowHTML(REVIEW_REQUESTS[0], true);
+  if (rvExpanded) {
+    REVIEW_REQUESTS.slice(1).forEach(function(req){ html += rvRowHTML(req, false); });
+  }
+  el.innerHTML = html;
+  el.style.display = '';
+  lucide.createIcons();
+}
+function rvToggleMore(){ rvExpanded = !rvExpanded; renderReviewStrip(); }
+
+renderReviewStrip();
+renderAll();
+lucide.createIcons();
+</script>
+
+<!-- ===== 수업 수정 모달 (인페이지 오버레이) ===== -->
+<style>
+.ce-overlay{position:fixed;inset:0;background:rgba(34,38,49,.45);z-index:500;display:none;align-items:center;justify-content:center}
+.ce-overlay.open{display:flex}
+.ce-modal{background:#fff;border-radius:20px;width:540px;max-width:calc(100vw - 48px);max-height:90vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.ce-head{padding:24px 24px 6px;display:flex;align-items:flex-start;justify-content:space-between}
+.ce-title{font-size:20px;font-weight:700;color:#222631}
+.ce-close{width:36px;height:36px;background:none;border:none;cursor:pointer;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#3b3f4c}
+.ce-close:hover{background:#f1f3f5}
+.ce-desc{padding:0 24px 4px;font-size:15px;color:#6d7381;line-height:1.55}
+.ce-body{padding:16px 24px 24px;display:flex;flex-direction:column;gap:18px}
+.ce-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ce-field{display:flex;flex-direction:column;gap:6px}
+.ce-label{font-size:14px;font-weight:500;color:#222631}
+.ce-field.locked .ce-label{color:#9aa0ad}
+.ce-select,.ce-input{height:44px;border:1px solid #dde1e8;border-radius:8px;padding:0 12px;font-size:16px;font-weight:500;color:#222631;background:#fff;font-family:inherit;width:100%}
+.ce-select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:36px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236d7381' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
+.ce-select:focus,.ce-input:focus{outline:none;border-color:#416bff}
+.ce-select:disabled,.ce-input:disabled{background-color:#f4f5f7;color:#9aa0ad;cursor:not-allowed;border-color:#e6e8ec}
+.ce-select:disabled{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23b8bcc4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
+.ce-rg{display:flex;gap:24px;align-items:center;padding-top:4px}
+.ce-radio{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;font-weight:500;color:#222631}
+.ce-radio input{display:none}
+.ce-ring{width:20px;height:20px;border-radius:50%;border:1.5px solid #dde1e8;background:#fff;flex-shrink:0;transition:.15s}
+.ce-radio input:checked + .ce-ring{border:6.5px solid #365eef}
+.ce-radio.locked{cursor:not-allowed;color:#9aa0ad;pointer-events:none}
+.ce-radio.locked input:checked + .ce-ring{border:6.5px solid #c4c8d0}
+.ce-lock{display:flex;align-items:flex-start;gap:8px;background:#f4f8ff;border:1px solid #d6e4ff;border-radius:10px;padding:13px 15px;font-size:14px;color:#3151c4;line-height:1.6}
+.ce-lock svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;color:#416bff}
+.ce-lock b{font-weight:700}
+.ce-foot{display:flex;gap:10px;justify-content:flex-end;padding:4px 24px 20px}
+.ce-btn-outline{height:44px;background:#fff;border:1px solid #cdd1d8;border-radius:8px;padding:0 20px;font-size:15px;font-weight:600;color:#3b3f4c;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.ce-btn-outline:hover{background:#f6f7f9}
+.ce-btn-solid{height:44px;background:#365eef;border:none;border-radius:8px;padding:0 22px;font-size:15px;font-weight:600;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.ce-btn-solid:hover{background:#3151c4}
+.ce-demo{position:fixed;left:24px;bottom:24px;z-index:600;background:#222631;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px #00000033;user-select:none}
+.ce-demo .h{font-size:11px;font-weight:700;color:#9aa0ad;letter-spacing:.04em;margin-bottom:7px}
+.ce-demo .r{display:flex;gap:6px}
+.ce-demo button{border:none;border-radius:7px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;background:#3a3f4c;color:#c5c9d2}
+.ce-demo button.on{background:#416bff;color:#fff}
+</style>
+<div class="ce-overlay" id="ceOverlay">
+  <div class="ce-modal">
+    <div class="ce-head">
+      <div class="ce-title">수업 수정</div>
+      <button class="ce-close" onclick="closeCe()"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+    </div>
+    <div class="ce-body">
+      <div class="ce-lock" id="ceLockBox" style="display:none">
+        <i data-lucide="lock"></i>
+        <div id="ceLockText"></div>
+      </div>
+      <div class="ce-row2">
+        <div class="ce-field">
+          <label class="ce-label">학기</label>
+          <select class="ce-select"><option>2026학년도 1학기</option><option>2026학년도 2학기</option></select>
+        </div>
+        <div class="ce-field" id="ceFieldGrade">
+          <label class="ce-label">학년</label>
+          <select class="ce-select" id="ceGrade"><option value="3" selected>3학년</option><option value="1">1학년</option><option value="2">2학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option><option value="none">학년 구분 없음</option></select>
+        </div>
+      </div>
+      <div class="ce-field" id="ceFieldSubject">
+        <label class="ce-label">과목명</label>
+        <div class="ce-rg">
+          <label class="ce-radio ce-curri"><input type="radio" name="ceCurri" checked><span class="ce-ring"></span><span>2015 개정 교육과정</span></label>
+          <label class="ce-radio ce-curri"><input type="radio" name="ceCurri"><span class="ce-ring"></span><span>2022 개정 교육과정</span></label>
+        </div>
+        <select class="ce-select" id="ceSubject" style="margin-top:6px"><option>사회</option></select>
+      </div>
+      <div class="ce-field">
+        <label class="ce-label">수업명</label>
+        <input class="ce-input" value="사회">
+      </div>
+      <div class="ce-field" id="ceFieldBan">
+        <label class="ce-label">반 편성</label>
+        <div class="ce-rg">
+          <label class="ce-radio ce-ban"><input type="radio" name="ceBan" checked><span class="ce-ring"></span><span>학적 기준반</span></label>
+          <label class="ce-radio ce-ban"><input type="radio" name="ceBan"><span class="ce-ring"></span><span>이동수업반</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="ce-foot">
+      <button class="ce-btn-outline" onclick="closeCe()">취소</button>
+      <button class="ce-btn-solid" onclick="saveCe()">저장</button>
+    </div>
+  </div>
+  <div class="ce-demo">
+    <div class="h">데모 · 등록 학생</div>
+    <div class="r">
+      <button id="ceStuNone" onclick="setCeStu('none')">없음</button>
+      <button id="ceStuHas" class="on" onclick="setCeStu('has')">있음</button>
+    </div>
+    <div class="h" style="margin-top:9px">데모 · 등록 설계</div>
+    <div class="r">
+      <button id="ceDsgNone" onclick="setCeDesign('none')">없음</button>
+      <button id="ceDsgHas" class="on" onclick="setCeDesign('has')">있음</button>
+    </div>
+  </div>
+</div>
+<script>
+function openCe(state, name, subj, dsg){
+  document.getElementById('ceOverlay').classList.add('open');
+  if(name){ var inp=document.querySelector('#ceOverlay .ce-input'); if(inp) inp.value=name; }
+  if(subj){ var ss=document.getElementById('ceSubject'); if(ss) ss.innerHTML='<option>'+subj+'</option>'; }
+  setCeStu(state||'has');
+  setCeDesign(dsg||'has');
+  lucide.createIcons();
+}
+function closeCe(){ document.getElementById('ceOverlay').classList.remove('open'); }
+function saveCe(){ closeCe(); if(window.toastMsg) toastMsg('수업 정보를 저장했어요.'); }
+function setCeStu(s){
+  document.getElementById('ceStuNone').classList.toggle('on', s==='none');
+  document.getElementById('ceStuHas').classList.toggle('on', s==='has');
+  var locked=(s==='has');
+  document.getElementById('ceGrade').disabled=locked;
+  document.getElementById('ceFieldGrade').classList.toggle('locked', locked);
+  document.getElementById('ceFieldBan').classList.toggle('locked', locked);
+  document.querySelectorAll('.ce-ban').forEach(function(r){ r.classList.toggle('locked', locked); });
+  updateLock(); lucide.createIcons();
+}
+function setCeDesign(d){
+  document.getElementById('ceDsgNone').classList.toggle('on', d==='none');
+  document.getElementById('ceDsgHas').classList.toggle('on', d==='has');
+  var locked=(d==='has');
+  document.getElementById('ceFieldSubject').classList.toggle('locked', locked);
+  document.querySelectorAll('.ce-curri').forEach(function(r){ r.classList.toggle('locked', locked); });
+  document.getElementById('ceSubject').disabled=locked;
+  updateLock(); lucide.createIcons();
+}
+function updateLock(){
+  var stu=document.getElementById('ceStuHas').classList.contains('on');
+  var dsg=document.getElementById('ceDsgHas').classList.contains('on');
+  var box=document.getElementById('ceLockBox'); var html='';
+  if(stu) html+='<div>등록된 학생이 있어 <b>학년 · 반 편성</b>은 바꿀 수 없어요. 바꾸려면 참여 학생을 모두 삭제하거나, 수업을 삭제하고 새로 만들어 주세요.</div>';
+  if(dsg) html+='<div'+(stu?' style="margin-top:8px"':'')+'>등록된 평가 설계가 있어 <b>교육과정 · 과목명</b>은 바꿀 수 없어요. 바꾸려면 평가 설계를 모두 삭제하거나, 수업을 새로 만들어 주세요.</div>';
+  if(html){ document.getElementById('ceLockText').innerHTML=html; box.style.display='flex'; }
+  else box.style.display='none';
+}
+document.getElementById('ceOverlay').addEventListener('click', function(e){ if(e.target===this) closeCe(); });
+</script>
+
+<!-- ===== 수업 삭제 확인 팝업 (데이터 유무 분기) ===== -->
+<style>
+.cf-bg{position:fixed;inset:0;background:rgba(34,38,49,.45);z-index:700;display:none;align-items:center;justify-content:center}
+.cf-bg.open{display:flex}
+.cf-dlg{background:#fff;border-radius:12px;width:400px;max-width:calc(100vw - 48px);padding:28px 20px;box-shadow:0 0 1px #2226314D,0 8px 16px #0000001A;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+.cf-ic{width:44px;height:44px;border-radius:100px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cf-ic.blue{background:#e9f2ff}.cf-ic.blue svg{color:#416bff}
+.cf-ic.red{background:#fee2e2}.cf-ic.red svg{color:#db3e51}
+.cf-txt{display:flex;flex-direction:column;gap:12px;width:100%}
+.cf-t{font-size:18px;font-weight:600;color:#222631;line-height:1.55;margin:0}
+.cf-d{font-size:15px;font-weight:400;color:#6d7381;line-height:1.55;margin:0}
+.cf-btns{display:flex;gap:12px;width:100%}
+.cf-btn{flex:1;height:40px;border-radius:4px;font-size:15px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-family:inherit;border:1px solid transparent}
+.cf-out-blue{background:#fff;border-color:#416bff;color:#3151c4}.cf-out-blue:hover{background:#f4f8ff}
+.cf-solid-blue{background:#365eef;color:#fff}.cf-solid-blue:hover{background:#3151c4}
+.cf-out-red{background:#fff;border-color:#f2525f;color:#ab303a}.cf-out-red:hover{background:#fff5f5}
+.cf-solid-red{background:#db3e51;color:#fff}.cf-solid-red:hover{background:#c5263a}
+</style>
+<div class="cf-bg" id="cfBlue">
+  <div class="cf-dlg">
+    <div class="cf-ic blue"><i data-lucide="info" style="width:24px;height:24px"></i></div>
+    <div class="cf-txt">
+      <p class="cf-t">이 수업에는 평가 데이터가 있습니다</p>
+      <p class="cf-d">삭제하면 수업 안에 쌓인 모든 평가 데이터가 사라지고, 복구할 수 없습니다. 삭제 범위를 확인한 뒤 진행해 주세요.</p>
+    </div>
+    <div class="cf-btns">
+      <button class="cf-btn cf-out-blue" onclick="closeCf()">취소</button>
+      <button class="cf-btn cf-solid-blue" onclick="location.href='../clipo/레퍼런스화면/class_delete_v2_260624.html'">확인하러 가기</button>
+    </div>
+  </div>
+</div>
+<div class="cf-bg" id="cfRed">
+  <div class="cf-dlg">
+    <div class="cf-ic red"><i data-lucide="trash-2" style="width:22px;height:22px"></i></div>
+    <div class="cf-txt">
+      <p class="cf-t" id="cfRedTitle">정말 ‘수업명’을 삭제하시겠습니까?</p>
+      <p class="cf-d">삭제한 수업은 복구할 수 없습니다.</p>
+    </div>
+    <div class="cf-btns">
+      <button class="cf-btn cf-out-red" onclick="closeCf()">취소</button>
+      <button class="cf-btn cf-solid-red" onclick="confirmDeleteNoData()">삭제</button>
+    </div>
+  </div>
+</div>
+<script>
+function openDelete(id, name){
+  var c = CLASSES.find(function(x){ return x.id === id; });
+  if (c && c.hasData === false){
+    document.getElementById('cfRedTitle').textContent = '정말 ‘' + name + '’을 삭제하시겠습니까?';
+    document.getElementById('cfRed').classList.add('open');
+  } else {
+    document.getElementById('cfBlue').classList.add('open');
+  }
+  lucide.createIcons();
+}
+function closeCf(){ document.getElementById('cfBlue').classList.remove('open'); document.getElementById('cfRed').classList.remove('open'); }
+function confirmDeleteNoData(){ closeCf(); toastMsg('수업을 삭제했어요.'); }
+document.querySelectorAll('.cf-bg').forEach(function(o){ o.addEventListener('click', function(e){ if(e.target===o) closeCf(); }); });
+</script>
+
+
+<!-- 공통 ① 동의 요청 모달 — 모든 경로에서 같은 모달 -->
+<div class="mc-bg" id="mcConsent">
+  <div class="mc" role="dialog" aria-label="마케팅 수신 동의">
+    <span class="mc-ic"><i data-lucide="mail"></i></span>
+    <p class="mc-t">클리포 새 소식 받고 크레딧 받아 가세요</p>
+    <div class="mc-gift"><i data-lucide="gift"></i><div><p class="mc-gift-l">이벤트 크레딧</p><p class="mc-gift-n">+300개</p></div></div>
+    <p class="mc-d">크레딧은 받은 날부터 6개월 동안 쓸 수 있어요.</p>
+    <ul class="mc-info">
+      <li><span><b>수신 정보</b>: 새 기능, 연수·이벤트 등 광고성 정보</span></li>
+      <li><span><b>수신 이메일</b>: abc@school.kr</span></li>
+      <li><span>수신 동의는 [내 정보]에서 언제든 끌 수 있어요.</span></li>
+    </ul>
+    <div class="mc-btns">
+      <button class="mc-btn solid" onclick="agree()">동의하고 크레딧 받기</button>
+      <button class="mc-btn line" onclick="later()">다음에</button>
+    </div>
+  </div>
+</div>
+
+<!-- 공통 ② 지급 완료 모달 -->
+<div class="mc-bg" id="mcDone">
+  <div class="mc" role="dialog" aria-label="크레딧 지급 완료">
+    <span class="mc-ic"><i data-lucide="thumbs-up"></i></span>
+    <p class="mc-t">이벤트 크레딧을 받았어요!</p>
+    <div class="mc-gift"><i data-lucide="gift"></i><div><p class="mc-gift-l">이벤트 크레딧</p><p class="mc-gift-n">+300개</p></div></div>
+    <p class="mc-d">2026.12.01에 마케팅 정보 수신에 동의하셨어요.<br>크레딧은 2027.06.01까지 쓸 수 있어요.</p>
+    <div class="mc-btns"><button class="mc-btn solid" onclick="doneOk()">확인</button></div>
+    <p class="mc-foot">받은 크레딧은 [이용권 관리]에서 확인할 수 있어요.</p>
+  </div>
+</div>
+
+<script>
+/* ── C-2612 노출 경로별 동의 ── */
+var GOT = false;          /* 혜택을 받은 계정인가 */
+var TB_I = 0, TB_TIMER = null;
+function go(h){ document.getElementById('userPop').classList.remove('open'); location.hash = h; }
+function tbSlides(){ return Array.prototype.filter.call(document.querySelectorAll('#homeTb .tb-slide'), function(el){ return !(GOT && el.dataset.k === 'consent'); }); }
+function tbShow(i){
+  var sl = tbSlides(); TB_I = (i + sl.length) % sl.length;
+  document.querySelectorAll('#homeTb .tb-slide').forEach(function(el){ el.classList.remove('on'); });
+  sl[TB_I].classList.add('on');
+  document.getElementById('tbDots').innerHTML = sl.length > 1 ? sl.map(function(_, k){ return '<button class="tb-dot' + (k === TB_I ? ' on' : '') + '" aria-label="배너 ' + (k + 1) + '" onclick="event.stopPropagation();tbShow(' + k + ')"></button>'; }).join('') : '';
+}
+function tbRoll(){ clearInterval(TB_TIMER); TB_TIMER = setInterval(function(){ if (tbSlides().length > 1) tbShow(TB_I + 1); }, 5000); }
+document.getElementById('homeTb').addEventListener('mouseenter', function(){ clearInterval(TB_TIMER); });
+document.getElementById('homeTb').addEventListener('mouseleave', tbRoll);
+
+function setGot(on){
+  GOT = on;
+  document.getElementById('hdCredit').textContent = on ? '1,100' : '800';
+  document.getElementById('plTotal').textContent = on ? '1,100' : '800';
+  document.getElementById('plExtra').textContent = on ? '350개' : '50개';
+  var list = document.getElementById('plExtraList'), ev = document.getElementById('plEvent');
+  if (on && !ev) list.insertAdjacentHTML('beforeend', '<div class="pl-li new" id="plEvent">• <b>이벤트 크레딧</b><span class="dt">~27.06.01</span><span class="n">300개</span></div>');
+  if (!on && ev) ev.remove();
+  document.getElementById('planTb').style.display = on ? 'none' : '';
+  document.getElementById('mePerk').style.display = on ? 'none' : '';
+  document.getElementById('mail-tgl').classList.toggle('on', on);
+}
+/* 해시 → 장면 · 모달 */
+var ROUTES = {
+  'home-banner':{ sc:'home', slide:'consent' }, 'home-banner-consent':{ sc:'home', slide:'consent', m:'consent' }, 'home-banner-done':{ sc:'home', m:'done', got:1 },
+  'home-enter':{ sc:'home', m:'consent' }, 'home-enter-done':{ sc:'home', m:'done', got:1 },
+  'home-after':{ sc:'home', got:1 },
+  'me':{ sc:'me' }, 'me-done':{ sc:'me', m:'done', got:1 }, 'me-after':{ sc:'me', got:1 },
+  'plan':{ sc:'plan' }, 'plan-consent':{ sc:'plan', m:'consent' }, 'plan-done':{ sc:'plan', m:'done', got:1 }, 'plan-after':{ sc:'plan', got:1 },
+  'mail-consent':{ sc:'home', m:'consent' }, 'mail-done':{ sc:'home', m:'done', got:1 }
+};
+var CUR = 'home-banner';
+function route(){
+  var h = (location.hash || '#home-banner').slice(1);
+  if (!ROUTES[h]) { history.replaceState(null, '', location.pathname + location.search + '#home-banner'); h = 'home-banner'; }
+  CUR = h; var r = ROUTES[h];
+  setGot(!!r.got);
+  ['home', 'me', 'plan'].forEach(function(k){ document.getElementById('scene-' + k).classList.toggle('on', r.sc === k); });
+  document.getElementById('nbHome').classList.toggle('active', r.sc === 'home');
+  document.getElementById('nbPlan').classList.toggle('active', r.sc === 'plan');
+  document.getElementById('homeTb').style.display = '';
+  var sl = tbSlides(), want = r.slide ? sl.findIndex(function(el){ return el.dataset.k === r.slide; }) : 0;
+  tbShow(want < 0 ? 0 : want); tbRoll();
+  document.getElementById('mcConsent').classList.toggle('open', r.m === 'consent');
+  document.getElementById('mcDone').classList.toggle('open', r.m === 'done');
+  window.scrollTo(0, 0);
+  lucide.createIcons();
+}
+function agree(){ var b = CUR.replace(/-consent$/, ''); go(b + '-done'); }
+function later(){ go(CUR.indexOf('plan') === 0 ? 'plan' : 'home-banner'); }
+function doneOk(){ go(CUR.indexOf('me') === 0 ? 'me-after' : CUR.indexOf('plan') === 0 ? 'plan-after' : 'home-after'); }
+function meToggle(){
+  var t = document.getElementById('mail-tgl');
+  if (!GOT && !t.classList.contains('on')) { go('me-done'); return; }   /* 켜면 바로 지급 */
+  t.classList.toggle('on');
+}
+document.addEventListener('click', function(){ var p = document.getElementById('userPop'); if (p) p.classList.remove('open'); });
+window.addEventListener('hashchange', route);
+route();
+</script>
+
+<!-- 목업 알약 (사용자 요청 11/30) — ①~④ 경로 케이스 바로 보기 -->
+<style>
+#mkPill{ position:fixed; right:24px; bottom:24px; z-index:5000; font-family:'Pretendard GOV',sans-serif; }
+#mkPill .mk-btn{ display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 14px 0 16px; border-radius:100px; background:#222736; color:#fff; border:none; font-size:13px; font-weight:800; letter-spacing:.06em; cursor:move; box-shadow:0 8px 24px rgba(0,0,0,.3); }
+#mkPill .mk-btn .dot{ width:7px; height:7px; border-radius:50%; background:#ffd479; }
+#mkPill .mk-btn .cur{ font-weight:600; letter-spacing:0; color:#c9cce0; font-size:13px; }
+#mkPill .mk-btn svg{ width:16px; height:16px; cursor:pointer; }
+#mkPill .mk-pan{ position:absolute; right:0; bottom:48px; display:none; width:520px; background:#222736; color:#c9cce0; border-radius:14px; padding:10px; box-shadow:0 12px 34px rgba(0,0,0,.38); }
+#mkPill.open .mk-pan{ display:flex; gap:8px; }
+#mkPill .mk-g{ width:190px; flex-shrink:0; display:flex; flex-direction:column; gap:2px; border-right:1px solid #343a4d; padding-right:8px; }
+#mkPill .mk-c{ flex:1; display:flex; flex-direction:column; gap:2px; }
+#mkPill button.it{ text-align:left; background:none; border:none; color:#c9cce0; font-size:14px; font-family:inherit; padding:9px 10px; border-radius:8px; cursor:pointer; line-height:1.35; }
+#mkPill button.it:hover{ background:#2e3447; }
+#mkPill button.it.on{ background:#416bff; color:#fff; }
+#mkPill button.it small{ display:block; font-size:12px; color:#8a8fb0; margin-top:2px; }
+#mkPill button.it.on small{ color:#dbe4ff; }
+</style>
+<div id="mkPill">
+  <div class="mk-pan" onclick="event.stopPropagation()"><div class="mk-g" id="mkG"></div><div class="mk-c" id="mkC"></div></div>
+  <button class="mk-btn" id="mkBtn"><span class="dot"></span>MOCKUP <span class="cur" id="mkCur"></span><i data-lucide="chevron-up"></i></button>
+</div>
+<script>
+(function(){
+  var MK = [
+    { t:'① 홈 상단 배너', items:[['home-banner','배너','이용권 배너와 롤링'], ['home-banner-consent','동의 모달',''], ['home-banner-done','지급 완료',''], ['home-after','받은 뒤 홈','동의 안내 배너 빠짐']] },
+    { t:'② 홈 진입 모달', items:[['home-enter','진입 모달','홈에 들어오자마자'], ['home-enter-done','지급 완료','']] },
+    { t:'③ 내 정보 메일 수신', items:[['me','토글 꺼짐','옆에 혜택 안내'], ['me-done','토글 켬 · 지급 완료',''], ['me-after','받은 뒤','토글 켜짐 · 안내 빠짐']] },
+    { t:'④ 이용권 관리', items:[['plan','안내 배너',''], ['plan-consent','동의 모달',''], ['plan-done','지급 완료',''], ['plan-after','받은 뒤','추가 크레딧에 이벤트 크레딧']] }
+  ];
+  var G = 0, el = document.getElementById('mkPill');
+  function gOf(h){ for (var i = 0; i < MK.length; i++) if (MK[i].items.some(function(it){ return it[0] === h; })) return i; return -1; }
+  function draw(){
+    var h = location.hash.slice(1), cg = gOf(h);
+    document.getElementById('mkG').innerHTML = MK.map(function(g, i){ return '<button class="it' + (i === G ? ' on' : '') + '" data-g="' + i + '">' + g.t + '</button>'; }).join('');
+    document.getElementById('mkC').innerHTML = MK[G].items.map(function(it){ return '<button class="it' + (it[0] === h ? ' on' : '') + '" data-h="' + it[0] + '">' + it[1] + (it[2] ? '<small>' + it[2] + '</small>' : '') + '</button>'; }).join('');
+    var cur = cg > -1 ? MK[cg].t.slice(0, 1) + ' ' + MK[cg].items.filter(function(it){ return it[0] === h; })[0][1] : '';
+    document.getElementById('mkCur').textContent = cur;
+  }
+  document.getElementById('mkG').addEventListener('click', function(e){ var b = e.target.closest('[data-g]'); if (b) { G = +b.dataset.g; draw(); } });
+  document.getElementById('mkC').addEventListener('click', function(e){ var b = e.target.closest('[data-h]'); if (b) location.hash = b.dataset.h; });
+  /* 끌어서 옮기기 · 짧게 누르면 열고 닫기 */
+  var btn = document.getElementById('mkBtn'), sx, sy, moved = false, ox, oy;
+  btn.addEventListener('mousedown', function(e){ sx = e.clientX; sy = e.clientY; moved = false; var r = el.getBoundingClientRect(); ox = window.innerWidth - r.right; oy = window.innerHeight - r.bottom;
+    function mv(ev){ var dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; el.style.right = Math.max(0, ox - dx) + 'px'; el.style.bottom = Math.max(0, oy - dy) + 'px'; }
+    function up(){ document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); }
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up); });
+  btn.addEventListener('click', function(e){ e.stopPropagation(); if (moved) return; var g = gOf(location.hash.slice(1)); if (g > -1) G = g; el.classList.toggle('open'); draw(); });
+  document.addEventListener('click', function(){ el.classList.remove('open'); });
+  window.addEventListener('hashchange', function(){ var g = gOf(location.hash.slice(1)); if (g > -1) G = g; draw(); });
+  draw(); lucide.createIcons();
+})();
+</script>
+</body>
+</html>
