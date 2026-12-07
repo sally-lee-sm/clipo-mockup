@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<!--
+  6. 안정성 — 채점 보류 안내 · 채점 중 정지 · 설계 · 피드백 자동 저장 v1 (2026-12-07)
+  기준 화면: 레퍼런스화면/task_ocr_v3_260623.html #scoring (헤더 · NB · 탭 밴드 · 채점 목록 카드 · 푸터 그대로)
+    학급 채점 현황 · 상단 AI 작업 안내 = output/ai_job_status_v3_261027.html 복제(진행 상태 표시)
+    학생 채점 상세 = 레퍼런스화면/scoring_secondary_v1_260708.html 복제(채점 액션바 · 답안 뷰어 · 점수 · AI 피드백 · 선생님 직접 피드백).
+      답안 · 채점요소 · 근거는 기준 화면 것 그대로, 학생 이름만 1-2반 명단. CSS는 #screen-student 아래로 스코프.
+    평가(과제) 설계 = 레퍼런스화면/task_direct_write_v1_260729.html #design (기본 정보 ~ 과제물 업로드 방법 카드 · 저장 버튼)
+    학생 일괄 등록 화면은 레퍼런스에 없어 채점 화면 범위만 그림.
+  학생 · 반 = 기준 화면 1-2반 14명(송미래 · 우건우 미제출) 그대로, 상태만 바꿈.
+
+  케이스 → 해시
+  6-1 채점 보류 · 다시 채점
+    #hold                 1-2반 채점이 끝났고 6명 보류 — 이유 한 줄 + [다시 채점]
+    #hold-retry-10203     배찬혁만 다시 채점해 완료(남은 보류 5명). 다른 학생도 [다시 채점]으로 같은 꼴(#hold-retry-학번)
+  6-2 채점 중 정지
+    #scoring              채점 목록 — 1-2반 [AI 채점 실행]
+    #class-2              1-2반 학급 채점 현황(채점 전)
+    #run                  채점 진행 중 — 진행 막대 + [정지]
+    #stop-confirm         정지 짧은 확인(카드 안 인라인)
+    #stopped              정지됨 — 채점된 학생 유지, 남은 학생 「대기」 + [다시 시작]
+    #resumed              다시 시작 — 남은 학생만 이어서 채점 → 끝나면 #hold
+  6-3 자동 저장
+    #design               평가(과제) 설계 — 고치면 「저장 중 → 자동 저장됨 · 방금」
+    #design-restore       채점 목록 [임시] 카드 「설계 이어서 완료하기」 → 마지막 내용 복원 안내
+    #feedback-10201       학생 채점 상세 — AI 피드백(근거 · 피드백 인라인 수정) · 선생님 직접 피드백을 고치면 섹션 헤더 옆 「저장 중 → 자동 저장됨 · 방금」
+    #feedback-10201-restore  피드백을 쓰다 나간 뒤 [보기]로 다시 들어옴 → AI 피드백 섹션 위 복원 안내
+                          (다른 학생도 같은 꼴: #feedback-학번, 채점 끝난 학생만)
+  목업 알약(오른쪽 아래 MOCKUP) = 사용자 요청(12/7). marketing_consent_v1_261130.html #mkPill 복제, 데이터만 바꿈.
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="../clipo/레퍼런스화면/clipo_favicon.png">
+  <title>채점 안정성 — 보류 · 정지 · 자동 저장 (CLIPO)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
+  <link rel="stylesheet" href="../clipo/ds/clipo_tokens.css">
+  <link rel="stylesheet" href="../clipo/ds/clipo_components.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    html{scrollbar-gutter:stable}
+    *{ font-family:'Pretendard GOV',-apple-system,sans-serif; box-sizing:border-box; }
+    body{ margin:0; background:#f6f7f9; color:var(--text-default); font-size:16px; min-width:1280px; }
+    a{ text-decoration:none; color:inherit; }
+    button{ font-family:inherit; }
+
+    /* ===== Global Header (CLIPO 표준 — task_ocr_v3 복제) ===== */
+    .g-hd { height: 58px; background: #fff; border-bottom: 1px solid #dde1e8; display: flex; align-items: center; padding: 0 20px 0 9px; position: fixed; top: 0; left: 0; right: 0; z-index: 200; }
+    .gh-menu-btn { width:40px; height:40px; border:none; background:none; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:#3b3f4c; margin-right:9px; line-height:1; vertical-align:middle; }
+    .gh-menu-btn:hover { background:#f6f7f9; }
+    .g-hd-r { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 15px; color: #18181b; }
+    .hd-plan { display: flex; align-items: center; gap: 8px; }
+    .plan-badge { display: inline-flex; align-items: center; height: 20px; background: #e9f2ff; border: 1px solid #ccdfff; color: #3151c4; font-size: 12px; font-weight: 500; padding: 0 6px; border-radius: 6px; line-height: 1; }
+    .credit-wrap { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #18181b; }
+    .user-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 36px; padding: 0 12px; border: 1px solid #c7cbd3; border-radius: 9999px; background: none; font-size: 14px; color: #27272a; cursor: pointer; line-height: 1; vertical-align:middle; font-weight: 500; }
+
+    /* ===== AI 작업 안내 (로고 오른쪽) — ai_job_status_v3 복제 ===== */
+    .g-hd > svg{ flex-shrink:0; }
+    .g-hd-r > *{ flex-shrink:0; white-space:nowrap; }
+    .ai-st{ position:relative; display:none; align-items:center; margin-left:20px; flex-shrink:0; }
+    .ai-st.show{ display:inline-flex; }
+    .ai-st-btn{ display:inline-flex; align-items:center; justify-content:center; gap:6px; height:34px; padding:0 6px; border-radius:6px; border:none; background:none; color:#416bff; font-size:15px; font-weight:500; cursor:pointer; line-height:1; vertical-align:middle; white-space:nowrap; }
+    .ai-st-btn:hover{ background:#f4f8ff; }
+    .ai-st-btn.done{ color:var(--text-default); }
+    .ai-st-btn.done:hover{ background:#f6f7f9; }
+    .ai-st-sub{ font-weight:500; color:var(--text-muted); margin-left:2px; }
+    .ai-st .ic-spin{ width:18px; height:18px; color:#416bff; animation:spin 1s linear infinite; flex-shrink:0; }
+    .ai-st .ic-warn{ width:18px; height:18px; color:#f97316; flex-shrink:0; }
+    .ai-st .ic-pause{ width:18px; height:18px; color:var(--text-muted); flex-shrink:0; }
+    .ai-st .ic-chev{ width:16px; height:16px; color:#6d7381; }
+    .ai-pop{ position:absolute; top:44px; left:0; width:460px; max-height:70vh; overflow:auto; background:#fff; border-radius:10px; box-shadow:0 0 1px #2226314D, 0 8px 24px #00000026; padding:8px 8px 10px; display:none; z-index:400; }
+    .ai-pop.open{ display:block; }
+    .ai-grp{ font-size:14px; font-weight:600; color:#3b3f4c; margin:4px 10px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ai-row{ display:flex; align-items:center; gap:10px; min-height:44px; padding:4px 10px 4px 22px; border-radius:8px; }
+    .ai-row:hover{ background:#f6f7f9; }
+    .ai-row-t{ flex:1; min-width:0; font-size:15px; color:var(--text-default); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ai-row-st{ display:inline-flex; align-items:center; gap:6px; font-size:14px; flex-shrink:0; }
+    .ai-row-st.run{ color:#416bff; }
+    .ai-row-st.run .ic-spin{ width:15px; height:15px; }
+    .ai-row-st.warn{ color:#c2410c; font-weight:600; }
+    .ai-row-st.pause{ color:var(--text-muted); font-weight:600; }
+    .ai-go{ height:30px; padding:0 12px; border-radius:100px; border:1px solid #ccdfff; background:#fff; color:#3151c4; font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; flex-shrink:0; }
+    .ai-go:hover{ background:#e9f2ff; }
+    @keyframes spin{ from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+    /* ===== Sidebar (CLIPO 표준 icon-sb) ===== */
+    .icon-sb { width: 56px; background: #fff; border-right: 1px solid #d9d9d9; position: fixed; top: 58px; bottom: 0; left: 0; display: flex; flex-direction: column; padding: 8px 0; z-index: 150; transition: width .2s ease; }
+    .icon-sb.expanded { width: 200px; }
+    .si { height: 40px; display: flex; align-items: center; border-radius: 8px; color: #6d7381; cursor: pointer; margin: 0 8px 2px; position: relative; padding: 0 4px 0 8px; gap: 10px; white-space: nowrap; flex-shrink: 0; }
+    .si:hover { background: #f1f3f5; }
+    .si.active { background: #e9f2ff; color: #416bff; }
+    .si-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .si-label { font-size: 13px; font-weight: 500; opacity: 0; transition: opacity .1s; overflow: hidden; }
+    .icon-sb.expanded .si-label { opacity: 1; }
+    .si-tip { position: absolute; left: 48px; top: 50%; transform: translateY(-50%); background: #222631; color: #fff; font-size: 12px; padding: 3px 8px; border-radius: 4px; white-space: nowrap; display: none; z-index: 300; pointer-events: none; }
+    .si:hover .si-tip { display: block; }
+    .icon-sb.expanded .si-tip { display: none !important; }
+    .nav-bottom { margin-top: auto; width: 100%; }
+    .nav-div { height: 1px; background: #f1f3f5; margin: 4px 8px; }
+
+    /* ===== Layout ===== */
+    .main-wrap{ position:relative; padding-top:58px; padding-left:56px; transition:padding-left .2s; min-height:100vh; background:#f6f7f9; }
+    body.nav-expanded .main-wrap{ padding-left:200px; }
+    .screen{ display:none; }
+    .screen.active{ display:flex; flex-direction:column; min-height:calc(100vh - 58px); }
+    .tab-band{ background:white; border-bottom:1px solid #dde1e8; }
+    .tab-band-inner{ max-width:1240px; margin:0 auto; padding:0 32px; display:flex; gap:8px; }
+    .sub-tab{ padding:18px 14px; font-size:16px; font-weight:500; color:#3b3f4c; border:none; background:none; cursor:pointer; font-family:inherit; border-bottom:2px solid transparent; margin-bottom:-1px; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; }
+    .sub-tab:hover{ color:#222631; }
+    .sub-tab.on{ color:#416bff; border-bottom:2px solid #416bff; }
+    .page-wrap{ max-width:1240px; margin:0 auto; padding:28px 32px 0; flex:1; display:flex; flex-direction:column; width:100%; }
+    .page-h1{ font-size:22px; font-weight:700; color:var(--text-default); margin:0 0 8px; }
+    .page-sub{ font-size:16px; color:#3b3f4c; margin:0 0 24px; line-height:1.55; }
+    .back-link{ display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; gap:4px; font-size:15px; font-weight:600; color:var(--text-default); background:none; border:none; cursor:pointer; padding:0; margin-bottom:14px; align-self:flex-start; }
+    .back-link i, .back-link svg{ color:#416bff; }
+    .back-link:hover{ color:#416bff; }
+
+    /* ===== 평가 카드 (task_ocr_v3) ===== */
+    .ev-card{ background:white; border-radius:12px; padding:24px; box-shadow:0 0 1px #2226314D, 0 2px 8px #0000000F; }
+    .ev-card-hd{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; gap:16px; }
+    .ev-card-hd-l{ display:flex; align-items:center; gap:8px; min-width:0; }
+    .ev-card-t{ font-size:20px; font-weight:600; margin:0 0 4px; }
+    .ev-card-d{ font-size:14px; color:#6d7381; margin:0 0 16px; }
+    .card-fold-btn{ display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; flex-shrink:0; border:none; background:none; padding:0; border-radius:6px; cursor:pointer; color:#6d7381; line-height:1; vertical-align:middle; }
+    .card-fold-btn i, .card-fold-btn svg{ width:20px; height:20px; }
+
+    /* 표 (레퍼런스 tbl2) */
+    .tbl2{ width:100%; border-collapse:separate; border-spacing:0; }
+    .tbl2 th{ background:#f6f7f9; height:44px; font-size:15px; font-weight:500; color:#3b3f4c; padding:0 12px; text-align:center; border-top:1px solid #dde1e8; border-bottom:1px solid #dde1e8; }
+    .tbl2 th:first-child{ border-left:1px solid #dde1e8; border-top-left-radius:8px; }
+    .tbl2 th:last-child{ border-right:1px solid #dde1e8; border-top-right-radius:8px; }
+    .tbl2 td{ font-size:16px; padding:14px 12px; text-align:center; color:var(--text-default); border-bottom:1px solid #eceef2; }
+    .tbl2 td:first-child{ border-left:1px solid #dde1e8; }
+    .tbl2 td:last-child{ border-right:1px solid #dde1e8; }
+    .tbl2 tr:last-child td{ border-bottom:1px solid #dde1e8; }
+    .tbl2 tr:last-child td:first-child{ border-bottom-left-radius:8px; }
+    .tbl2 tr:last-child td:last-child{ border-bottom-right-radius:8px; }
+    .tbl2 tr.is-hold td{ background:#fffbf5; }
+
+    .pill-btn{ height:36px; border-radius:100px; padding:0 16px; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; line-height:1; vertical-align:middle; border:none; }
+    .pill-btn i, .pill-btn svg{ width:15px; height:15px; }
+    .pill-btn-primary{ background:#416bff; color:white; }
+    .pill-btn-primary:hover{ background:#365eef; }
+    .pill-btn-mid{ background:#ccdfff; color:#3151c4; }
+    .pill-btn-soft{ background:#e9f2ff; color:#3151c4; }
+    .pill-btn:disabled{ opacity:.45; cursor:not-allowed; }
+    .btn{ height:40px; border-radius:4px; font-weight:600; font-size:15px; font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; border:none; white-space:nowrap; flex-shrink:0; line-height:1; vertical-align:middle; transition:opacity .15s; }
+    .btn:hover{ opacity:.88; }
+    .btn-primary{ background:#416bff; color:white; }
+    .btn-primary:hover{ background:#365eef; opacity:1; }
+    .btn-secondary{ background:white; color:#3151c4; border:1px solid #ccdfff; }
+    .btn-secondary:hover{ background:#e9f2ff; opacity:1; }
+    .btn-outline{ background:white; color:#3b3f4c; border:1px solid #d9d9d9; }
+    .btn-sm{ height:34px; font-size:14px; padding:0 12px; }
+    .mgr-link{ background:none; border:none; cursor:pointer; font-family:inherit; font-size:14px; font-weight:600; color:#416bff; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; gap:4px; padding:6px 10px; border-radius:4px; }
+    .mgr-link:hover{ background:#e9f2ff; }
+    .bar{ display:flex; align-items:center; gap:12px; }
+    .bar-track{ flex:1; height:10px; background:#e9f2ff; border-radius:4px; overflow:hidden; }
+    .bar-track span{ display:block; height:100%; background:#8da9ff; }
+    .bar-num{ font-size:15px; color:var(--text-default); min-width:45px; text-align:right; }
+
+    /* 진행 · 결과 표시 (ai_job_status_v3) */
+    .run-st{ display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:16px; color:var(--text-default); font-weight:500; }
+    .run-st i, .run-st svg{ width:16px; height:16px; color:#416bff; animation:spin 1s linear infinite; }
+    .done-st{ display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:15px; color:#319d64; font-weight:500; }
+    .done-st i, .done-st svg{ width:16px; height:16px; }
+    .muted{ color:#9aa0ad; font-size:15px; }
+    .link-btn{ display:inline-flex; align-items:center; justify-content:center; gap:6px; background:none; border:none; color:#3151c4; font-size:15px; font-weight:600; cursor:pointer; line-height:1; vertical-align:middle; padding:4px; }
+    .link-btn.warn{ color:#c2410c; font-size:14px; }
+    .card-hd{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; min-height:40px; }
+    .card-act{ display:flex; align-items:center; gap:16px; }
+    .card-act .ds-progress{ width:240px; }
+    .ph-box{ background:#f6f7f9; border-radius:8px; height:160px; margin-top:12px; }
+    .ai-cell{ display:inline-flex; flex-direction:column; align-items:center; gap:4px; }
+    .hold-why{ font-size:14px; color:var(--text-muted); line-height:1.25; }
+
+    /* 정지 확인 (카드 안 인라인) */
+    .stop-ask{ display:flex; align-items:center; gap:16px; background:var(--bg-subtle); border-radius:10px; padding:16px 20px; margin-bottom:16px; }
+    .stop-ask-t{ font-size:16px; font-weight:600; margin:0 0 4px; }
+    .stop-ask-d{ font-size:15px; color:#3b3f4c; line-height:1.55; margin:0; }
+    .stop-ask-act{ margin-left:auto; display:flex; gap:8px; flex-shrink:0; }
+    .card-alert{ margin-bottom:16px; }
+
+    /* 자동 저장 표시 */
+    .as-ind{ display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:14px; font-weight:500; color:var(--text-muted); line-height:1; vertical-align:middle; white-space:nowrap; }
+    .as-ind i, .as-ind svg{ width:16px; height:16px; }
+    .as-ind.saved i, .as-ind.saved svg{ color:#319d64; }
+    .as-ind .ds-spinner{ width:14px; height:14px; color:#416bff; }
+    .h1-row{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; }
+    .h1-row .as-ind{ margin-bottom:26px; }
+    .restore{ margin-bottom:20px; }
+
+    /* ===== 평가(과제) 설계 — task_direct_write_v1 복제 ===== */
+    .sec{ background:#fff; border-radius:12px; padding:24px; box-shadow:0 0 1px #2226314D, 0 2px 8px #0000000F; margin-bottom:20px; }
+    .sec-hd{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; }
+    .sec-title{ font-size:18px; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
+    .sec-title .help{ color:#9ea3ad; cursor:pointer; display:inline-flex; }
+    .sec-desc{ font-size:14px; color:#6d7381; margin:0 0 18px; line-height:1.55; }
+    .sec-count{ font-size:14px; font-weight:600; color:#416bff; }
+    .sec-hd + .up-cards, .sec-hd + .radio-line{ margin-top:16px; }
+    .field-label{ font-size:15px; font-weight:600; color:var(--text-default); margin-bottom:8px; display:block; }
+    .inp{ width:100%; height:48px; border:1px solid #d9d9d9; border-radius:8px; padding:0 14px; font-size:16px; font-family:inherit; color:var(--text-default); outline:none; background:#fff; }
+    .inp:focus{ border-color:#416bff; box-shadow:0 0 0 3px rgba(65,107,255,.12); }
+    .radio-line{ display:flex; gap:24px; margin-top:14px; }
+    .radio-line.labeled{ margin-top:0; }
+    .fld-label{ display:block; font-size:14px; font-weight:500; color:#6d7381; margin:0 0 8px; }
+    .fld-label.mt{ margin-top:22px; }
+    .fld-help{ font-size:14px; color:#6d7381; margin:10px 0 0; line-height:1.6; }
+    .rad{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:16px; color:var(--text-default); }
+    .rad .ring{ width:20px; height:20px; border-radius:50%; border:1.5px solid #c7cbd3; background:#fff; flex-shrink:0; }
+    .rad.on .ring{ border:6.5px solid #416bff; }
+    .crit{ border:1px solid #dde1e8; border-radius:10px; padding:18px; margin-bottom:14px; position:relative; }
+    .crit-hd{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .crit-name{ font-size:15px; font-weight:600; color:#3b3f4c; }
+    .crit-x{ width:28px; height:28px; border:none; background:none; cursor:pointer; color:#9ea3ad; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; }
+    .crit-x:hover{ background:#f6f7f9; color:#db3e51; }
+    .crit-tools{ display:flex; gap:8px; margin-top:12px; }
+    .chk-inline{ display:inline-flex; align-items:center; gap:6px; font-size:14px; color:#3b3f4c; cursor:pointer; user-select:none; white-space:nowrap; flex-shrink:0; }
+    .chk-inline input{ width:16px; height:16px; accent-color:#416bff; }
+    .sel{ width:100%; height:48px; border:1px solid #d9d9d9; border-radius:8px; padding:0 14px; font-size:16px; font-family:inherit; color:var(--text-default); background:#fff; cursor:pointer; appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236d7381' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>"); background-repeat:no-repeat; background-position:right 12px center; }
+    .lv-tbl{ width:100%; border:1px solid #dde1e8; border-radius:8px; overflow:hidden; margin-top:12px; }
+    .lv-row{ display:flex; align-items:stretch; border-bottom:1px solid #eceef2; }
+    .lv-row:last-child{ border-bottom:none; }
+    .lv-tag{ width:56px; flex-shrink:0; background:#f6f7f9; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:600; color:#3b3f4c; border-right:1px solid #eceef2; }
+    .lv-desc{ flex:1; padding:12px 14px; font-size:16px; color:var(--text-default); line-height:1.55; }
+    .lv-desc[contenteditable]:focus{ outline:none; background:#f4f8ff; }
+    .sc-row{ display:flex; align-items:stretch; border-bottom:1px solid #eceef2; }
+    .rub-elem{ flex:0 0 200px; align-self:stretch; height:auto; border:1px solid #d9d9d9; border-radius:8px; padding:14px; font-size:16px; font-family:inherit; color:var(--text-default); outline:none; background:#fff; resize:none; line-height:1.5; }
+    .rub-elem:focus{ border-color:#416bff; box-shadow:0 0 0 3px rgba(65,107,255,.12); }
+    .rub-elem::placeholder{ color:#9ea3ad; }
+    .sc-tbl{ border:1px solid #dde1e8; border-radius:8px; overflow:hidden; }
+    .sc-tbl .sc-row:last-child{ border-bottom:none; }
+    .sc-score{ width:64px; flex-shrink:0; border-right:1px solid #eceef2; }
+    .sc-score input{ width:100%; height:100%; min-height:48px; border:none; text-align:center; font-size:16px; font-weight:600; color:var(--text-default); outline:none; background:#fff; font-family:inherit; }
+    .sc-desc{ flex:1; position:relative; }
+    .sc-desc input{ width:100%; height:100%; min-height:48px; border:none; padding:0 14px; font-size:16px; color:var(--text-default); outline:none; background:#fff; font-family:inherit; }
+    .sc-desc input:focus{ background:#f4f8ff; }
+    .ai-promo{ border:1px dashed #a3c3ff; background:#f4f8ff; border-radius:10px; padding:22px; text-align:center; margin-bottom:16px; }
+    .ai-promo-title{ font-size:16px; font-weight:700; color:var(--text-default); margin:0 0 6px; }
+    .ai-promo-desc{ font-size:14px; color:#6d7381; margin:0 0 16px; }
+    .ai-promo-actions{ display:flex; align-items:center; justify-content:center; gap:12px; }
+    .promo-or{ font-size:14px; color:#9ea3ad; }
+    #screen-design .btn{ border-radius:8px; font-size:14px; gap:6px; padding:0 14px; border:1px solid transparent; }
+    #screen-design .btn-sm{ height:34px; padding:0 12px; }
+    #screen-design .btn-secondary{ border-color:#ccdfff; }
+    #screen-design .btn-outline{ border-color:#d9d9d9; }
+    .btn-ai{ background:#416bff; color:#fff; }
+    .btn-add{ background:#fff; color:#416bff; border:1px solid #ccdfff !important; width:100%; height:44px; }
+    .btn-add:hover{ background:#e9f2ff; }
+    .btn-lg{ height:44px !important; padding:0 22px !important; font-size:15px !important; }
+    .score-tbl{ border:1px solid #dde1e8; border-radius:8px; overflow:hidden; max-width:420px; margin-top:16px; }
+    .score-tbl-row{ display:flex; }
+    .score-tbl-row.head .score-cell{ background:#f6f7f9; font-weight:600; color:#3b3f4c; font-size:14px; }
+    .score-cell{ flex:1; padding:0; border-right:1px solid #eceef2; }
+    .score-cell:last-child{ border-right:none; }
+    .score-cell.head{ padding:12px; text-align:center; }
+    .score-cell input{ width:100%; height:52px; border:none; text-align:center; font-size:16px; font-weight:600; outline:none; font-family:inherit; background:#fff; }
+    .miss-row{ display:flex; gap:20px; margin-top:18px; }
+    .miss-item{ flex:0 0 200px; }
+    .miss-item .field-label{ font-size:14px; }
+    .miss-inp{ width:100%; height:44px; border:1px solid #d9d9d9; border-radius:8px; text-align:center; font-size:16px; font-family:inherit; outline:none; }
+    .up-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:4px; }
+    .up-card{ border:1.5px solid #dde1e8; border-radius:10px; padding:18px; cursor:pointer; transition:border-color .12s, background .12s; position:relative; }
+    .up-card:hover{ border-color:#a3c3ff; }
+    .up-card.on{ border-color:#416bff; background:#f4f8ff; }
+    .up-card-radio{ position:absolute; top:16px; right:16px; width:20px; height:20px; border-radius:50%; border:1.5px solid #c7cbd3; background:#fff; }
+    .up-card.on .up-card-radio{ border:6.5px solid #416bff; }
+    .up-card-title{ font-size:16px; font-weight:700; color:var(--text-default); margin:0 0 8px; padding-right:28px; }
+    .up-card-desc{ font-size:14px; color:#6d7381; line-height:1.55; margin:0 0 14px; min-height:42px; }
+    .up-badge{ display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:600; border-radius:6px; padding:4px 10px; }
+    .up-badge.on{ background:#e9f2ff; color:#3151c4; }
+    .up-badge.off{ background:#f1f3f5; color:#9ea3ad; }
+    .form-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:8px; }
+
+    .site-footer{ margin-top:auto; padding:48px 0 40px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+    .sf-links{ display:flex; align-items:center; }
+    .sf-links a{ font-size:14px; color:#3b3f4c; padding:0 16px; }
+    .sf-links a + a{ border-left:1px solid #dde1e8; }
+    .sf-copy{ font-size:14px; color:#9aa0ad; }
+
+    .toast{ position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(12px); opacity:0; min-width:320px; max-width:520px; padding:14px 22px 14px 16px; border-radius:4px; display:flex; align-items:center; gap:12px; font-size:15px; font-weight:600; box-shadow:0 0 1px #2226314D, 0 4px 12px #00000026; z-index:9999; transition:opacity .2s ease, transform .2s ease; pointer-events:none; }
+    .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+    .toast-success{ background:#319d64; color:white; }
+    .toast-info{ background:#222631; color:white; }
+    .toast-go{ margin-left:auto; height:30px; padding:0 12px; border-radius:100px; border:1px solid #ffffff66; background:none; color:#fff; font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; flex-shrink:0; font-family:inherit; }
+    .toast-go:hover{ background:#ffffff1a; }
+
+    /* ===== 학생 채점 상세 — scoring_secondary_v1_260708.html CSS 복제, 모두 #screen-student 아래로 스코프 ===== */
+    body.on-student{ overflow:hidden; }
+    #screen-student .sd-restore{ padding:20px 24px 0; }
+    #screen-student .sd-restore:empty{ display:none; }
+    #screen-student .sd-restore .restore{ margin-bottom:0; }
+    #screen-student .pn-section-hd-right{ display:flex; align-items:center; gap:12px; }
+    :where(#screen-student) *{font-family:'Pretendard GOV',-apple-system,sans-serif;box-sizing:border-box;margin:0;padding:0}
+    #screen-student .top-bar{height:64px;background:#f7f8f9;display:flex;align-items:stretch;position:fixed;top:var(--chrome-top,0px);left:var(--chrome-left,0px);right:0;z-index:200;border-bottom:1px solid #dde1e8;transition:top .2s ease,left .2s ease}
+    #screen-student .btn-back{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:64px;height:64px;background:#365eef;color:#fff;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;flex-shrink:0;border:none;border-radius:0;line-height:1}
+    #screen-student .btn-back:hover{background:#3151c4}
+    #screen-student .tb-bar{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px}
+    #screen-student .tb-left{display:flex;align-items:center;gap:16px;min-width:0}
+    #screen-student .tb-logo{flex-shrink:0;display:inline-flex;align-items:center;font-size:20px;font-weight:800;color:#365eef;letter-spacing:.5px;line-height:1}
+    #screen-student .tb-student-area{display:flex;align-items:center;gap:12px;position:relative}
+    #screen-student .student-select{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:258px;height:36px;padding:0 12px;border:1px solid #dde1e8;border-radius:6px;background:#fff;font-size:14px;font-weight:500;color:#222631;cursor:pointer;white-space:nowrap;line-height:1}
+    #screen-student .student-select:hover{border-color:#a3c3ff}
+    #screen-student .student-select .st-status-need{color:#db3e51;margin-left:6px;font-weight:500}
+    #screen-student .student-select .st-status-fail{color:#db3e51;margin-left:6px;font-weight:500}
+    #screen-student .student-select .st-status-stale{color:#c2410c;margin-left:6px;font-weight:500}
+    #screen-student .student-select .st-status-done{color:#319d64;margin-left:6px;font-weight:500}
+    #screen-student .progress-chip{font-size:14px;font-weight:400;color:#222631;white-space:nowrap}
+    #screen-student .tb-right{display:inline-flex;align-items:center;gap:12px;flex-shrink:0}
+    #screen-student .tb-nav{display:inline-flex;align-items:center;gap:12px}
+    #screen-student .tb-right-link{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:500;color:#3b3f4c;cursor:pointer;border:none;background:none;padding:0;line-height:1;font-family:inherit}
+    #screen-student .tb-right-link:hover{color:#365eef}
+    #screen-student .tb-nav-divider{width:1px;height:13px;background:#dde1e8;flex-shrink:0}
+    #screen-student .tb-btn-group{display:inline-flex;align-items:center;gap:8px}
+    #screen-student .btn-save{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:36px;padding:0 12px;border-radius:4px;background:#365eef;color:#fff;font-size:14px;font-weight:500;border:none;cursor:pointer;white-space:nowrap;line-height:1;font-family:inherit}
+    #screen-student .btn-save:hover{background:#3151c4}
+    #screen-student .icon-btn-circle{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #a3c3ff;border-radius:4px;background:#e9f2ff;cursor:pointer;color:#365eef;flex-shrink:0}
+    #screen-student .icon-btn-circle:hover{background:#d6e6ff;border-color:#365eef}
+    #screen-student .cta-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+    #screen-student .empty-state-cta.running{opacity:.75;cursor:default;pointer-events:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #screen-student .ve-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:80px 24px;color:#3b3f4c}
+    #screen-student .ve-empty-ic{width:56px;height:56px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    #screen-student .ve-empty-ic.warn{background:#fff7ed;color:#ea580c}
+    #screen-student .ve-empty-ic.error{background:#fef2f2;color:#e0384b}
+    #screen-student .ve-empty-ic.info{background:#f4f8ff;color:#3151c4}
+    #screen-student .ve-empty-title{font-size:17px;font-weight:700;color:#222631;line-height:1.5}
+    #screen-student .ve-empty-sub{font-size:14px;color:#6d7381;line-height:1.7}
+    #screen-student .ve-empty-cta{display:inline-flex;align-items:center;justify-content:center;line-height:1;gap:6px;height:36px;padding:0 16px;margin-top:6px;background:#fff;border:1px solid #dde1e8;border-radius:100px;color:#3b3f4c;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+    #screen-student .ve-empty-cta:hover{border-color:#a3c3ff;color:#3151c4}
+    #screen-student .ve-ctrl-off{opacity:.4;pointer-events:none}
+    #screen-student .vf-excl-note{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px 8px 20px;background:#f1f3f5;border-bottom:1px solid #e4e7ec;flex-shrink:0}
+    #screen-student .vf-excl-note > i,#screen-student .vf-excl-note > svg{color:#5c6170;flex-shrink:0}
+    #screen-student .vf-excl-note span{flex:1;min-width:0;font-size:14px;color:#3b3f4c;line-height:1.5}
+    #screen-student .vf-excl-note b{color:#222631;font-weight:600}
+    #screen-student .vf-excl-note button{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;height:32px;padding:0 8px;border:none;border-radius:6px;background:none;color:#365eef;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0}
+    #screen-student .vf-excl-note button:hover{background:#e6ecfa}
+    #screen-student .viewer{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;background:#dde1e8}
+    #screen-student .viewer-topbar{min-height:44px;background:#3f3f46;display:flex;align-items:center;gap:12px;padding:6px 20px;flex-shrink:0}
+    #screen-student .viewer-ctrl{display:flex;align-items:center;gap:2px}
+    #screen-student .ctrl-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:none;background:none;color:#fff;cursor:pointer;border-radius:4px}
+    #screen-student .ctrl-btn:hover{background:rgba(255,255,255,.12)}
+    #screen-student .ctrl-sep{width:1px;height:16px;background:rgba(255,255,255,.25);margin:0 4px}
+    #screen-student .ctrl-page-info{font-size:13px;color:#fff;min-width:40px;text-align:center}
+    #screen-student .ctrl-zoom{display:flex;align-items:center;gap:6px;margin-left:auto}
+    #screen-student .zoom-info{font-size:14px;color:#fff;width:56px;min-width:56px;text-align:center;cursor:pointer}
+    #screen-student .viewer-body{flex:1;overflow:auto;padding:24px;background:#dde1e8;display:flex;flex-direction:column;align-items:center;gap:16px}
+    #screen-student .viewer-pages{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:820px}
+    #screen-student .viewer-page{background:#fff;width:100%;box-shadow:0 2px 8px rgba(0,0,0,.15);position:relative;overflow:hidden}
+    #screen-student .viewer-page img{display:block;width:100%;height:auto}
+    #screen-student .viewer-page-placeholder{aspect-ratio:1/1.414;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#6d7381;background:repeating-linear-gradient(45deg,#fff,#fff 12px,#f6f7f9 12px,#f6f7f9 24px)}
+    #screen-student .viewer-page-placeholder .ph-title{font-size:18px;font-weight:600;color:#3b3f4c}
+    #screen-student .viewer-page-placeholder .ph-sub{font-size:14px;color:#6d7381;text-align:center;line-height:1.6}
+    #screen-student .viewer-page-num{position:absolute;top:12px;right:16px;background:rgba(34,38,49,.75);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:100px}
+    #screen-student .resize-handle{width:8px;background:#eaecf0;cursor:col-resize;flex-shrink:0;position:relative;z-index:10;display:flex;align-items:center;justify-content:center;transition:background .15s}
+    #screen-student .resize-handle:hover,#screen-student .resize-handle.dragging{background:#d4deff}
+    #screen-student .resize-grip{display:flex;flex-direction:column;gap:3px;pointer-events:none}
+    #screen-student .resize-grip span{display:block;width:3px;height:3px;border-radius:50%;background:#b3b6bd}
+    #screen-student .resize-handle:hover .resize-grip span,#screen-student .resize-handle.dragging .resize-grip span{background:#365eef}
+    #screen-student .grading-panel{width:640px;background:#f5f7ff;overflow-y:auto;flex-shrink:0;border-left:1px solid #eaecf0}
+    #screen-student .ocr-blk-label{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:6px;background:#f1f3f5;color:#3b3f4c;font-size:13px;font-weight:600;line-height:1}
+    #screen-student .ocr-blk-text{margin:10px 0 0;font-size:15px;line-height:1.85;color:#222631}
+    #screen-student .ocr-blk-div{border-top:1px dashed #dde1e8}
+    #screen-student .ocr-q-head{display:flex;align-items:center;gap:8px}
+    #screen-student .ocr-q-chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:6px;background:#eef3ff;color:#3151c4;font-size:13px;font-weight:700;line-height:1;flex-shrink:0}
+    #screen-student .ocr-q-name{font-size:15px;font-weight:700;color:#222631;line-height:1.5}
+    #screen-student .ocr-q-prompt{margin:10px 0 0;font-size:15px;line-height:1.85;color:#3b3f4c}
+    #screen-student .ocr-ans-box{margin-top:12px;background:#f6f7f9;border-radius:8px;padding:14px 16px}
+    #screen-student .ocr-ans-label{display:block;font-size:13px;font-weight:700;color:#6d7381;margin-bottom:6px;line-height:1}
+    #screen-student .ocr-ans-box p{margin:0;font-size:15px;line-height:1.85;color:#222631}
+    #screen-student .ocr-inline-warn{display:flex;align-items:flex-start;gap:6px;margin-top:12px;font-size:14px;font-weight:600;color:#db3e51;line-height:1.6}
+    #screen-student .ocr-inline-info{display:flex;align-items:flex-start;gap:6px;margin-top:12px;background:#f4f8ff;border-radius:8px;padding:12px 14px;font-size:14px;color:#3151c4;line-height:1.6}
+    #screen-student .ocr-visual{margin-top:12px}
+    #screen-student .ocr-visual-key{display:block;font-size:13px;font-weight:700;color:#6d7381;line-height:1.6}
+    #screen-student .ocr-visual p{margin:2px 0 0;font-size:15px;line-height:1.85;color:#222631}
+    #screen-student .ve-check{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:13px;font-weight:500;color:#cfd3da;cursor:pointer;user-select:none;line-height:1}
+    #screen-student .ve-check input{width:14px;height:14px;accent-color:#416bff;cursor:pointer}
+    #screen-student .viewer-filebar{height:56px;background:#fff;display:flex;align-items:center;gap:12px;padding:8px 20px;border-bottom:1px solid #eaecf0;flex-shrink:0}
+    #screen-student .vf-name{font-size:16px;font-weight:600;color:#18181b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #screen-student .vf-date{font-size:14px;font-weight:500;color:#52525b;white-space:nowrap}
+    #screen-student .vf-download{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;gap:4px;height:36px;padding:0 12px;border:1px solid #c7cbd3;border-radius:4px;background:transparent;color:#27272a;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;flex-shrink:0}
+    #screen-student .vf-download:hover{background:#f6f7f9}
+    #screen-student .ve-seg{display:inline-flex;align-items:center;background:#27272a;border-radius:8px;padding:4px;flex-shrink:0}
+    #screen-student .ve-seg-btn{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;gap:6px;height:30px;padding:0 12px;border:none;border-radius:6px;background:transparent;color:#a1a1aa;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+    #screen-student .ve-seg-btn.on{background:#f6f7f9;color:#18181b}
+    #screen-student .ve-ctrl{display:flex;align-items:center;gap:4px}
+    #screen-student .ve-page-input{width:44px;height:32px;background:#27272a;border-radius:4px;color:#fff;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center}
+    #screen-student .ve-page-total{width:32px;text-align:center;color:#fff;font-size:14px;font-weight:500}
+    body.hide-solve #screen-student .ocr-ans-box[data-solve]{display:none}
+    #screen-student .ve-empty-spin svg{animation:veSpin 1s linear infinite}
+    @keyframes veSpin{to{transform:rotate(360deg)}}
+    #screen-student .ocr-q{display:flex;flex-direction:column;gap:8px}
+    #screen-student .ocr-q-label{font-size:13px;font-weight:700;color:#3151c4;line-height:1.5}
+    #screen-student .ocr-q-text{min-height:84px;border:1px solid #d9d9d9;border-radius:8px;padding:12px 14px;font-size:16px;font-family:inherit;line-height:1.7;color:#222631;outline:none;background:#fff}
+    #screen-student .ocr-q-text:focus{border-color:#416bff}
+    #screen-student .ocr-q-text mark{background:#fff3cd;color:inherit;border-radius:3px;padding:0 2px}
+    #screen-student .ocr-uncertain-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#a16207;background:#fef9c3;border-radius:100px;padding:2px 8px}
+    #screen-student .ocr-uncertainty-note{margin-top:8px;padding:8px 12px;display:flex;align-items:flex-start;gap:8px;border:1px solid #fecaca;border-radius:8px;background:#fff3f4;color:#ab303a;font-size:14px;font-weight:500;line-height:1.55}
+    #screen-student .ocr-uncertainty-note > i,#screen-student .ocr-uncertainty-note > svg{flex-shrink:0;margin-top:4px}
+    #screen-student .ocr-uncertainty-label{font-size:13px;font-weight:700;color:#c2410c;display:flex;align-items:center;gap:4px}
+    #screen-student .ocr-uncertainty-text{color:inherit}
+    #screen-student .total-score-section{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;background:#fff;border-bottom:1px solid #eaecf0}
+    #screen-student .score-total{display:inline-flex;align-items:baseline;gap:6px}
+    #screen-student .score-total .lbl{font-size:18px;font-weight:600;color:#222631}
+    #screen-student .score-total .val{font-size:22px;font-weight:700;color:#365eef}
+    #screen-student .score-total .unit{font-size:18px;font-weight:600;color:#222631}
+    #screen-student .score-total .plan{font-size:18px;font-weight:600;color:#3b3f4c;margin-left:4px}
+    #screen-student .status-radios{display:inline-flex;gap:16px;align-items:center}
+    #screen-student .radio-item{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+    #screen-student .radio-ring{width:18px;height:18px;border-radius:50%;border:2px solid #dde1e8;background:#fff;flex-shrink:0}
+    #screen-student .radio-ring.checked{border:5px solid #365eef}
+    #screen-student .radio-text{font-size:16px;font-weight:500;color:#3b3f4c;white-space:nowrap;line-height:1}
+    #screen-student .pn-section{padding:20px 24px;border-bottom:6px solid #eaecf0}
+    #screen-student .pn-section:last-of-type{border-bottom:none}
+    #screen-student .pn-section.white-bg{background:#fff}
+    #screen-student .pn-section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    #screen-student .pn-section-hd-left{display:inline-flex;align-items:center;gap:8px}
+    #screen-student .pn-section-title{font-size:18px;font-weight:700;color:#222631;line-height:1}
+    #screen-student .icon-help{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:none;background:none;cursor:pointer;color:#6d7381;border-radius:4px}
+    #screen-student .icon-help:hover{background:#eef1f8;color:#3b3f4c}
+    #screen-student .rubric-box{border:1px solid #eaecf0;border-radius:12px;padding:20px;background:#fff}
+    #screen-student .btn-ground-toggle{display:inline-flex;align-items:center;justify-content:center;line-height:1;gap:6px;height:32px;padding:0 12px;border-radius:8px;background:#fff;border:1px solid #dde1e8;color:#6d7381;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+    #screen-student .btn-ground-toggle:hover{border-color:#a3c3ff;color:#3151c4}
+    #screen-student .btn-ground-toggle.on{background:#eef3ff;border-color:#a3c3ff;color:#3151c4}
+    #screen-student .btn-ground-toggle .bgt-box{width:15px;height:15px;border-radius:4px;border:1.5px solid #c7cbd3;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff}
+    #screen-student .btn-ground-toggle.on .bgt-box{background:#416bff;border-color:#416bff;color:#fff}
+    #screen-student .btn-ground-toggle .bgt-box i{opacity:0}
+    #screen-student .btn-ground-toggle.on .bgt-box i{opacity:1}
+    #screen-student .rubric-box-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    #screen-student .rubric-box-title{font-size:16px;font-weight:600;color:#222631;line-height:1}
+    #screen-student .rubric-box-actions{display:inline-flex;gap:8px;align-items:center}
+    #screen-student .btn-ai-apply{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 14px;border-radius:100px;background:#fff;border:1px solid #dde1e8;font-size:13px;font-weight:600;color:#3b3f4c;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-ai-apply:hover{border-color:#a3c3ff;color:#365eef}
+    #screen-student .btn-ai-apply.applied{background:#e9f2ff;border-color:#a3c3ff;color:#365eef}
+    #screen-student .icon-btn-32{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #dde1e8;border-radius:100px;background:#fff;cursor:pointer;color:#3b3f4c}
+    #screen-student .icon-btn-32:hover{border-color:#a3c3ff;color:#365eef}
+    #screen-student .rubric-row{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px 0;border-bottom:1px solid #eaecf0}
+    #screen-student .rubric-row:last-of-type{border-bottom:none}
+    #screen-student .rubric-ground{font-size:14px;line-height:1.8;color:#3b3f4c;white-space:pre-wrap}
+    body.vs-hide-ground #screen-student .rubric-ground{display:none}
+    #screen-student .rubric-row:last-child{border-bottom:none}
+    #screen-student .rubric-name{font-size:16px;font-weight:700;color:#222631;line-height:1.5}
+    #screen-student .score-btns{display:inline-flex;gap:8px;align-items:center}
+    #screen-student .score-btn{min-width:40px;height:32px;padding:0 10px;border-radius:100px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid #dde1e8;background:#fff;color:#3b3f4c;transition:all .12s;line-height:1;font-family:inherit}
+    #screen-student .score-btn:hover{border-color:#a3c3ff;background:#f4f8ff;color:#365eef}
+    #screen-student .score-btn.selected,#screen-student .score-btn.ai-suggest.selected{background:#365eef !important;color:#fff;border-color:#365eef;background-image:none !important}
+    #screen-student .score-btns{gap:6px}
+    #screen-student .score-btn{height:28px;min-width:38px;padding:0 10px;font-size:16px;font-weight:600;background:#f6f7f9;border:1px solid #dde1e8;color:#52525b}
+    #screen-student .score-btn.ai-suggest{background:#e8f1ff;border:1px solid #a3c3ff;color:#3151c4}
+    #screen-student .score-btn.ai-suggest:hover{background:#dbe8ff;border-color:#7fa6ff;color:#3151c4}
+    body.before-ai-rerun #screen-student .score-btn.ai-suggest{background:#fff;border:1px solid #dde1e8;color:#3b3f4c}
+    body.before-ai-rerun #screen-student .score-btn.ai-suggest:hover{background:#f4f8ff;border-color:#a3c3ff;color:#365eef}
+    #screen-student .ai-notice{font-size:14px;color:#6d7381;line-height:1.5;margin-top:16px;display:flex;align-items:flex-start;gap:6px}
+    #screen-student .ai-badges{display:inline-flex;gap:8px;align-items:center;margin-bottom:16px}
+    #screen-student .ai-badge{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 12px;border-radius:100px;background:#eef1f8;color:#3b3f4c;font-size:13px;font-weight:600;line-height:1}
+    #screen-student .view-toggle{display:inline-flex;background:#f1f3f5;border-radius:100px;padding:3px;gap:2px}
+    #screen-student .vt-btn{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 16px;border-radius:100px;border:none;background:transparent;color:#6d7381;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1;transition:all .15s}
+    #screen-student .vt-btn:hover{color:#3b3f4c}
+    #screen-student .vt-btn.active{background:#fff;color:#365eef;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+    #screen-student .view-toggle.full{display:flex;width:100%;padding:4px;border-radius:10px;margin:4px 0 16px}
+    #screen-student .view-toggle.full .vt-btn{flex:1;height:40px;padding:0 12px;border-radius:8px;font-size:15px}
+    #screen-student .view-toggle.full .vt-btn.active{box-shadow:0 1px 3px rgba(9,9,11,.12)}
+    #screen-student .pn-section-help{flex-shrink:0;color:#9aa0ac;cursor:help}
+    #screen-student .pn-section-help:hover{color:#6d7381}
+    #screen-student .help-tip{position:relative;display:inline-flex;align-items:center;flex-shrink:0}
+    #screen-student .help-tip-btn{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;width:22px;height:22px;border:none;background:none;cursor:pointer;color:#9aa0ac;border-radius:50%;padding:0;font-family:inherit}
+    #screen-student .help-tip-btn:hover{color:#365eef;background:#eef3ff}
+    #screen-student .help-tip.open .help-tip-btn{color:#365eef;background:#eef3ff}
+    #screen-student .help-tip-pop{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-12px);width:320px;max-width:80vw;background:#fff;border:1px solid #dde1e8;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:16px;z-index:600;display:none;text-align:left;cursor:default}
+    #screen-student .help-tip.open .help-tip-pop{display:block}
+    #screen-student .help-tip-pop::before{content:"";position:absolute;top:-7px;left:14px;width:12px;height:12px;background:#fff;border-left:1px solid #dde1e8;border-top:1px solid #dde1e8;transform:rotate(45deg)}
+    #screen-student .help-tip-pop-title{font-size:15px;font-weight:700;color:#222631;line-height:1.4;margin-bottom:8px}
+    #screen-student .help-tip-pop-body{font-size:14px;color:#3b3f4c;line-height:1.6}
+    #screen-student .help-tip-pop-body .ht-lead{color:#222631;font-weight:600}
+    #screen-student .help-tip-pop-body ul{list-style:none;margin:8px 0 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+    #screen-student .help-tip-pop-body li{position:relative;padding-left:12px;font-size:14px;color:#3b3f4c;line-height:1.55}
+    #screen-student .help-tip-pop-body li::before{content:"·";position:absolute;left:2px;color:#9aa0ac;font-weight:700}
+    #screen-student .help-tip-pop-body .ht-term{font-weight:700;color:#222631}
+    #screen-student .help-tip-pop-body .ht-lock{color:#c2410c;font-weight:600}
+    @media (max-width:720px){
+    #screen-student .help-tip-pop{left:auto;right:0;transform:none;width:280px}
+    #screen-student .help-tip-pop::before{left:auto;right:14px}
+    }
+    #screen-student .eval-tab-pane{display:none;flex-direction:column;gap:12px}
+    #screen-student .eval-tab-pane.active{display:flex}
+    #screen-student .eval-card{border-radius:14px;padding:0;background:#fff;border:1px solid #eaecf0;box-shadow:0 2px 8px rgba(54,94,239,.06);position:relative}
+    #screen-student .eval-card.ac-blue{--ac:#365eef;--ac-bg:#e9f2ff;--ac-text:#3151c4;--ac-soft:#f0f5ff}
+    #screen-student .eval-card.ac-teal{--ac:#0d9488;--ac-bg:#ccfbf1;--ac-text:#0f766e;--ac-soft:#f0fdfb}
+    #screen-student .eval-card.ac-orange{--ac:#a3613c;--ac-bg:#f3e6da;--ac-text:#9a5734;--ac-soft:#faf4ef}
+    #screen-student .eval-card.ac-purple{--ac:#7c3aed;--ac-bg:#f5f3ff;--ac-text:#6d28d9;--ac-soft:#faf8ff}
+    #screen-student .eval-card.ac-green{--ac:#3e7d71;--ac-bg:#e1eeeb;--ac-text:#356b62;--ac-soft:#f2f8f6}
+    #screen-student .eval-card.ac-amber{--ac:#8a7038;--ac-bg:#f3eeda;--ac-text:#7d6630;--ac-soft:#faf7ee}
+    #screen-student .eval-card.ac-neutral{--ac:#5e6678;--ac-bg:#eef0f4;--ac-text:#515869;--ac-soft:#f6f7f9}
+    #screen-student .ec-card-header{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--ac-bg);border-radius:14px 14px 0 0;cursor:pointer;transition:background .15s}
+    #screen-student .ec-card-header:hover{filter:brightness(.97)}
+    #screen-student .ec-card-header.readonly-header{cursor:default}
+    #screen-student .ec-card-header.readonly-header:hover{filter:none}
+    #screen-student .ec-label{display:inline-flex;align-items:center;color:#222631;font-size:15px;font-weight:600;line-height:1;flex-shrink:0}
+    #screen-student .ec-title-line{flex:1;min-width:0;display:flex;align-items:center;gap:7px}
+    #screen-student .ec-level{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:100px;font-size:12px;font-weight:700;line-height:1;flex-shrink:0;gap:4px;white-space:nowrap}
+    #screen-student .ec-level.lv-correct,#screen-student .ec-level.lv-high,#screen-student .ec-level.lv-mid,#screen-student .ec-level.lv-wrong,#screen-student .ec-level.lv-low{height:26px;padding:0 12px;font-size:13px;background:var(--ac);color:#fff}
+    #screen-student .ec-level.lv-score{background:#fff;color:var(--ac-text);border:1px solid #dfe3ea;min-width:88px}
+    #screen-student .ec-level .ai-suggest-note{font-size:11px;font-weight:500;color:#6d7381;margin-left:4px}
+    #screen-student .ec-level .ai-suggest-prefix{font-size:11px;font-weight:500;color:#6d7381;margin-right:4px}
+    #screen-student .ec-summary{flex:1;font-size:15px;font-weight:600;color:#222631;line-height:1.4}
+    #screen-student .ec-summary-wrap{flex:1;min-width:0;position:relative;display:flex}
+    #screen-student #pane-instruction .ec-summary-wrap>.ec-summary,#screen-student #pane-rubric .ec-summary-wrap>.ec-summary{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #screen-student .ec-summary-tip{position:absolute;left:0;bottom:calc(100% + 8px);background:#222631;color:#fff;font-size:13px;line-height:1.5;font-weight:500;padding:8px 12px;border-radius:8px;max-width:340px;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;z-index:1100;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25);text-align:left;white-space:normal}
+    #screen-student .ec-summary-tip::after{content:"";position:absolute;top:100%;left:16px;border:5px solid transparent;border-top-color:#222631}
+    #screen-student .ec-summary-wrap.has-tip:hover .ec-summary-tip{opacity:1;visibility:visible}
+    #screen-student .ec-header-edit-icon{visibility:hidden;flex-shrink:0;color:var(--ac)}
+    #screen-student .ec-card-header:hover .ec-header-edit-icon{visibility:visible}
+    #screen-student .ec-card-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px;border-radius:0 0 14px 14px}
+    #screen-student .ec-block{display:flex;flex-direction:column;gap:6px}
+    #screen-student .ec-block-lbl-row{display:flex;align-items:center;gap:8px}
+    #screen-student .ec-block-lbl{font-size:13px;font-weight:700;color:#6d7381;line-height:1;flex-shrink:0}
+    #screen-student .ec-block-lbl-spacer{flex:1}
+    #screen-student .edit-hint{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:500;color:#9aa0ac;line-height:1;opacity:0;transition:opacity .15s;flex-shrink:0;pointer-events:none}
+    #screen-student .eval-card:hover .edit-hint{opacity:1}
+    #screen-student .editable{cursor:text;padding:10px 12px;border-radius:10px;border:1px dashed #dde1e8;background:#fff;transition:border-color .15s,background .15s;outline:none;font-size:16px;color:#222631;line-height:1.7;white-space:pre-wrap}
+    #screen-student .editable:hover{border-color:#c7cbd3;background:#f6f7f9}
+    #screen-student .editable:focus{border-color:#365eef;border-style:solid;background:#fff}
+    #screen-student .revert-btn{display:none;align-items:center;justify-content:center;gap:4px;height:26px;padding:0 12px;border:1px solid #dde1e8;border-radius:100px;background:#fff;color:#3b3f4c;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1;flex-shrink:0}
+    #screen-student .revert-btn:hover{border-color:#a3c3ff;color:#365eef;background:#f4f8ff}
+    #screen-student .ec-block.dirty .revert-btn{display:inline-flex}
+    #screen-student .tab-pane-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px}
+    #screen-student .btn-tab-edit,#screen-student .btn-tab-revert{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 14px;border-radius:100px;background:#fff;border:1px solid #dde1e8;color:#3b3f4c;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1;transition:border-color .15s,color .15s}
+    #screen-student .btn-tab-edit:hover,#screen-student .btn-tab-revert:hover{border-color:#a3c3ff;color:#365eef}
+    #screen-student .btn-tab-edit i,#screen-student .btn-tab-revert i{color:#6d7381}
+    #screen-student .btn-tab-edit:hover i,#screen-student .btn-tab-revert:hover i{color:#365eef}
+    #screen-student .ec-block.dirty .edit-hint{display:none !important}
+    #screen-student .grund-wrap{border-top:1px dashed #eaecf0;margin-top:4px;padding-top:10px}
+    #screen-student .grund-toggle-btn{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#9ca3af;background:none;border:none;cursor:pointer;padding:0;font-family:inherit;line-height:1;transition:color .15s}
+    #screen-student .grund-toggle-btn:hover{color:var(--ac, #365eef)}
+    #screen-student .grund-toggle-btn .gr-chevron{display:inline-flex;align-items:center;transition:transform .2s}
+    #screen-student .grund-toggle-btn.open .gr-chevron{transform:rotate(180deg)}
+    #screen-student .grund-content{display:none;margin-top:10px}
+    #screen-student .grund-content.open{display:block}
+    #screen-student .grund-content .editable{background:#f6f7f9;border-color:#e5e7eb;color:#3b3f4c}
+    #screen-student .grund-content .editable:hover{background:#eef0f3;border-color:#b3b6bd}
+    #screen-student .grund-content .editable:focus{background:#fff;border-color:#6d7381}
+    #screen-student .ocrd-notice{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.6;color:#3b3f4c}
+    #screen-student .ocrd-notice--warn{background:#fff7ed}
+    #screen-student .ocrd-notice--warn i,#screen-student .ocrd-notice--warn strong{color:#c2410c}
+    #screen-student .ocrd-notice--danger{background:#fef2f2}
+    #screen-student .ocrd-notice--danger i,#screen-student .ocrd-notice--danger strong{color:#b91c1c}
+    #screen-student .ocr-dot{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#ef4444;border:2px solid #3b3f4c}
+    #screen-student .pn-section-hd-right{display:inline-flex;align-items:center;gap:6px}
+    #screen-student .btn-tf-regen{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 12px;border-radius:100px;background:#f4f8ff;border:1px solid #ccdfff;color:#3151c4;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-tf-regen:hover{background:#e9f2ff;border-color:#a3c3ff}
+    #screen-student .btn-tf-revert{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 10px;border-radius:100px;background:#fff;border:1px solid #dde1e8;color:#6d7381;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-tf-revert:hover{border-color:#a3c3ff;color:#365eef}
+    #screen-student .teacher-fb-ta{width:100%;background:#fff;border:1px solid #dde1e8;border-radius:12px;padding:18px;min-height:300px;resize:vertical;font-size:16px;font-family:inherit;color:#222631;outline:none;line-height:1.7;white-space:pre-wrap}
+    #screen-student .teacher-fb-ta:focus{border-color:#365eef}
+    #screen-student .teacher-fb-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+    #screen-student .char-count{font-size:13px;color:#6d7381;line-height:1}
+    #screen-student .btn-formula{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 8px;border-radius:6px;background:none;border:none;color:#6d7381;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-formula:hover{background:#f4f8ff;color:#365eef}
+    #screen-student .teacher-fb-save{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+    #screen-student .teacher-fb-save-left{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+    #screen-student .teacher-fb-save-right{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #screen-student .btn-rerun-text{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 18px;background:#fff;border:1px solid #ccdfff;border-radius:100px;color:#3151c4;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-rerun-text:hover{background:#f4f8ff;border-color:#a3c3ff}
+    #screen-student .btn-rerun-text i{color:#3151c4}
+    #screen-student .btn-share-student{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid #ccdfff;border-radius:100px;height:42px;padding:0 18px;font-size:15px;font-weight:600;color:#3151c4;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-share-student:hover{background:#f4f8ff;border-color:#a3c3ff}
+    #screen-student .btn-share-student:disabled,#screen-student .btn-share-student.disabled{background:#f6f7f9;border-color:#eaecf0;color:#9ca3af;cursor:not-allowed}
+    #screen-student .btn-share-student:disabled:hover,#screen-student .btn-share-student.disabled:hover{background:#f6f7f9;border-color:#eaecf0;color:#9ca3af}
+    #screen-student .btn-preview-student{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid #dde1e8;border-radius:100px;height:42px;padding:0 18px;font-size:15px;font-weight:600;color:#3b3f4c;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-preview-student:hover{background:#f4f8ff;border-color:#a3c3ff;color:#365eef}
+    #screen-student .btn-preview-student:disabled,#screen-student .btn-preview-student.disabled{background:#f6f7f9;color:#9ca3af;cursor:not-allowed;border-color:#eaecf0}
+    #screen-student .btn-preview-student:disabled:hover,#screen-student .btn-preview-student.disabled:hover{background:#f6f7f9;color:#9ca3af;border-color:#eaecf0}
+    #screen-student .h-pn-total{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:#f1f3f5;border:1px solid #e6e9ee}
+    #screen-student .h-pn-total-lbl{font-size:13px;font-weight:600;color:#6d7381;line-height:1}
+    #screen-student .h-pn-total-val{display:inline-flex;align-items:baseline;gap:2px;color:#3b3f4c;font-weight:700}
+    #screen-student .h-pn-total-val .num{font-size:22px;letter-spacing:-.5px}
+    #screen-student .h-pn-total-val .max{font-size:13px;color:#9ca3af;margin-left:4px;font-weight:600}
+    #screen-student .h-pn-section{background:#fff;border:1px solid #eaecf0;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+    #screen-student .h-pn-section-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #screen-student .h-pn-section-title{font-size:13px;font-weight:700;color:#3b3f4c;line-height:1.2;display:inline-flex;align-items:center;gap:6px}
+    #screen-student .h-pn-section-title i{color:#9ca3af}
+    #screen-student .h-rubric-row{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:7px;background:#f6f7f9;font-size:13px;color:#3b3f4c;line-height:1.3;gap:8px}
+    #screen-student .h-rubric-row .name{color:#3b3f4c;flex:1;min-width:0}
+    #screen-student .h-rubric-row .score-list{display:inline-flex;gap:4px;flex-shrink:0}
+    #screen-student .h-rubric-row .sc{display:inline-flex;align-items:center;justify-content:center;height:24px;min-width:30px;padding:0 8px;border-radius:6px;background:#fff;border:1px solid #dde1e8;color:#9ca3af;font-size:12px;font-weight:600;line-height:1}
+    #screen-student .h-rubric-row .sc.selected{background:#6d7381;color:#fff;border-color:#6d7381}
+    #screen-student .h-view-toggle{display:inline-flex;background:#f1f3f5;border-radius:8px;padding:3px;gap:2px}
+    #screen-student .h-vt-btn{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:6px;background:transparent;border:none;color:#9ca3af;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1;transition:all .12s}
+    #screen-student .h-vt-btn.active{background:#fff;color:#3b3f4c;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+    #screen-student .h-vt-btn:hover:not(.active){color:#6d7381}
+    #screen-student .h-teacher-fb{font-size:13px;color:#3b3f4c;line-height:1.65;padding:12px 14px;background:#f6f7f9;border-radius:8px;white-space:pre-wrap;font-family:inherit;font-weight:500}
+    #screen-student .h-rai-list{display:flex;flex-direction:column;gap:8px}
+    #screen-student .h-rai-item{padding:11px 12px;border:1px solid #eaecf0;border-radius:8px;background:#fff;display:flex;flex-direction:column;gap:8px}
+    #screen-student .h-rai-item-hd{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #screen-student .h-rai-tag{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 8px;border-radius:100px;background:#f1f3f5;color:#6d7381;font-size:12px;font-weight:700;line-height:1}
+    #screen-student .h-rai-name{font-size:13px;font-weight:600;color:#3b3f4c;line-height:1.4}
+    #screen-student .h-rai-text{font-size:13px;color:#3b3f4c;line-height:1.55;padding:8px 10px;background:#f6f7f9;border-radius:6px;white-space:pre-wrap}
+    #screen-student .preview-body{flex:1;min-height:0;display:flex;flex-direction:row;padding:16px;background:#f6f7f9;gap:16px;overflow:hidden}
+    #screen-student .preview-settings{width:360px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;background:#fff;border-radius:12px;border:1px solid #eaecf0;padding:16px;overflow-y:auto}
+    #screen-student .preview-settings .preview-opt-list .checkbox-text{font-size:16px;line-height:1.4}
+    #screen-student .preview-preview-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+    @media (max-width:900px){
+    #screen-student .preview-body{flex-direction:column}
+    #screen-student .preview-settings{width:100%;max-height:36%}
+    }
+    #screen-student .btn-modal-save:disabled{background:#cfd3da;cursor:not-allowed}
+    #screen-student .btn-modal-save:disabled:hover{background:#cfd3da}
+    #screen-student .btn-save-next{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#365eef;border:none;border-radius:100px;height:42px;padding:0 22px;font-size:15px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-save-next:hover{background:#3151c4}
+    #screen-student .student-dropdown{position:absolute;top:calc(100% + 4px);left:0;width:340px;max-height:400px;overflow-y:auto;background:#fff;border:1px solid #dde1e8;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);z-index:300;display:none;padding:4px 0}
+    #screen-student .student-dropdown.show{display:block}
+    #screen-student .sd-item{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:15px;color:#222631}
+    #screen-student .sd-item:hover{background:#f6f7f9}
+    #screen-student .sd-item.active{background:#f4f8ff;color:#365eef;font-weight:600}
+    #screen-student .sd-item .sd-status{font-size:13px;font-weight:600}
+    #screen-student .sd-status.done{color:#319d64}
+    #screen-student .sd-status.progress{color:#f97316}
+    #screen-student .sd-status.need{color:#db3e51}
+    #screen-student .sd-status.fail{color:#db3e51}
+    #screen-student .sd-status.stale{color:#c2410c}
+    #screen-student .sd-status.none{color:#6d7381}
+    #screen-student .sd-status.todo{color:#ea580c}
+    #screen-student .sd-status.running{color:#3151c4}
+    #screen-student .btn-modal-cancel,#screen-student .btn-modal-save{white-space:nowrap}
+    #screen-student .field{display:flex;flex-direction:column;gap:12px}
+    #screen-student .field-lbl{font-size:14px;font-weight:600;color:#3b3f4c;line-height:1}
+    #screen-student .field-input{width:100%;padding:10px 12px;border:1px solid #dde1e8;border-radius:10px;font-size:16px;font-family:inherit;color:#222631;outline:none;line-height:1.5;font-weight:600}
+    #screen-student .field-input:focus{border-color:#365eef}
+    #screen-student .field-input.short{max-width:140px}
+    #screen-student .field-textarea{width:100%;padding:12px 14px;border:1px solid #dde1e8;border-radius:10px;font-size:16px;font-family:inherit;color:#222631;outline:none;line-height:1.5;resize:vertical;min-height:60px}
+    #screen-student .field-textarea:focus{border-color:#365eef}
+    #screen-student select.field-input{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d7381' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:34px;cursor:pointer}
+    #screen-student .checkbox-row.compact .checkbox-box{width:16px;height:16px}
+    #screen-student .checkbox-row.compact .checkbox-text{font-size:13px;color:#6d7381;font-weight:500}
+    #screen-student .section-apply-all{margin-top:-4px;padding-left:2px}
+    #screen-student .checkbox-row{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+    #screen-student .checkbox-box{width:18px;height:18px;border:2px solid #dde1e8;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff;color:#fff;transition:all .12s}
+    #screen-student .checkbox-row.checked .checkbox-box{background:#365eef;border-color:#365eef}
+    #screen-student .checkbox-text{font-size:15px;color:#222631;line-height:1.4}
+    #screen-student .btn-modal-cancel{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:100px;background:#fff;border:1px solid #dde1e8;color:#3b3f4c;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-modal-cancel:hover{border-color:#a3c3ff;color:#365eef}
+    #screen-student .btn-modal-save{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:100px;background:#365eef;border:none;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-modal-save:hover{background:#3151c4}
+    #screen-student .btn-modal-save.danger{background:#dc2626}
+    #screen-student .btn-modal-save.danger:hover{background:#b91c1c}
+    #screen-student .btn-delete-instr{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:100px;background:#fff;border:1px solid #fecaca;color:#dc2626;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-delete-instr:hover{background:#fef2f2;border-color:#dc2626}
+    #screen-student .delete-confirm-ft{background:#fff5f5;border-top:1px solid #fecaca}
+    #screen-student .delete-confirm-text{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:#3b3f4c;line-height:1.5}
+    #screen-student .delete-confirm-sub{font-size:13px;color:#6d7381}
+    #screen-student .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:8px;background:#fafbfd;border-radius:12px;border:1px dashed #dde1e8}
+    #screen-student .empty-state-icon{color:#9ca3af;margin-bottom:4px}
+    #screen-student .empty-state-title{font-size:16px;font-weight:600;color:#3b3f4c;line-height:1.4}
+    #screen-student .empty-state-sub{font-size:14px;color:#6d7381;line-height:1.5;text-align:center}
+    #screen-student .empty-state-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 22px;margin-top:14px;border-radius:100px;background:#365eef;border:none;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1;transition:background .15s}
+    #screen-student .empty-state-cta:hover{background:#3151c4}
+    #screen-student .pn-section-badge-optional{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:100px;background:#e0f2fe;color:#0284c7;font-size:11px;font-weight:700;line-height:1;margin-left:6px}
+    #screen-student .btn-rubric-ai-run{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;padding:0 14px;border-radius:100px;background:#fff;border:1px solid #7dd3fc;color:#0284c7;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-rubric-ai-run:hover{background:#f0f9ff;border-color:#38bdf8}
+    #screen-student .btn-rubric-ai-run i{color:#0284c7}
+    #screen-student .btn-rubric-ai-regen{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;padding:0 14px;border-radius:100px;background:#fff;border:1px solid #dde1e8;color:#3b3f4c;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .btn-rubric-ai-regen:hover{background:#f6f7f9;border-color:#b3b3b3}
+    #screen-student .rubric-ai-intro{padding:16px 18px;background:#f0f9ff;border:1px dashed #bae6fd;border-radius:10px;font-size:14px;color:#0c4a6e;line-height:1.6}
+    #screen-student .rubric-ai-intro p{margin:0}
+    #screen-student .rai-list{display:flex;flex-direction:column;gap:12px}
+    #screen-student .rai-card{background:#fff;border:1px solid #eaecf0;border-radius:12px;overflow:hidden}
+    #screen-student .rai-card-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fafbfd;border-bottom:1px solid #eaecf0}
+    #screen-student .rai-tag{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:100px;background:#365eef;color:#fff;font-size:13px;font-weight:700;line-height:1;flex-shrink:0}
+    #screen-student .rai-name{font-size:16px;font-weight:700;color:#222631;line-height:1.3;flex:1;min-width:0}
+    #screen-student .rai-card-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+    #screen-student .rai-sec{display:flex;flex-direction:column;gap:6px}
+    #screen-student .rai-sec-lbl{font-size:13px;font-weight:700;color:#3b3f4c;line-height:1.2;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+    #screen-student .rai-sec-lbl-sub{font-size:12px;font-weight:500;color:#9ca3af}
+    #screen-student .rai-sec-text{font-size:15px;color:#3b3f4c;line-height:1.65;padding:12px 14px;background:#f6f7f9;border-radius:8px;white-space:pre-wrap}
+    #screen-student .rai-sec-text.editable{background:#fff;border:1px solid #dde1e8;cursor:text}
+    #screen-student .rai-sec-text.editable:focus{outline:none;border-color:#365eef}
+    #screen-student .rubric-empty{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    #screen-student .rubric-empty-text{font-size:14px;color:#52525b;line-height:1.55}
+    #screen-student .btn-rubric-gen{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:8px 10px;border-radius:9999px;background:#ebdfff;color:#5d26c4;border:none;box-shadow:0 0 0 1px #d5bfff;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;line-height:1.25}
+    #screen-student .btn-rubric-gen:hover{background:#e3d2ff}
+    #screen-student .btn-rubric-gen i{color:#5d26c4}
+    #screen-student .help-tip--right .help-tip-pop{left:auto;right:0;transform:none}
+    #screen-student .help-tip--right .help-tip-pop::before{left:auto;right:14px}
+    #screen-student #rubricAiPane .ec-card-header{background:#e9f2ff}
+    #screen-student #rubricAiPane .ec-summary{color:#18181b;font-size:15px}
+    #screen-student .rai-ground-ro{padding:10px 12px;border-radius:10px;background:#f6f7f9;border:1px solid #eaecf0;font-size:var(--ai-font,16px);color:#3b3f4c;line-height:1.7;white-space:pre-wrap}
+    #screen-student .rai-footer{display:flex;justify-content:flex-end;padding:4px 0 0 0}
+    #screen-student .rai-regen-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 16px;border-radius:100px;background:#fff;border:1px solid #ccdfff;color:#3151c4;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1}
+    #screen-student .rai-regen-btn:hover{background:#f4f8ff;border-color:#a3c3ff}
+    #screen-student .rai-regen-btn i{color:#3151c4}
+    #screen-student .empty-state.error .empty-state-icon{color:#dc2626}
+    #screen-student .empty-state.error .empty-state-title{color:#b91c1c}
+    #screen-student .viewer-empty{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+    #screen-student .viewer-empty-card{background:#fff;border-radius:14px;padding:48px 32px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,.06);max-width:380px}
+    #screen-student .viewer-empty-title{font-size:18px;font-weight:700;color:#3b3f4c;line-height:1.4}
+    #screen-student .viewer-empty-sub{font-size:14px;color:#6d7381;line-height:1.5;text-align:center}
+    #screen-student .rubric-box.disabled{opacity:.55;pointer-events:none;background:#f9fafb}
+    #screen-student .score-btn[disabled]{cursor:not-allowed;opacity:.6}
+    #screen-student ::-webkit-scrollbar{width:6px;height:6px}
+    #screen-student ::-webkit-scrollbar-track{background:transparent}
+    #screen-student ::-webkit-scrollbar-thumb{background:#dde1e8;border-radius:3px}
+    #screen-student .badge{display:inline-flex; align-items:center; justify-content:center; border-radius:100px; padding:3px 10px; font-size:13px; font-weight:600; white-space:nowrap; line-height:1;}
+    #screen-student .badge-purple{background:#e9f2ff; color:#3151c4;}
+    #screen-student .rubric-suspect-chip{display:inline-flex; align-items:center; gap:4px; background:#fff7ed; border:1px solid #fdba74; border-radius:100px; padding:2px 8px; font-size:13px; font-weight:600; color:#c2410c; flex-shrink:0;}
+    #screen-student .saved-badge{font-size:12px; font-weight:600; color:#1ab864; display:inline-flex; align-items:center; gap:3px; transition:opacity .4s;}
+    #screen-student .fbtn{height:32px; min-width:40px; padding:0 10px; background:white; border:1px solid #d9d9d9; border-radius:6px; color:#3b3f4c; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1;}
+    #screen-student .fbtn:hover{background:#f6f7f9; border-color:#b3b3b3;}
+    #screen-student .formula-insert-btn{display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; gap:3px; height:24px; padding:0 8px; background:#fff; border:1px solid #d9d9d9; border-radius:6px; color:#3b3f4c; font-family:inherit; font-size:11px; font-weight:700; cursor:pointer; flex-shrink:0;}
+    #screen-student .formula-insert-btn:hover{border-color:#a3c3ff; color:#365eef;}
+    #screen-student{--chrome-top:0px;--chrome-left:0px}
+    #screen-student{--chrome-top:58px;--chrome-left:56px}
+    body.nav-expanded #screen-student{--chrome-left:200px}
+    #screen-student #pane-instruction .ec-card-header{background:#e9f2ff}
+    #screen-student .ec-num{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:4px 8px;border-radius:9999px;background:#416bff;color:#fff;font-size:14px;font-weight:700;line-height:1.25;flex-shrink:0}
+    #screen-student #pane-instruction .ec-summary{color:#18181b;font-size:16px}
+    #screen-student .ec-level.lv-correct,#screen-student .ec-level.lv-high,#screen-student .ec-level.lv-mid,#screen-student .ec-level.lv-wrong,#screen-student .ec-level.lv-low{height:24px;padding:4px 10px;font-size:14px;font-weight:700;border-radius:9999px;display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
+    #screen-student .ec-level.lv-correct,#screen-student .ec-level.lv-high{background:#ccdfff;color:#3151c4}
+    #screen-student .ec-level.lv-mid{background:#a5f3fc;color:#0e7490}
+    #screen-student .ec-level.lv-wrong,#screen-student .ec-level.lv-low{background:#fed7aa;color:#92310a}
+    #screen-student #pane-rubric .ec-card-header{background:#e9f2ff}
+    #screen-student #pane-rubric .ec-summary{color:#18181b;font-size:15px}
+    #screen-student .ec-score-pill{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:9999px;background:#ccdfff;color:#3151c4;font-size:12px;font-weight:700;line-height:1.25;flex-shrink:0;white-space:nowrap}
+    #screen-student .eval-card .editable{font-size:var(--ai-font,16px)}
+    body.vs-hide-ground #screen-student .eval-card .ec-block--ground{display:none}
+    body.vs-hide-feedback #screen-student #aiFeedbackSection:not(:has(.empty-state)){display:none}
+    body.vs-hide-feedback #screen-student #aiFeedbackSection .eval-card .ec-block--feedback{display:none}
+    #screen-student .tb-gear{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #a3c3ff;border-radius:4px;background:#e9f2ff;cursor:pointer;color:#3151c4;flex-shrink:0}
+    #screen-student .tb-gear:hover{background:#d6e6ff;border-color:#365eef}
+    #screen-student .tb-gear.on{background:#365eef;border-color:#365eef;color:#fff}
+    #screen-student .resize-handle.guide{width:14px;background:#dbe7ff;z-index:120;animation:whPulse 1.3s ease-in-out infinite}
+    #screen-student .resize-handle.guide .resize-grip span{background:#365eef}
+    @keyframes whPulse{0%,100%{box-shadow:0 0 0 2px #4f7bff}50%{box-shadow:0 0 0 6px rgba(79,123,255,.3)}}
+    #screen-student .viewer-empty-ic{width:48px;height:48px;border-radius:50%;background:#f1f3f5;display:flex;align-items:center;justify-content:center;color:#6d7381}
+    #screen-student .viewer-empty-card .vf-download{margin-left:0;margin-top:8px}
+    #screen-student .empty-state-cta:disabled{background:#cfd3da;cursor:not-allowed}
+    #screen-student .empty-state-cta:disabled:hover{background:#cfd3da}
+    #screen-student .beta-badge{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;height:20px;padding:0 7px;margin-left:2px;border-radius:4px;background:#416bff;color:#fff;font-size:11px;font-weight:700;letter-spacing:.2px;flex-shrink:0}
+    #screen-student .ve-seg-btn.on .beta-badge{background:#e9f2ff;color:#3151c4}
+    #screen-student .ve-seg-btn.dis .beta-badge{background:#9aa0ad}
+    #screen-student .beta-badge.light{height:22px;padding:0 8px;margin-left:6px;background:#e9f2ff;color:#3151c4;font-size:12px}
+    #screen-student .ocr-beta-note{display:none;align-items:flex-start;gap:10px;padding:12px 20px;background:#f6f7f9;border-bottom:1px solid #dde1e8;flex-shrink:0}
+    #screen-student .ocr-beta-note.on{display:flex}
+    #screen-student .ocr-beta-note .bn-ico{width:18px;height:18px;color:#6d7381;flex-shrink:0;margin-top:1px}
+    #screen-student .ocr-beta-note .bn-txt{font-size:14px;color:#3b3f4c;line-height:1.6;flex:1;min-width:0}
+    #screen-student .ocr-beta-note .bn-txt em{display:block;font-style:normal;color:#6d7381}
+    #screen-student .ocr-beta-note .bn-go{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;gap:5px;height:32px;padding:0 12px;border:1px solid #dde1e8;border-radius:4px;background:#fff;font-family:inherit;font-size:14px;font-weight:600;color:#3151c4;cursor:pointer;white-space:nowrap;flex-shrink:0}
+    #screen-student .ocr-beta-note .bn-go:hover{border-color:#a3c3ff;background:#f4f8ff}
+    #screen-student #ocrFeedbackModal{z-index:1200}
+    #screen-student .fb-foot{display:flex;align-items:center;gap:6px;font-size:14px;color:#6d7381;line-height:1.55;margin:0}
+    #screen-student .fb-chips{display:flex;flex-wrap:wrap;gap:8px}
+    #screen-student .fb-chip{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;height:40px;padding:0 14px;border-radius:4px;border:1px solid #dde1e8;background:#fff;cursor:pointer;font-family:inherit;font-size:15px;font-weight:500;color:#3b3f4c}
+    #screen-student .fb-chip:hover{border-color:#a3c3ff;color:#3151c4}
+    #screen-student .fb-chip.on{border-color:#416bff;background:#f4f8ff;color:#3151c4;font-weight:600}
+    #screen-student .fb-lbl{font-size:16px;font-weight:600;color:#222631;margin-bottom:8px}
+    #screen-student .fb-lbl small{font-size:14px;font-weight:400;color:#6d7381;margin-left:4px}
+    #screen-student .rubric-box-hd{margin-bottom:16px}
+    #screen-student .btn-ground-toggle{height:36px;padding:0 12px;border-radius:4px;gap:8px;font-size:14px;font-weight:500;color:#18181b}
+    #screen-student .btn-ground-toggle.on{background:#fff;border-color:#dde1e8;color:#18181b}
+    #screen-student .btn-ground-toggle .bgt-box{width:16px;height:16px;border-radius:2px}
+    #screen-student .btn-ground-toggle.on .bgt-box{background:#365eef;border-color:#365eef}
+    #screen-student .btn-ai-apply,#screen-student .btn-ai-apply.applied,#screen-student .btn-score-reset{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;gap:6px;height:36px;padding:0 12px;border:1px solid #c7cbd3;border-radius:9999px;background:transparent;color:#27272a;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap}
+    #screen-student .btn-ai-apply:hover,#screen-student .btn-score-reset:hover{border-color:#a3c3ff;color:#365eef;background:#f4f8ff}
+    #screen-student .rubric-box{border:1px solid #dde1e8}
+    #screen-student .rubric-row{gap:12px;padding:16px 0}
+    #screen-student .rubric-row:first-child{padding-top:0}
+    #screen-student .rubric-name{font-size:18px;font-weight:600;color:#18181b;line-height:1.25}
+    #screen-student .rubric-ground{font-size:16px;line-height:1.55;color:#18181b}
+    #screen-student .ai-notice{margin-top:20px}
+    #screen-student .afb-tabs{display:flex;height:44px;margin-bottom:16px}
+    #screen-student .afb-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;height:44px;padding:0 12px;border:1px solid #dde1e8;background:#f6f7f9;color:#6d7381;font-size:16px;font-weight:500;font-family:inherit;cursor:pointer}
+    #screen-student .afb-tab:first-child{border-radius:6px 0 0 6px}
+    #screen-student .afb-tab:last-child{border-radius:0 6px 6px 0;border-left:none}
+    #screen-student .afb-tab.on{background:#e9f2ff;border-color:#a3c3ff;color:#365eef;font-weight:600}
+    #screen-student .afb-tab:last-child.on{border-left:1px solid #a3c3ff}
+    #screen-student .afb-tab:first-child.on + .afb-tab{border-left:none}
+    #screen-student .afb-card{background:#fff;border:1px solid #dde1e8;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:20px}
+    #screen-student .afb-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    #screen-student .afb-hd-t{font-size:16px;font-weight:600;color:#18181b}
+    #screen-student .afb-radios{display:flex;gap:16px}
+    #screen-student .afb-radio{display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:500;color:#18181b;cursor:pointer;user-select:none;line-height:1.25}
+    #screen-student .afb-radio .ring{width:20px;height:20px;border-radius:50%;border:1.5px solid #c7cbd3;background:#fff;flex-shrink:0;box-sizing:border-box}
+    #screen-student .afb-radio.on .ring{border:6.5px solid #365eef}
+    #screen-student .afb-sum{font-size:16px;line-height:1.55;color:#18181b;white-space:pre-wrap;word-break:keep-all}
+    #screen-student .afb-sum b{font-weight:600}
+    #screen-student .afb-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:20px;border-top:1px solid #dde1e8;flex-wrap:wrap}
+    #screen-student .afb-level{font-size:14px;font-weight:500;color:#52525b}
+    #screen-student .afb-acts{display:flex;gap:8px}
+    #screen-student .btn-fb-move{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;gap:8px;height:40px;padding:0 16px;border:1px solid #c7cbd3;border-radius:9999px;background:transparent;color:#27272a;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap}
+    #screen-student .btn-fb-move:hover{border-color:#a3c3ff;color:#365eef;background:#f4f8ff}
+    #screen-student .afb-acts .btn-rerun-text{height:40px;padding:0 16px;gap:8px;border:none;background:#365eef;color:#fff;font-size:15px;font-weight:500}
+    #screen-student .afb-acts .btn-rerun-text i{color:#fff}
+    #screen-student .afb-acts .btn-rerun-text:hover{background:#3151c4}
+    #screen-student #afbCard.mode-sum #pane-rubric{display:none}
+    #screen-student #afbCard.mode-el .afb-sum{display:none}
+    #screen-student #afbCard #pane-instruction{display:none}
+    #screen-student #afbCard #pane-rubric .tab-pane-actions{display:none}
+    #screen-student #afbCard:has(#pane-rubric .empty-state) .afb-hd,#screen-student #afbCard:has(#pane-rubric .empty-state) .afb-sum,#screen-student #afbCard:has(#pane-rubric .empty-state) .afb-ft{display:none}
+    #screen-student #afbCard:has(#pane-rubric .empty-state) #pane-rubric{display:flex}
+    #screen-student #teacherSection{background:#f7f8f9}
+    #screen-student .teacher-fb-box{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px}
+    #screen-student .teacher-fb-box:focus-within{border-color:#365eef}
+    #screen-student .teacher-fb-box .teacher-fb-ta{border:none;border-radius:0;padding:0;min-height:120px;background:transparent}
+    #screen-student .teacher-fb-box .teacher-fb-ta:focus{border:none}
+    #screen-student .teacher-fb-box .teacher-fb-ta::placeholder{color:#18181b;opacity:.5}
+    #screen-student .tf-count{font-size:14px;color:#6d7381;line-height:1.25}
+    #screen-student .btn-save-next{border-radius:4px;height:40px;padding:0 16px;gap:8px;font-size:15px;font-weight:500}
+    #screen-student .rescore-bar{display:none;align-items:flex-start;gap:8px;padding:16px;background:#ffedd5;color:#92310a;flex-shrink:0}
+    #screen-student .rescore-bar > svg,#screen-student .rescore-bar > i{flex-shrink:0;margin-top:2px}
+    #screen-student .rescore-bar .rb-t{flex:1;min-width:0;font-size:15px;font-weight:500;color:#18181b;line-height:1.55}
+    #screen-student .rescore-bar .rb-go{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;height:23px;padding:0 4px;margin:0 -4px 0 0;border:none;background:none;color:#92310a;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;border-radius:4px}
+    #screen-student .rescore-bar .rb-go:hover{background:rgba(146,49,10,.08)}
+    #screen-student .viewer-filebar .ve-seg{margin-left:auto;background:#eef0f3;padding:3px;border-radius:8px}
+    #screen-student .viewer-filebar .ve-seg-btn{height:32px;padding:0 12px;color:#6d7381;font-size:14px}
+    #screen-student .viewer-filebar .ve-seg-btn.on{background:#fff;color:#222631;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+    #screen-student .viewer-filebar .ve-seg-btn.dis{opacity:.45;cursor:not-allowed}
+    #screen-student .viewer-topbar{justify-content:center}
+    #screen-student .vf-dd{position:relative;flex-shrink:3;min-width:0}
+    #screen-student .vf-dd-btn{max-width:100%}
+    #screen-student .vf-dd-name{min-width:0}
+    #screen-student .viewer-filebar .vf-date{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    #screen-student .viewer-filebar .ve-seg{flex-shrink:0}
+    #screen-student .vf-tag{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 7px;border-radius:4px;background:#e9f2ff;color:#3151c4;font-size:12px;font-weight:600;line-height:1;vertical-align:middle;white-space:nowrap;flex-shrink:0}
+    #screen-student .vf-tag.off{background:#f1f3f5;color:#5c6170}
+    #screen-student .vf-dd-btn{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;gap:10px;height:40px;padding:0 10px 0 14px;border:1px solid #dde1e8;border-radius:8px;background:#fff;font-family:inherit;cursor:pointer;max-width:340px}
+    #screen-student .vf-dd-btn:hover{border-color:#a3c3ff}
+    #screen-student .vf-dd-name{font-size:16px;font-weight:600;color:#18181b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #screen-student .vf-dd-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:100%;background:#fff;border:1px solid #dde1e8;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;z-index:60}
+    #screen-student .vf-dd-menu.show{display:block}
+    #screen-student .vf-dd-item{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border:none;border-radius:6px;background:none;font-family:inherit;cursor:pointer;text-align:left}
+    #screen-student .vf-dd-item:hover{background:#f4f8ff}
+    #screen-student .vf-dd-item.on{background:#eef3ff}
+    #screen-student .vf-dd-item .n{font-size:15px;font-weight:600;color:#222631;white-space:normal;word-break:break-all;line-height:1.4;min-width:0}
+    #screen-student .vf-dd-menu{width:max-content;min-width:280px;max-width:360px}
+    #screen-student #viewerText{width:100%;flex:1;display:none;flex-direction:column;gap:12px}
+    #screen-student #viewerTextEmpty{width:100%;flex:1;flex-direction:column;align-items:center;justify-content:center}
+    #screen-student .ve-seg-btn{position:relative}
+    #screen-student .ve-seg-btn .ocr-dot{top:1px;right:1px;width:9px;height:9px;border-color:#eef0f3}
+    #screen-student .ve-seg-btn.on .ocr-dot{border-color:#fff}
+    #screen-student .oc-card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:20px 22px}
+    #screen-student .oc-top{display:flex;align-items:center;gap:12px;padding:12px 16px}
+    #screen-student .oc-top .ve-check{margin-left:0;color:#3b3f4c;font-size:14px;font-weight:500;gap:8px}
+    #screen-student .oc-top .ve-check input{width:16px;height:16px}
+    #screen-student .ocr-edit-btn{position:relative;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;gap:5px;height:34px;padding:0 12px;border:1px solid #dde1e8;border-radius:6px;background:#fff;color:#3b3f4c;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+    #screen-student .ocr-edit-btn:hover{border-color:#a3c3ff;color:#3151c4}
+    #screen-student .ocr-edit-btn .ocr-dot{border-color:#fff}
+    #screen-student .oc-chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:6px;background:#f1f3f5;color:#3b3f4c;font-size:14px;font-weight:600;line-height:1}
+    #screen-student .oc-text{margin:12px 0 0;font-size:16px;line-height:1.8;color:#6d7381}
+    #screen-student .oc-q-hd{display:flex;align-items:center;gap:10px}
+    #screen-student .oc-q-no{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:6px;background:#eef3ff;color:#3151c4;font-size:14px;font-weight:700;line-height:1;flex-shrink:0}
+    #screen-student .oc-q-name{font-size:16px;font-weight:700;color:#222631}
+    #screen-student .oc-q-prompt{margin:10px 0 0;font-size:16px;line-height:1.75;color:#6d7381}
+    #screen-student .oc-q-div{border-top:1px solid #eceef2;margin:16px 0 2px}
+    #screen-student .oc-f{margin-top:14px}
+    #screen-student .oc-f-lbl{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:#222631;margin-bottom:6px}
+    #screen-student .oc-f p{margin:0;font-size:16px;line-height:1.85;color:#222631;white-space:pre-wrap}
+    #screen-student .oc-need.done{border-color:#bbf7d0;background:#ecfdf3;color:#15803d}
+    #screen-student .oc-need{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:20px;padding:0 6px;border:1px solid #fecaca;border-radius:6px;background:#ffebeb;color:#ab303a;font-size:12px;font-weight:500;line-height:1;vertical-align:middle}
+    #screen-student .oc-note{display:flex;align-items:flex-start;gap:8px;margin-top:8px;padding:8px 12px;border:1px solid #fecaca;border-radius:8px;background:#fff3f4;color:#ab303a;font-size:14px;font-weight:500;line-height:1.55}
+    #screen-student .oc-note > i,#screen-student .oc-note > svg{flex-shrink:0;margin-top:4px}
+    #screen-student .oc-vis-key{display:block;margin-top:12px;font-size:16px;font-weight:700;color:#222631}
+    #screen-student .oc-vis p{margin:2px 0 0;font-size:16px;line-height:1.8;color:#3b3f4c}
+    #screen-student .oc-foot{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:14px;color:#6d7381;line-height:1.5}
+    #screen-student .oc-report{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;gap:6px;height:36px;padding:0 12px;border:1px solid #c7cbd3;border-radius:9999px;background:#f1f3f5;color:#27272a;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0}
+    #screen-student .oc-report:hover{background:#e9ebef}
+    #screen-student .oc-sat{padding:18px 22px}
+    #screen-student .oc-sat-q{font-size:16px;font-weight:700;color:#222631;line-height:1.5}
+    #screen-student .oc-sat-scale{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;margin-top:12px}
+    #screen-student .oc-sat-scale button{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;height:40px;border:1px solid #dde1e8;border-radius:8px;background:#fff;color:#3b3f4c;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;padding:0}
+    #screen-student .oc-sat-scale button:hover{border-color:#a3c3ff;color:#3151c4}
+    #screen-student .oc-sat-scale button.on{border-color:#416bff;background:#416bff;color:#fff}
+    #screen-student .oc-sat-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:14px;color:#6d7381}
+    #screen-student .oc-sat-done{display:none;margin-top:10px;font-size:14px;color:#3151c4}
+    #screen-student .oc-sat.answered .oc-sat-done{display:block}
+    #screen-student .oc-end{display:flex;align-items:center;gap:16px;margin:6px 0 12px;font-size:14px;color:#9aa0ad;white-space:nowrap}
+    #screen-student .oc-end::before,#screen-student .oc-end::after{content:"";flex:1;border-top:1px solid #c7cbd3}
+    body.answers-only #screen-student .oc-directive,body.answers-only #screen-student .oc-q-prompt,body.answers-only #screen-student .oc-q-div,body.answers-only #screen-student .oc-vis-card{display:none}
+    #screen-student #viewerText > .ve-empty{flex:1;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:60px 24px;min-height:520px}
+    #screen-student #viewerText .ve-empty-ic{width:48px;height:48px;border-radius:50%;background:#f1f3f5;color:#6d7381}
+    #screen-student #viewerText .ve-empty-title{font-size:18px}
+    #screen-student #viewerText .ve-empty-sub{font-size:15px;line-height:1.75}
+    #screen-student .ve-empty-acts{display:flex;gap:8px;margin-top:10px}
+    #screen-student .ve-empty-acts .ve-empty-cta{margin-top:0;height:40px;padding:0 18px;font-size:15px}
+    #screen-student .ve-empty-cta.primary{background:#416bff;border-color:#416bff;color:#fff}
+    #screen-student .ve-empty-cta.primary:hover{background:#365eef;border-color:#365eef;color:#fff}
+    #screen-student #viewerPages.typing{max-width:none}
+    #screen-student .tw-sheet{width:100%;display:flex;flex-direction:column;gap:12px}
+    #screen-student .tw-sum{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:14px 16px 14px 20px;font-size:16px;font-weight:600;color:#222631}
+    #screen-student .tw-proc{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;gap:6px;height:34px;padding:0 12px;border:1px solid #cfdcff;border-radius:6px;background:#eef3ff;color:#3151c4;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+    #screen-student .tw-proc:hover{background:#e3ebff}
+    #screen-student .tw-q{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:20px 22px}
+    #screen-student .tw-q-t{margin:0;padding-bottom:14px;border-bottom:1px solid #eceef2;font-size:16px;font-weight:700;color:#222631;line-height:1.6;word-break:keep-all}
+    #screen-student .tw-q-bd{margin:14px 0 0;font-size:16px;color:#222631;line-height:1.85;white-space:pre-wrap}
+    #screen-student .tw-none{margin:14px 0 0;font-size:16px;color:#9aa0ad}
+    #screen-student .tw-q-ft{margin-top:16px;font-size:14px;color:#9aa0ad}
+    #screen-student .sd-main{display:flex;position:fixed;top:calc(var(--chrome-top,0px) + 64px);left:var(--chrome-left,0px);right:0;bottom:0;transition:top .2s ease,left .2s ease}
+
+  </style>
+</head>
+<body>
+
+<!-- ===== Global Header (CLIPO 표준, 58px) ===== -->
+<header class="g-hd" id="gnb">
+  <button class="gh-menu-btn" onclick="toggleNav()" aria-label="메뉴 펼치기"><i data-lucide="panel-left-open" style="width:20px;height:20px"></i></button>
+  <svg width="76" height="16" viewBox="0 0 76 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer" onclick="notReady()"><path d="M11.3613 4.03516H4.09668V11.9629H8.88281L8.88086 11.9648H15.6016V16H4.02539C1.80242 15.9998 0 14.223 0 12.0322V3.96777C0 1.77696 1.80242 0.000177874 4.02539 0H15.4561L11.3613 4.03516ZM22.0703 11.9648H33.5781V16H22.002C19.7788 16 17.9756 14.2231 17.9756 12.0322V0H22.0703V11.9648ZM40.0459 16H35.9521V0H40.0459V16ZM54.5381 0C56.4564 0 58.0138 1.53228 58.0186 3.42285L58.0166 3.4248V8.54297C58.014 10.4333 56.4567 11.9648 54.5361 11.9648H46.5107L42.416 16V0H54.5381ZM71.9746 0C74.0086 0.000134956 75.6887 1.49046 75.958 3.42285H76V12.5771H75.958C75.6887 14.5095 74.011 15.9999 71.9746 16H64.4238C62.3897 16 60.7098 14.5096 60.4404 12.5771C60.4145 12.398 60.3984 12.2184 60.3984 12.0322V3.96777C60.3984 3.78159 60.4145 3.60205 60.4404 3.42285C60.7098 1.49037 62.3873 0 64.4238 0H71.9746ZM64.4922 12.5771H71.9062V3.42285H64.4922V12.5771ZM46.5107 3.42285V8.54004H53.9238V3.42285H46.5107Z" fill="#365EEF"/></svg>
+  <!-- AI 작업 안내: 진행 중 / 멈춤 / 완료 → 누르면 작업 목록 (ai_job_status_v3 복제) -->
+  <div class="ai-st" id="ai-st" aria-live="polite"></div>
+  <div class="g-hd-r">
+    <div class="hd-plan">
+      <span class="plan-badge">학교 유료</span>
+      <span style="font-size:15px;font-weight:500;color:#18181b">D-180</span>
+    </div>
+    <div class="credit-wrap"><i data-lucide="bot" style="width:20px;height:20px;color:#416bff"></i><span>200 크레딧</span></div>
+    <button class="user-btn" onclick="notReady()">최대표 선생님(대표교사) <i data-lucide="chevron-down" style="width:16px;height:16px"></i></button>
+  </div>
+</header>
+
+<!-- ===== Sidebar (CLIPO 표준 icon-sb) ===== -->
+<nav class="icon-sb" id="icon-sb">
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="home" style="width:20px;height:20px"></i></div><span class="si-label">홈</span><span class="si-tip">홈</span></div>
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="scissors" style="width:20px;height:20px"></i></div><span class="si-label">평가 준비</span><span class="si-tip">평가 준비</span></div>
+  <div class="si active" onclick="go('scoring')"><div class="si-icon"><i data-lucide="layout-grid" style="width:20px;height:20px"></i></div><span class="si-label">수업</span><span class="si-tip">수업</span></div>
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="notebook-pen" style="width:20px;height:20px"></i></div><span class="si-label">창의적 체험활동 <span style="font-size:12px;background:#416bff;color:#fff;padding:1px 5px;border-radius:3px;margin-left:2px">Beta</span></span><span class="si-tip">창의적 체험활동</span></div>
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="zap" style="width:20px;height:20px"></i></div><span class="si-label">세특 간편 생성기</span><span class="si-tip">세특 간편 생성기</span></div>
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="smile" style="width:20px;height:20px"></i></div><span class="si-label">행동특성 및 종합기록</span><span class="si-tip">행동특성 및 종합기록</span></div>
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="bar-chart-2" style="width:20px;height:20px"></i></div><span class="si-label">리포트</span><span class="si-tip">리포트</span></div>
+  <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="building-2" style="width:20px;height:20px"></i></div><span class="si-label">학교 설정</span><span class="si-tip">학교 설정</span></div>
+  <div class="nav-bottom">
+    <div class="nav-div"></div>
+    <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="file-down" style="width:20px;height:20px"></i></div><span class="si-label">매뉴얼 다운로드</span><span class="si-tip">매뉴얼 다운로드</span></div>
+    <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="credit-card" style="width:20px;height:20px"></i></div><span class="si-label">요금제</span><span class="si-tip">요금제</span></div>
+    <div class="si" onclick="notReady()"><div class="si-icon"><i data-lucide="help-circle" style="width:20px;height:20px"></i></div><span class="si-label">고객센터</span><span class="si-tip">고객센터</span></div>
+  </div>
+</nav>
+
+<div class="main-wrap">
+
+<!-- ===== #scoring — 채점 목록 (task_ocr_v3 #scoring 복제) ===== -->
+<div id="screen-scoring" class="screen">
+  <div class="tab-band"><div class="tab-band-inner" data-tabs="scoring"></div></div>
+  <div class="page-wrap">
+    <h1 class="page-h1">1학년 국어 채점</h1>
+    <p class="page-sub">AI가 과제 채점과 피드백 작성을 도와드려요. AI 결과는 참고용이며, 선생님이 확인하신 뒤 최종 점수로 반영됩니다.</p>
+
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <!-- 카드 1: 선생님 업로드 평가 (마감 완료) -->
+      <div class="ev-card">
+        <div class="ev-card-hd">
+          <div class="ev-card-hd-l">
+            <button type="button" class="card-fold-btn" aria-label="카드 접기/펼치기" onclick="notReady()"><i data-lucide="chevron-down"></i></button>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <h3 style="font-size:18px;font-weight:600;margin:0;">선생님 업로드 평가</h3>
+              <p style="font-size:14px;color:#6d7381;margin:0;">AI 채점 가능 · 마감 완료</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-shrink:0;">
+            <button class="btn btn-secondary btn-sm" onclick="notReady()"><i data-lucide="share-2" style="width:14px;height:14px;"></i>결과 공개</button>
+            <button class="btn btn-outline btn-sm" onclick="notReady()"><i data-lucide="undo-2" style="width:14px;height:14px;"></i>마감 취소</button>
+          </div>
+        </div>
+        <table class="tbl2">
+          <thead><tr><th style="width:110px;">학급</th><th>선생님 채점 현황</th><th style="width:110px;">원점수 평균</th><th style="width:190px;">AI 채점</th><th style="width:150px;">AI 채점 결과</th><th style="width:180px;">관리</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:500;">1-1반</td>
+              <td><div class="bar"><div class="bar-track"><span style="width:100%"></span></div><span class="bar-num">15/15</span></div></td>
+              <td>42</td>
+              <td><button class="pill-btn pill-btn-mid" onclick="notReady()"><i data-lucide="wand-sparkles"></i>재실행</button></td>
+              <td><button class="pill-btn pill-btn-soft" onclick="notReady()"><i data-lucide="bar-chart-3"></i>결과 확인</button></td>
+              <td><button class="mgr-link" onclick="notReady()"><i data-lucide="clipboard-list" style="width:14px;height:14px;"></i>학급 채점 현황</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500;">1-2반</td>
+              <td><div class="bar"><div class="bar-track"><span style="width:43%"></span></div><span class="bar-num">6/14</span></div></td>
+              <td>-</td>
+              <td id="c2-ai"></td>
+              <td id="c2-res"></td>
+              <td><button class="mgr-link" onclick="go(classHash())"><i data-lucide="clipboard-list" style="width:14px;height:14px;"></i>학급 채점 현황</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500;">1-3반</td>
+              <td><div class="bar"><div class="bar-track"><span style="width:0%"></span></div><span class="bar-num">0/14</span></div></td>
+              <td>-</td>
+              <td><button class="pill-btn pill-btn-primary" onclick="notReady()"><i data-lucide="wand-sparkles"></i>AI 채점 실행</button></td>
+              <td><button class="pill-btn pill-btn-soft" disabled><i data-lucide="bar-chart-3"></i>결과 확인</button></td>
+              <td><button class="mgr-link" onclick="notReady()"><i data-lucide="clipboard-list" style="width:14px;height:14px;"></i>학급 채점 현황</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 카드 2: 학생 업로드 평가 (마감 전) -->
+      <div class="ev-card">
+        <div class="ev-card-hd">
+          <div class="ev-card-hd-l">
+            <button type="button" class="card-fold-btn" aria-label="카드 접기/펼치기" onclick="notReady()"><i data-lucide="chevron-down"></i></button>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <h3 style="font-size:18px;font-weight:600;margin:0;">학생 업로드 평가</h3>
+              <p style="font-size:14px;color:#6d7381;margin:0;">AI 채점 가능 · 마감 전</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-shrink:0;">
+            <button class="btn btn-secondary btn-sm" onclick="notReady()"><i data-lucide="share-2" style="width:14px;height:14px;"></i>결과 공개</button>
+            <button class="btn btn-primary btn-sm" onclick="notReady()"><i data-lucide="check-square" style="width:14px;height:14px;"></i>마감</button>
+          </div>
+        </div>
+        <table class="tbl2">
+          <thead><tr><th style="width:110px;">학급</th><th>선생님 채점 현황</th><th style="width:110px;">원점수 평균</th><th style="width:190px;">AI 채점</th><th style="width:150px;">AI 채점 결과</th><th style="width:180px;">관리</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:500;">1-1반</td><td><div class="bar"><div class="bar-track"><span style="width:0%"></span></div><span class="bar-num">0/14</span></div></td><td>-</td><td><button class="pill-btn pill-btn-primary" onclick="notReady()"><i data-lucide="wand-sparkles"></i>AI 채점 실행</button></td><td><button class="pill-btn pill-btn-soft" disabled><i data-lucide="bar-chart-3"></i>결과 확인</button></td><td><button class="mgr-link" onclick="notReady()"><i data-lucide="clipboard-list" style="width:14px;height:14px;"></i>학급 채점 현황</button></td></tr>
+            <tr><td style="font-weight:500;">1-2반</td><td><div class="bar"><div class="bar-track"><span style="width:0%"></span></div><span class="bar-num">0/14</span></div></td><td>-</td><td><button class="pill-btn pill-btn-primary" onclick="notReady()"><i data-lucide="wand-sparkles"></i>AI 채점 실행</button></td><td><button class="pill-btn pill-btn-soft" disabled><i data-lucide="bar-chart-3"></i>결과 확인</button></td><td><button class="mgr-link" onclick="notReady()"><i data-lucide="clipboard-list" style="width:14px;height:14px;"></i>학급 채점 현황</button></td></tr>
+            <tr><td style="font-weight:500;">1-3반</td><td><div class="bar"><div class="bar-track"><span style="width:0%"></span></div><span class="bar-num">0/14</span></div></td><td>-</td><td><button class="pill-btn pill-btn-primary" onclick="notReady()"><i data-lucide="wand-sparkles"></i>AI 채점 실행</button></td><td><button class="pill-btn pill-btn-soft" disabled><i data-lucide="bar-chart-3"></i>결과 확인</button></td><td><button class="mgr-link" onclick="notReady()"><i data-lucide="clipboard-list" style="width:14px;height:14px;"></i>학급 채점 현황</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 카드 3: 과제물 없는 평가 -->
+      <div class="ev-card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <h3 style="font-size:18px;font-weight:600;margin:0;">과제물 없는 평가</h3>
+          <p style="font-size:14px;color:#6d7381;margin:0;">과제물 없이 직접 채점 · 마감 완료</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="notReady()">학급별 직접 채점<i data-lucide="chevron-right" style="width:14px;height:14px;"></i></button>
+      </div>
+
+      <!-- 카드 4: [임시] 임시저장 평가 → 설계 이어서 (6-3 복원 안내로 이어짐) -->
+      <div class="ev-card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <h3 style="font-size:18px;font-weight:600;margin:0;"><span style="color:#db3e51;">[임시]</span> 임시저장 평가</h3>
+          <p style="font-size:14px;color:#6d7381;margin:0;">설계 완료 전 · 마감 전</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="go('design-restore')">설계 이어서 완료하기<i data-lucide="chevron-right" style="width:14px;height:14px;"></i></button>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="sf-links"><a href="#" onclick="return false;">회사소개</a><a href="#" onclick="return false;">이용약관</a><a href="#" onclick="return false;">개인정보처리방침</a><a href="#" onclick="return false;">고객센터</a></div>
+      <div class="sf-copy">© 2026. Datadriven Inc. All rights reserved.</div>
+    </footer>
+  </div>
+</div>
+
+<!-- ===== 학급 채점 현황 (ai_job_status_v3 #class-N 복제) — 6-1 · 6-2 ===== -->
+<div id="screen-class" class="screen">
+  <div class="tab-band"><div class="tab-band-inner" data-tabs="scoring"></div></div>
+  <div class="page-wrap">
+    <button class="back-link" onclick="go('scoring')"><i data-lucide="chevron-left" style="width:18px;height:18px;"></i>이전으로</button>
+    <h1 class="page-h1">1-2반 학급 채점 현황</h1>
+    <p class="page-sub">학생을 골라 AI 채점을 실행할 수 있어요. 실행하는 동안 다른 화면으로 이동해도 괜찮아요.</p>
+    <div class="ev-card">
+      <div class="card-hd">
+        <p class="ev-card-t" style="margin:0">학생 목록</p>
+        <div class="card-act" id="class-act"></div>
+      </div>
+      <div id="class-note"></div>
+      <table class="tbl2">
+        <thead><tr><th style="width:120px">학번</th><th style="width:140px">이름</th><th style="width:120px">제출</th><th>AI 채점</th><th style="width:180px">채점 상세</th></tr></thead>
+        <tbody id="tb-class"></tbody>
+      </table>
+    </div>
+    <footer class="site-footer">
+      <div class="sf-links"><a href="#" onclick="return false;">회사소개</a><a href="#" onclick="return false;">이용약관</a><a href="#" onclick="return false;">개인정보처리방침</a><a href="#" onclick="return false;">고객센터</a></div>
+      <div class="sf-copy">© 2026. Datadriven Inc. All rights reserved.</div>
+    </footer>
+  </div>
+</div>
+
+<!-- ===== 학생 채점 상세 — 레퍼런스화면/scoring_secondary_v1_260708.html 복제 (채점 액션바 · 답안 뷰어 · 채점 패널) — 6-3 =====
+     이 장면은 기준 화면처럼 헤더 · NB 아래를 꽉 채우는 고정 레이아웃(탭 밴드 없음). CSS는 모두 #screen-student 아래로 스코프. -->
+<div id="screen-student" class="screen">
+  <!-- 채점 액션바 (학생 선택 · 이동 · 저장) -->
+  <div class="top-bar">
+    <button class="btn-back" onclick="go(classHash())">
+      <i data-lucide="arrow-left" style="width:20px;height:20px"></i>
+      <span>목록으로</span>
+    </button>
+    <div class="tb-bar">
+      <div class="tb-left">
+        <div class="tb-student-area">
+          <div style="position:relative">
+            <div class="student-select" onclick="toggleStuDd(event)">
+              <span id="selectedStudent"></span>
+              <i data-lucide="chevron-down" style="width:18px;height:18px;color:#6d7381;flex-shrink:0"></i>
+            </div>
+            <div class="student-dropdown" id="studentDropdownList"></div>
+          </div>
+          <span class="progress-chip" id="progressChip"></span>
+        </div>
+      </div>
+      <div class="tb-right">
+        <div class="tb-nav">
+          <button class="tb-right-link" onclick="navStudent(-1)"><i data-lucide="chevron-left" style="width:16px;height:16px"></i>이전 학생</button>
+          <span class="tb-nav-divider"></span>
+          <button class="tb-right-link" onclick="navStudent(1)">다음 학생<i data-lucide="chevron-right" style="width:16px;height:16px"></i></button>
+        </div>
+        <div class="tb-btn-group">
+          <button class="tb-gear" title="보기 설정" onclick="notReady()"><i data-lucide="settings-2" style="width:18px;height:18px"></i></button>
+          <button class="icon-btn-circle" title="AI 채점 결과 일괄 적용" onclick="notReady()"><i data-lucide="stamp" style="width:16px;height:16px"></i></button>
+          <button class="btn-save" onclick="saveAndNext()">저장 후 다음<i data-lucide="chevron-right" style="width:16px;height:16px"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sd-main">
+    <!-- 좌측: 답안 뷰어 -->
+    <div class="viewer">
+      <div class="viewer-filebar">
+        <span class="vf-name" id="vfName"></span>
+        <span class="vf-date">03/21 14:00 업로드</span>
+        <div class="ve-seg">
+          <button id="ve-tab-orig" class="ve-seg-btn" onclick="switchViewer('orig')"><i data-lucide="file-text" style="width:16px;height:16px"></i>제출 원본</button>
+          <button id="ve-tab-text" class="ve-seg-btn on" onclick="switchViewer('text')"><i data-lucide="square-split-vertical" style="width:16px;height:16px"></i>인식 결과<span class="beta-badge">Beta</span></button>
+        </div>
+      </div>
+      <div class="viewer-topbar" id="viewerTopbar" style="display:none">
+        <div class="ve-ctrl">
+          <button class="ctrl-btn" onclick="notReady()"><i data-lucide="chevron-left" style="width:18px;height:18px"></i></button>
+          <span class="ve-page-input">1</span>
+          <span class="ve-page-total">2</span>
+          <button class="ctrl-btn" onclick="notReady()"><i data-lucide="chevron-right" style="width:18px;height:18px"></i></button>
+          <div class="ctrl-sep"></div>
+          <button class="ctrl-btn" onclick="notReady()" title="회전"><i data-lucide="rotate-cw" style="width:18px;height:18px"></i></button>
+          <span class="zoom-info">100%</span>
+          <button class="ctrl-btn" onclick="notReady()"><i data-lucide="zoom-in" style="width:18px;height:18px"></i></button>
+          <button class="ctrl-btn" onclick="notReady()"><i data-lucide="zoom-out" style="width:18px;height:18px"></i></button>
+        </div>
+      </div>
+      <div class="viewer-body">
+        <div class="viewer-pages" id="viewerPages" style="display:none">
+          <div class="viewer-page">
+            <span class="viewer-page-num">1 / 2</span>
+            <div class="viewer-page-placeholder" style="display:flex"><i data-lucide="file-image" style="width:36px;height:36px"></i><div class="ph-title">독후 활동 보고서 1페이지</div></div>
+          </div>
+          <div class="viewer-page">
+            <span class="viewer-page-num">2 / 2</span>
+            <div class="viewer-page-placeholder" style="display:flex"><i data-lucide="file-image" style="width:36px;height:36px"></i><div class="ph-title">독후 활동 보고서 2페이지</div></div>
+          </div>
+        </div>
+            <div id="viewerText" style="display:flex">
+        <!-- 맨 위 — 보기 옵션 + 결과 수정 (예전 어두운 툴바에서 이동) -->
+        <div class="oc-card oc-top">
+          <label class="ve-check" id="veSolveCheck"><input type="checkbox" onchange="toggleSolveView(this)">학생 답안만 보기</label>
+          <button class="ocr-edit-btn" id="ocrEditBtn" onclick="notReady()"><i data-lucide="pencil" style="width:14px;height:14px"></i>결과 수정<span class="ocr-dot" id="ocrEditDot" style="display:none"></span></button>
+        </div>
+        <div class="oc-card oc-directive">
+          <span class="oc-chip">공통 지시문</span>
+          <p class="oc-text">2학기 독서 수행평가 · 독후 활동 보고서. 읽은 책 『사라진 스푼』에 대해 아래 5개 항목을 각각 구체적으로 작성하시오.</p>
+        </div>
+        <div class="oc-card oc-q">
+          <div class="oc-q-hd"><span class="oc-q-no">1번</span><span class="oc-q-name">책 선정 이유</span></div>
+          <p class="oc-q-prompt">왜 이 책을 골랐는지, 읽기 전 기대했던 점을 작성해 봅시다.</p>
+          <div class="oc-q-div"></div>
+          <div class="oc-f">
+            <div class="oc-f-lbl">답</div>
+            <p>내가 ‘사라진 스푼’을 고른 이유는 원소에 대해 다양한 이야기가 얽혀있다는 점에 흥미가 갔기 때문이다. 그저 과학적 지식인줄 알았던 주기율표에 대해 다양한 이야기가 있다는 것이 신기했고 궁금해져서 선택하였다. 또 이 책을 통해 내가 화학에 대해 가져야 할 태도를 배울 수 있기를 기대하면서 이 책을 골랐다.</p>
+          </div>
+        </div>
+        <div class="oc-card oc-q">
+          <div class="oc-q-hd"><span class="oc-q-no">2번</span><span class="oc-q-name">핵심 내용 요약</span></div>
+          <p class="oc-q-prompt">책의 주요 주장과 근거, 핵심 개념, 주제 등을 요약해 봅시다.</p>
+          <div class="oc-q-div"></div>
+          <div class="oc-f" data-solve>
+            <div class="oc-f-lbl">풀이</div>
+            <p>답안 아래 여백에 '바나듐 가돌리늄' 이라고 손으로 덧붙여 적음</p>
+          </div>
+          <div class="oc-f">
+            <div class="oc-f-lbl">답<span class="oc-need" id="veNeed2" style="display:none"><i data-lucide="circle-alert" style="width:12px;height:12px"></i>확인 필요</span></div>
+            <p>‘사라진 스푼’은 각 원소들에 대한 역사와 이야기를 나타내고 있다. 주기율표가 어떻게 탄생하게 되었는지와 멘델레예프가 주기율표를 만든 후 남은 원소들을 다양한 과학자들이 찾는 과정을 담고 있고, 또한 그 원소들이 우리 인간 문명에 어떠한 영향을 끼쳤는지를 나타내고 있다. 예를 들어 우라늄과 플루토늄 같은 원소를 발견한 뒤 원자폭탄 발명에 영향을 미쳐 전쟁에도 큰 영향을 끼친 등의 이야기가 있다. 이렇게 이 책은 원소가 그저 과학적 지식이 아니라 인간문명에도 큰 영향을 끼친다는 핵심개념을 가지고 있다.</p>
+            <!-- 문항 단위 확인 필요 (줄리 2098:25067) — 문구는 AI가 이 문항에 남긴 메모 그대로 (OCR_UNCERTAIN) -->
+            <div class="oc-note" id="veUncertain2" style="display:none;">
+              <i data-lucide="triangle-alert" style="width:14px;height:14px"></i>
+              <span data-ocr-unc="2"></span>
+            </div>
+          </div>
+        </div>
+        <div class="oc-card oc-q">
+          <div class="oc-q-hd"><span class="oc-q-no">3번</span><span class="oc-q-name">생각의 변화</span></div>
+          <p class="oc-q-prompt">읽기 전/읽은 후 생각의 차이, 책의 내용 중 비판하고 싶은 점 등을 이유를 들어 구체적으로 작성해 봅시다.</p>
+          <div class="oc-q-div"></div>
+          <div class="oc-f">
+            <div class="oc-f-lbl">답</div>
+            <p>나는 이 책을 읽기 전에는 원소와 주기율표가 그저 외워야 되는 과학적 지식이라고 생각하고 있는데 사실 원소와 주기율표에는 다양한 역사적 이야기를 가지고 있고 우리 삶에 많은 영향을 끼쳐왔음을 알게 되었다. 그리고 기존에는 이러한 원소들을 모두 새로운 원소를 발견하겠다는 과학자들의 사명을 가지고 발견한 줄 알았는데 이 책을 통해 보니 과학자들이 그저 우연한 사고로 발견하게 된 원소도 있고 자신의 생각이 맞음을 입증하기 위해 연구를 한 과학자들도 있었음을 알게 되었다. 또한 이 책을 통해 기존에 배웠던 화학적 지식도 새롭게 바뀌었다. 나는 기존에 우라늄이 그저 방사성 원소로 우리 삶에 해만 끼친다는 생각을 하고 있었는데 책에서 납과 우라늄을 통해서 지구의 나이를 알 수 있다는 사실을 보고 내가 그저 안좋게 생각했던 것도 실제로는 도움이 될 수 있다는 생각을 가지게 되었다. 또 이 책에서 패터슨이 지구의 나이를 알아보겠다는 일념 하나로 환경 속에 생명 위협하게 퍼진 납을 막기 시작했다는 것을 통해 과학적 연구가 인간을 이롭게 만든다는 생각을 가지게 되었다.</p>
+          </div>
+        </div>
+        <div class="oc-card oc-q">
+          <div class="oc-q-hd"><span class="oc-q-no">4번</span><span class="oc-q-name">진로·관심사와의 연계</span></div>
+          <p class="oc-q-prompt">책의 내용이 나의 진로, 관심사, 가치관과 어떻게 연결되는지 구체적으로 작성해 봅시다.</p>
+          <div class="oc-q-div"></div>
+          <div class="oc-f">
+            <div class="oc-f-lbl">답</div>
+            <p>‘사라진 스푼’은 내가 화학공학과에 진학하고자 하는 이유를 더욱 확실하게 만들어주었다. 이 책을 읽으면서 원소들의 다양한 이야기를 알게 되었는데 그 중 우라늄과 플루토늄의 발견으로 원자폭탄이 만들어지면서 전쟁에 영향을 미쳤다는 사실이, 내가 화학을 연구하면서 고려해야 할 것이 그저 이익과 기술의 발전 뿐 아니라 윤리적 책임도 있다는 것을 느끼게 되었다. 그리고 이것을 통해 내가 화학에 대해 가져야 할 태도를 배우게 되었다. 또 이 책에는 원소를 이용한 다양한 기술도 나온다. 예를 들어 바나듐이 의약품으로 쓰이는 것이나 가돌리늄이 MRI에 활용되는 것과 같이 원소를 우리에게 도움이 되는 방향으로도 활용할 수 있다. 나는 이렇게 원소들에게 다양한 활용방식이 있는 것을 이 책을 통해 알게 되고 나서 나도 다양한 원소들을 이용해 인간에게 이익이 되는 기술을 연구해보는 화학공학자가 되고 싶다는 생각을 해보게 되었다. 또 이 책은 나의 진로에서 뿐만 아니라 평상시의 태도에 대해서도 배우게 해주었다. 이 책에서 모즐리가 멘델레예프의 주기율표에서 잘 맞지 않는 부분을 그저 넘기고 기존의 틀에 맞추는 것이 아니라 이것을 스스로 입증해내었다는 사실이 나와 있는데, 나도 평상시에 그저 틀에 박힌 채로 사고하는 것이 아니라 내가 스스로 새로 생각해 내보는 것이 중요하다는 가치관을 가지게 되었다.</p>
+          </div>
+        </div>
+        <div class="oc-card oc-q">
+          <div class="oc-q-hd"><span class="oc-q-no">5번</span><span class="oc-q-name">종합 평가·후속 탐구 계획</span></div>
+          <p class="oc-q-prompt">책을 읽고 난 후의 깨달음 또는 더 탐구하고 싶은 주제를 구체적으로 작성해 봅시다.</p>
+          <div class="oc-q-div"></div>
+          <div class="oc-f">
+            <div class="oc-f-lbl">답</div>
+            <p>이 책을 읽고 나서 원소들이 다양한 이야기를 가지고 영향을 미친다는 것을 깨닫게 되었다. 하지만 이 책에서는 원소를 현재 어떻게 활용하는지 자세히는 알 수 없었어서 사라진 스푼인 갈륨에 대해 자세히 탐구해 보고 싶다. 특히 갈륨의 현재 반도체에서의 활용에 대해 알아보고 싶다.</p>
+          </div>
+        </div>
+        <div class="oc-card oc-vis-card">
+          <span class="oc-chip">시각 자료</span>
+          <div class="oc-vis"><span class="oc-vis-key">[layer 1·문항 2]</span><p>답안 칸 아래 여백에 손글씨로 원소명 두 개가 덧붙여져 있음</p></div>
+        </div>
+        <!-- 인식 만족도(0~10)는 다음 별도 과업으로 뺌 (26-10-22) -->
+        <!-- 오류 신고 — 예전 탭 바 아래 Beta 안내 박스 대신, 목록 끝에서 (4043:43184) -->
+        <div class="oc-foot">
+          <i data-lucide="info" style="width:16px;height:16px;flex-shrink:0"></i>
+          <span>AI가 잘못 인식한 부분이 있나요? 보내 주신 의견으로 인식 품질을 높여 갈게요.</span>
+          <button class="oc-report" onclick="notReady()"><i data-lucide="megaphone" style="width:15px;height:15px"></i>개선 의견 보내기</button>
+        </div>
+        <div class="oc-end">마지막 문항입니다</div>
+      </div>
+      </div>
+    </div>
+
+    <!-- 리사이즈 핸들 -->
+    <div class="resize-handle"><div class="resize-grip"><span></span><span></span><span></span></div></div>
+
+    <!-- 우측: 채점 패널 -->
+    <div class="grading-panel" id="gradingPanel">
+      <div class="total-score-section">
+        <div class="score-total">
+          <span class="lbl">총점</span>
+          <span class="val" id="totalScoreVal">26 / 30</span>
+          <span class="unit">점</span>
+          <span class="plan">(A)</span>
+        </div>
+        <div class="status-radios">
+          <label class="radio-item" onclick="selectStatus(this)"><div class="radio-ring checked"></div><span class="radio-text">채점 진행</span></label>
+          <label class="radio-item" onclick="selectStatus(this)"><div class="radio-ring"></div><span class="radio-text">미제출</span></label>
+          <label class="radio-item" onclick="selectStatus(this)"><div class="radio-ring"></div><span class="radio-text">미응시</span></label>
+        </div>
+      </div>
+
+      <!-- 점수 및 채점근거 -->
+      <div class="pn-section white-bg">
+        <div class="pn-section-hd">
+          <div class="pn-section-hd-left">
+            <i data-lucide="circle-check-big" style="width:20px;height:20px;color:#365eef"></i>
+            <span class="pn-section-title">점수 및 채점근거</span>
+          </div>
+          <button class="icon-help" title="도움말" onclick="notReady()"><i data-lucide="help-circle" style="width:20px;height:20px"></i></button>
+        </div>
+        <div class="rubric-box-hd">
+          <button class="btn-ground-toggle on" id="btnGroundToggle" onclick="toggleGround()"><span class="bgt-box"><i data-lucide="check" style="width:11px;height:11px"></i></span>채점근거 같이보기</button>
+          <div class="rubric-box-actions">
+            <button class="btn-ai-apply" onclick="applyAiScores()"><i data-lucide="check" style="width:14px;height:14px"></i>AI 점수 적용</button>
+            <button class="btn-score-reset" onclick="resetScores()"><i data-lucide="rotate-ccw" style="width:16px;height:16px"></i>점수 재설정</button>
+          </div>
+        </div>
+        <div class="rubric-box" id="rubricBox"></div>
+        <div class="ai-notice">
+          <i data-lucide="info" style="width:16px;height:16px;color:#6d7381;flex-shrink:0;margin-top:2px"></i>
+          <span>AI Assistant의 채점 결과는 언제나 부정확할 수 있습니다. 선생님의 최종 확인이 필요합니다.</span>
+        </div>
+      </div>
+
+      <!-- 6-3 자동 저장: 쓰다 나간 뒤 다시 들어오면 피드백 섹션 위에 복원 안내 -->
+      <div class="sd-restore" id="stu-restore"></div>
+
+      <!-- AI 피드백 — 근거 · 피드백 클릭해서 바로 수정 → 자동 저장 -->
+      <div class="pn-section white-bg" id="aiFeedbackSection">
+        <div class="pn-section-hd">
+          <div class="pn-section-hd-left">
+            <i data-lucide="bot" style="width:20px;height:20px;color:#365eef"></i>
+            <span class="pn-section-title">AI 피드백</span>
+            <span class="help-tip">
+              <button type="button" class="help-tip-btn" onclick="toggleHelpTip(this,event)" aria-label="AI 피드백 설명"><i data-lucide="circle-help" style="width:16px;height:16px"></i></button>
+              <span class="help-tip-pop">
+                <span class="help-tip-pop-title">AI 피드백</span>
+                <span class="help-tip-pop-body">
+                  <span class="ht-lead">AI가 학생의 과제물을 직접 읽고 채점한 결과예요.</span>
+                  채점요소별로 채점 근거와 피드백이 만들어져요.
+                  <ul>
+                    <li><span class="ht-term">채점 근거</span> : AI가 이 점수를 준 이유</li>
+                    <li><span class="ht-term">피드백</span> : 점수에 맞춰 학생에게 전하는 조언</li>
+                    <li>근거·피드백 모두 클릭해서 바로 수정할 수 있어요. 고친 내용은 자동으로 저장돼요.</li>
+                  </ul>
+                </span>
+              </span>
+            </span>
+          </div>
+          <div class="pn-section-hd-right"><span class="as-ind" id="afb-ind"></span></div>
+        </div>
+        <div class="afb-tabs" role="tablist">
+          <button class="afb-tab on" id="afbTabDoc" role="tab" onclick="switchAfbTab('doc')">과제물 분석 AI</button>
+          <button class="afb-tab" id="afbTabRubric" role="tab" onclick="switchAfbTab('rubric')">루브릭 기반 AI</button>
+        </div>
+        <div class="afb-pane" id="afbPaneDoc">
+          <div class="afb-card mode-el" id="afbCard">
+            <div class="afb-hd">
+              <span class="afb-hd-t">피드백 초안</span>
+              <div class="afb-radios">
+                <label class="afb-radio" data-mode="sum" onclick="setAfbMode('sum')"><span class="ring"></span>잘한 점·보완할 점</label>
+                <label class="afb-radio on" data-mode="el" onclick="setAfbMode('el')"><span class="ring"></span>채점요소별 보기</label>
+              </div>
+            </div>
+            <div class="afb-sum" id="afbSum"></div>
+            <div class="eval-tab-pane active" id="pane-rubric"></div>
+            <div class="afb-ft">
+              <span class="afb-level">채점 수준 : 표준</span>
+              <div class="afb-acts">
+                <button class="btn-fb-move" onclick="moveFeedbackToTeacher()"><i data-lucide="download" style="width:18px;height:18px"></i>피드백 옮기기</button>
+                <button class="btn-rerun-text" onclick="notReady()"><i data-lucide="wand-sparkles" style="width:18px;height:18px"></i>다시 채점</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="afb-pane" id="afbPaneRubric" style="display:none">
+          <div class="rubric-empty">
+            <button class="btn-rubric-gen" onclick="notReady()"><i data-lucide="wand-sparkles" style="width:14px;height:14px"></i>피드백 생성</button>
+            <span class="rubric-empty-text">채점기준 기반의 피드백을 만들 수 있어요.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 선생님 직접 피드백 → 자동 저장 -->
+      <div class="pn-section" id="teacherSection">
+        <div class="pn-section-hd">
+          <div class="pn-section-hd-left">
+            <i data-lucide="pen-line" style="width:20px;height:20px;color:#365eef"></i>
+            <span class="pn-section-title">선생님 직접 피드백</span>
+          </div>
+          <div class="pn-section-hd-right">
+            <span class="as-ind saved" id="fb-ind"></span>
+            <button class="btn-formula" title="수식 입력" onclick="notReady()"><i data-lucide="sigma" style="width:13px;height:13px"></i>수식 입력</button>
+          </div>
+        </div>
+        <div class="teacher-fb-box">
+          <textarea id="fb-text" class="teacher-fb-ta" oninput="markEdit('fb');updateCharCount()" placeholder="채점 완료 시, 학생에게 제공되는 과제 피드백 내용입니다.&#10;AI 생성 기록을 참고하여 피드백을 작성해 보세요."></textarea>
+          <span class="tf-count" id="charCount"></span>
+        </div>
+        <div class="teacher-fb-save">
+          <div class="teacher-fb-save-left"></div>
+          <div class="teacher-fb-save-right">
+            <button class="btn-preview-student" onclick="notReady()"><i data-lucide="eye" style="width:16px;height:16px"></i>미리보기</button>
+            <button class="btn-save-next" onclick="saveAndNext()"><i data-lucide="check" style="width:16px;height:16px"></i>저장 후 다음</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 평가(과제) 설계 (task_direct_write_v1 #design 복제) — 6-3 ===== -->
+<div id="screen-design" class="screen">
+  <div class="tab-band"><div class="tab-band-inner" data-tabs="design"></div></div>
+  <div class="page-wrap">
+    <button class="back-link" onclick="go('scoring')"><i data-lucide="chevron-left" style="width:18px;height:18px"></i>이전으로</button>
+    <div class="h1-row">
+      <div>
+        <h1 class="page-h1">평가(과제) 설계</h1>
+        <p class="page-sub">성취기준과 채점기준을 입력하고, 학생에게 과제물을 어떻게 받을지 정합니다.</p>
+      </div>
+      <span class="as-ind saved" id="dz-ind"></span>
+    </div>
+    <div id="dz-restore"></div>
+
+    <div class="sec" oninput="markEdit('dz')">
+      <div class="sec-hd"><span class="sec-title">기본 정보</span></div>
+      <label class="fld-label">수행평가(과제)명</label>
+      <input class="inp" id="taskName" placeholder="평가(과제)명을 입력해 주세요.">
+      <label class="fld-label mt">교내 교사 공유</label>
+      <div class="radio-line labeled">
+        <span class="rad on" onclick="pickRadio(this)"><span class="ring"></span>공개</span>
+        <span class="rad" onclick="pickRadio(this)"><span class="ring"></span>비공개</span>
+      </div>
+      <p class="fld-help">같은 학교 선생님이 이 평가 설계를 복사해서 쓸 수 있어요.</p>
+    </div>
+
+    <div class="sec" oninput="markEdit('dz')">
+      <div class="sec-hd">
+        <span class="sec-title">성취기준 <span class="help" title="과제와 직접 관련된 성취기준을 입력하세요"><i data-lucide="help-circle" style="width:16px;height:16px"></i></span></span>
+        <span class="sec-count">3개 / 10개</span>
+      </div>
+      <p class="sec-desc">성취기준은 최대 10개까지 입력 가능합니다. 과제와 직접적으로 관련된 성취기준을 입력해 주세요.</p>
+      <div class="crit">
+        <div class="crit-hd"><span class="crit-name">성취기준 1</span><button class="crit-x" onclick="notReady()" aria-label="삭제"><i data-lucide="x" style="width:18px;height:18px"></i></button></div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <select class="sel" onchange="markEdit('dz')"><option>성취기준을 검색하여 선택해 주세요.</option><option>[9사(일사)12-01] 사회 변동의 의미를 이해하고…</option></select>
+          <label class="chk-inline"><input type="checkbox" onchange="markEdit('dz')">직접 입력</label>
+        </div>
+        <div class="crit-tools">
+          <button class="btn btn-secondary btn-sm" onclick="notReady()"><i data-lucide="plus" style="width:14px;height:14px"></i>수준 추가</button>
+          <button class="btn btn-outline btn-sm" onclick="notReady()"><i data-lucide="minus" style="width:14px;height:14px"></i>수준 제거</button>
+        </div>
+      </div>
+      <div class="crit">
+        <div class="crit-hd"><span class="crit-name">성취기준 2</span><button class="crit-x" onclick="notReady()" aria-label="삭제"><i data-lucide="x" style="width:18px;height:18px"></i></button></div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <select class="sel" onchange="markEdit('dz')"><option>[9사(일사)12-01] 사회 변동의 의미를 이해하고, 현대사회의 변동 양상과 문제점을 분석한다.</option></select>
+          <label class="chk-inline"><input type="checkbox" onchange="markEdit('dz')">직접 입력</label>
+        </div>
+        <div class="lv-tbl">
+          <div class="lv-row"><div class="lv-tag">상</div><div class="lv-desc" contenteditable>사회 변동의 의미를 이해하고, 현대사회의 변동 양상과 문제점을 잘 분석한다.</div></div>
+          <div class="lv-row"><div class="lv-tag">중</div><div class="lv-desc" contenteditable>사회 변동의 의미를 이해하고, 현대사회의 변동 양상과 문제점을 그냥 분석한다.</div></div>
+          <div class="lv-row"><div class="lv-tag">하</div><div class="lv-desc" contenteditable>사회 변동의 의미를 이해하지 못한다.</div></div>
+        </div>
+        <div class="crit-tools">
+          <button class="btn btn-secondary btn-sm" onclick="notReady()"><i data-lucide="plus" style="width:14px;height:14px"></i>수준 추가</button>
+          <button class="btn btn-outline btn-sm" onclick="notReady()"><i data-lucide="minus" style="width:14px;height:14px"></i>수준 제거</button>
+        </div>
+      </div>
+      <div class="crit">
+        <div class="crit-hd"><span class="crit-name">성취기준 3</span><button class="crit-x" onclick="notReady()" aria-label="삭제"><i data-lucide="x" style="width:18px;height:18px"></i></button></div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <input class="inp" value="사회 변동의 의미를 이해하고, 현대사회의 변동 양상과 문제점을 분석한다." style="flex:1;">
+          <label class="chk-inline"><input type="checkbox" checked onchange="markEdit('dz')">직접 입력</label>
+        </div>
+        <div class="lv-tbl">
+          <div class="lv-row"><div class="lv-tag">상</div><div class="lv-desc" contenteditable>사회 변동의 의미를 이해하고, 현대사회의 변동 양상과 문제점을 잘 분석한다.</div></div>
+          <div class="lv-row"><div class="lv-tag">중</div><div class="lv-desc" contenteditable>사회 변동의 의미를 이해하고, 현대사회의 변동 양상과 문제점을 그냥 분석한다.</div></div>
+          <div class="lv-row"><div class="lv-tag">하</div><div class="lv-desc" contenteditable>사회 변동의 의미를 이해하지 못한다.</div></div>
+        </div>
+        <div class="crit-tools">
+          <button class="btn btn-secondary btn-sm" onclick="notReady()"><i data-lucide="plus" style="width:14px;height:14px"></i>수준 추가</button>
+          <button class="btn btn-outline btn-sm" onclick="notReady()"><i data-lucide="minus" style="width:14px;height:14px"></i>수준 제거</button>
+        </div>
+      </div>
+      <button class="btn btn-add" onclick="notReady()"><i data-lucide="plus" style="width:16px;height:16px"></i>성취기준 추가</button>
+    </div>
+
+    <div class="sec" oninput="markEdit('dz')">
+      <div class="sec-hd">
+        <span class="sec-title">채점기준 <span class="help" title="구체적일수록 AI 채점 정확도가 향상됩니다"><i data-lucide="help-circle" style="width:16px;height:16px"></i></span></span>
+        <span class="sec-count">2개 / 15개</span>
+      </div>
+      <p class="sec-desc">채점기준은 최대 15개까지 입력 가능합니다. 채점요소는 <b style="font-weight:600;color:#3b3f4c;">한 문장으로 간결하게</b> 쓰고, 배점별 판단은 오른쪽 급간 칸에 나눠 적어주세요. 감점하고 싶은 내용은 채점기준에 적어야 AI가 채점에 반영합니다.</p>
+      <div class="ai-promo">
+        <p class="ai-promo-title">채점기준을 AI로 빠르게 만들어보세요!</p>
+        <p class="ai-promo-desc">성취기준과 입력된 자료를 분석하여 AI가 초안을 제안합니다.</p>
+        <div class="ai-promo-actions">
+          <button class="btn btn-ai" onclick="notReady()"><i data-lucide="wand-sparkles" style="width:16px;height:16px"></i>채점기준 AI 생성</button>
+          <span class="promo-or">또는</span>
+          <button class="btn btn-secondary" onclick="notReady()"><i data-lucide="plus" style="width:16px;height:16px"></i>직접 추가</button>
+        </div>
+      </div>
+      <div class="crit">
+        <div class="crit-hd"><span class="crit-name">채점기준 1</span><button class="crit-x" onclick="notReady()" aria-label="삭제"><i data-lucide="x" style="width:18px;height:18px"></i></button></div>
+        <div style="display:flex;gap:12px;align-items:stretch;">
+          <textarea class="rub-elem">화산 지형의 이해</textarea>
+          <div class="sc-tbl" style="flex:1;">
+            <div class="sc-row"><div class="sc-score"><input value="6"></div><div class="sc-desc"><input value="입력하면 나오는 텍스트입니다. 입력하면 나오는 텍스트입니다."></div></div>
+            <div class="sc-row"><div class="sc-score"><input value="4"></div><div class="sc-desc"><input value="입력하면 나오는 텍스트입니다. 입력하면 나오는 텍스트입니다."></div></div>
+          </div>
+        </div>
+        <div class="crit-tools">
+          <button class="btn btn-secondary btn-sm" onclick="notReady()"><i data-lucide="plus" style="width:14px;height:14px"></i>급간 추가</button>
+          <button class="btn btn-outline btn-sm" onclick="notReady()"><i data-lucide="minus" style="width:14px;height:14px"></i>급간 제거</button>
+        </div>
+      </div>
+      <div class="crit">
+        <div class="crit-hd"><span class="crit-name">채점기준 2</span><button class="crit-x" onclick="notReady()" aria-label="삭제"><i data-lucide="x" style="width:18px;height:18px"></i></button></div>
+        <div style="display:flex;gap:12px;align-items:stretch;">
+          <textarea class="rub-elem" placeholder="채점요소를 입력해 주세요."></textarea>
+          <div class="sc-tbl" style="flex:1;">
+            <div class="sc-row"><div class="sc-score"><input value="0"></div><div class="sc-desc"><input placeholder="내용을 입력해 주세요."></div></div>
+            <div class="sc-row"><div class="sc-score"><input value="0"></div><div class="sc-desc"><input placeholder="내용을 입력해 주세요."></div></div>
+            <div class="sc-row"><div class="sc-score"><input value="0"></div><div class="sc-desc"><input placeholder="내용을 입력해 주세요."></div></div>
+          </div>
+        </div>
+        <div class="crit-tools">
+          <button class="btn btn-secondary btn-sm" onclick="notReady()"><i data-lucide="plus" style="width:14px;height:14px"></i>급간 추가</button>
+          <button class="btn btn-outline btn-sm" onclick="notReady()"><i data-lucide="minus" style="width:14px;height:14px"></i>급간 제거</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" oninput="markEdit('dz')">
+      <div class="sec-hd"><span class="sec-title">점수 산출 방법</span></div>
+      <p class="sec-desc">채점기준 배점 그대로 점수를 산출하거나 등급으로 환산할 수 있습니다.</p>
+      <div class="radio-line" style="margin-top:0;">
+        <span class="rad on" onclick="pickRadio(this)"><span class="ring"></span>채점기준 배점 그대로 적용</span>
+        <span class="rad" onclick="pickRadio(this)"><span class="ring"></span>점수 구간별 등급으로 환산</span>
+      </div>
+      <div class="score-tbl">
+        <div class="score-tbl-row head"><div class="score-cell head">영역 만점</div><div class="score-cell head">최소 점수</div></div>
+        <div class="score-tbl-row"><div class="score-cell"><input value="60"></div><div class="score-cell"><input value="20"></div></div>
+      </div>
+      <div class="miss-row">
+        <div class="miss-item"><label class="field-label">미제출</label><input class="miss-inp" value="0"></div>
+        <div class="miss-item"><label class="field-label">미응시</label><input class="miss-inp" value="0"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd"><span class="sec-title">과제물 업로드 방법</span></div>
+      <div class="up-cards">
+        <div class="up-card" onclick="pickUpload(this)">
+          <div class="up-card-radio"></div>
+          <p class="up-card-title">선생님 직접 일괄 업로드</p>
+          <p class="up-card-desc">학생 과제물을 PDF나 이미지 파일(JPG, PNG)로 업로드합니다.</p>
+          <span class="up-badge on"><i data-lucide="wand-sparkles" style="width:13px;height:13px"></i>AI 자동 채점 지원</span>
+        </div>
+        <div class="up-card on" onclick="pickUpload(this)">
+          <div class="up-card-radio"></div>
+          <p class="up-card-title">학생 직접 입력 또는 제출</p>
+          <p class="up-card-desc">학생이 클리포에서 과제를 직접 입력하거나 파일을 제출합니다.</p>
+          <span class="up-badge on"><i data-lucide="wand-sparkles" style="width:13px;height:13px"></i>AI 자동 채점 지원</span>
+        </div>
+        <div class="up-card" onclick="pickUpload(this)">
+          <div class="up-card-radio"></div>
+          <p class="up-card-title">과제물 없이 바로 채점</p>
+          <p class="up-card-desc">과제물을 업로드하지 않고 AI 채점을 진행합니다.</p>
+          <span class="up-badge off">AI 자동 채점 미지원</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-outline btn-lg" onclick="showToast('임시 저장되었습니다.')">임시 저장</button>
+      <button class="btn btn-primary btn-lg" onclick="notReady()"><i data-lucide="check" style="width:16px;height:16px"></i>설계 저장</button>
+    </div>
+
+    <footer class="site-footer">
+      <div class="sf-links"><a href="#" onclick="return false;">회사소개</a><a href="#" onclick="return false;">이용약관</a><a href="#" onclick="return false;">개인정보처리방침</a><a href="#" onclick="return false;">고객센터</a></div>
+      <div class="sf-copy">© 2026. Datadriven Inc. All rights reserved.</div>
+    </footer>
+  </div>
+</div>
+
+</div>
+
+<div id="toast" class="toast toast-info"><span id="toast-msg"></span><button class="toast-go" id="toast-go" style="display:none">바로 가기</button></div>
+
+<script>
+function $(id){ return document.getElementById(id); }
+function toggleNav(){ $('icon-sb').classList.toggle('expanded'); document.body.classList.toggle('nav-expanded'); }
+function showToast(msg, type, onGo){
+  var t = $('toast'), b = $('toast-go');
+  $('toast-msg').textContent = msg; t.className = 'toast toast-' + (type || 'info') + ' show';
+  b.style.display = onGo ? '' : 'none';
+  b.onclick = onGo ? function(){ t.classList.remove('show'); onGo(); } : null;
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove('show'); }, onGo ? 5000 : 2500);
+}
+// 이 목업에서 그리지 않은 화면은 들어가지 않고 막음
+function notReady(){ showToast('제공하지 않는 범위입니다.'); }
+function pickRadio(el){ var line = el.closest('.radio-line'); line.querySelectorAll('.rad').forEach(function(r){ r.classList.remove('on'); }); el.classList.add('on'); markEdit('dz'); }
+function pickUpload(el){ el.parentNode.querySelectorAll('.up-card').forEach(function(c){ c.classList.remove('on'); }); el.classList.add('on'); markEdit('dz'); }
+
+// ── 탭 밴드 (task_ocr_v3 #scoring 그대로) ──
+document.querySelectorAll('[data-tabs]').forEach(function(el){
+  var on = el.getAttribute('data-tabs');
+  el.innerHTML =
+      '<button class="sub-tab" onclick="notReady()">수업 홈</button>'
+    + '<button class="sub-tab' + (on === 'design' ? ' on' : '') + '" onclick="go(\'design\')">설계</button>'
+    + '<button class="sub-tab" onclick="notReady()">과제물 관리</button>'
+    + '<button class="sub-tab' + (on === 'scoring' ? ' on' : '') + '" onclick="go(\'scoring\')">채점</button>'
+    + '<button class="sub-tab" onclick="notReady()">리포트</button>'
+    + '<button class="sub-tab" onclick="notReady()">세부능력 및 특기사항 지원</button>'
+    + '<button class="sub-tab" onclick="notReady()">공동 평가</button>';
+});
+
+// ── 데이터: 기준 화면(task_ocr_v3) 1-2반 명단 그대로, 상태만 바꿈 ──
+var CLASS2 = [['10201','강민준'],['10202','오서영'],['10203','배찬혁'],['10204','류지아'],['10205','신동현'],['10206','황예은'],['10207','문태양'],['10208','전수빈'],['10209','고은찬'],['10210','차예원'],['10211','안세진'],['10212','진하늘'],['10213','송미래'],['10214','우건우']];
+var ABSENT = { '10213':1, '10214':1 };            // 미제출 → AI 채점 대상 아님
+var ORDER = CLASS2.filter(function(s){ return !ABSENT[s[0]]; }).map(function(s){ return s[0]; });  // 채점 대상 12명
+// 보류 학생과 이유 — 시스템이 아는 사실만 한 줄로 (한 반의 절반)
+var HOLD = { '10203':'답안을 읽지 못했어요', '10204':'답안을 읽지 못했어요', '10206':'답안을 읽지 못했어요', '10208':'채점 중 연결이 끊겼어요', '10210':'답안을 읽지 못했어요', '10212':'답안을 읽지 못했어요' };
+var COURSE = '국어', EVAL = '선생님 업로드 평가';
+function nameOf(id){ for (var i = 0; i < CLASS2.length; i++) if (CLASS2[i][0] === id) return CLASS2[i][1]; return id; }
+
+// phase: idle 채점 전 · run 진행 · confirm 정지 확인 · stopped 정지됨 · resumed 다시 시작 · hold 끝남(보류 있음)
+var phase = 'idle', doneN = 0, retried = {}, ticker = null, quiet = false;
+var TICK = 1400;
+function holdLeft(){ return ORDER.filter(function(id){ return HOLD[id] && retried[id] !== 'done'; }).length; }
+function stOf(id){
+  if (ABSENT[id]) return 'absent';
+  if (retried[id] === 'run') return 'run';
+  if (retried[id] === 'done') return 'done';
+  var i = ORDER.indexOf(id);
+  if (phase === 'idle') return 'idle';
+  if (i < doneN) return HOLD[id] ? 'hold' : 'done';
+  return phase === 'stopped' ? 'wait' : 'run';
+}
+function classHash(){ return { idle:'class-2', run:'run', confirm:'stop-confirm', stopped:'stopped', resumed:'resumed', hold:'hold' }[phase]; }
+function runHash(){ return phase === 'resumed' || resumedFlag ? 'resumed' : 'run'; }
+var resumedFlag = false;
+
+// ── 진행 ──
+function startTicker(){
+  stopTicker();
+  ticker = setInterval(function(){
+    doneN++;
+    if (doneN >= ORDER.length) { doneN = ORDER.length; stopTicker(); finishRun(); return; }
+    render();
+  }, TICK);
+}
+function stopTicker(){ if (ticker) { clearInterval(ticker); ticker = null; } }
+function finishRun(){
+  phase = 'hold'; resumedFlag = false;
+  var onClass = /^(class-2|run|stop-confirm|stopped|resumed)$/.test(curRoute());
+  if (onClass) { go('hold'); return; }
+  showToast('1-2반 AI 채점이 끝났어요. (학생 ' + holdLeft() + '명은 보류됐어요)', 'info', function(){ go('hold'); });
+  render();
+}
+function startRun(){ phase = 'run'; doneN = 0; retried = {}; resumedFlag = false; showToast('AI 채점을 시작했어요. 다른 화면으로 이동해도 괜찮아요.'); go('run'); }
+function askStop(){ go('stop-confirm'); }
+function cancelStop(){ phase = resumedFlag ? 'resumed' : 'run'; go(runHash()); }
+function doStop(){ phase = 'stopped'; go('stopped'); }
+function startResume(){ phase = 'resumed'; resumedFlag = true; showToast('남은 ' + (ORDER.length - doneN) + '명 AI 채점을 다시 시작했어요.'); go('resumed'); }
+function retryOne(id){
+  retried[id] = 'run'; render();
+  setTimeout(function(){
+    retried[id] = 'done';
+    showToast(id + ' ' + nameOf(id) + ' AI 채점이 끝났어요.');
+    setHash('hold-retry-' + id);
+    render();
+  }, 1600);
+}
+
+// ── 자동 저장 ──
+var drafts = {};               // 피드백: 학번 → { text(선생님 직접 피드백), afb:{ 'g0':근거, 'f0':피드백 … 고친 칸만 }, t }
+var saveAt = { dz:0, fb:0, afb:0 }, saveTm = {};   // fb = 선생님 직접 피드백, afb = AI 피드백 인라인 수정
+var FB_AI = '원소마다 얽힌 역사와 이야기에 흥미를 느낀 점을 책을 고른 이유로 잘 풀어냈어요. 핵심 내용을 요약할 때 사례를 한두 개 더 고르게 담으면 글이 더 탄탄해질 거예요.';
+var FB_ADD = ' 마지막 문단에서 자신의 생각을 한 문장 더 덧붙이면 비평의 관점이 더 또렷해질 거예요.';
+function agoText(t){ var s = (Date.now() - t) / 1000; return s < 60 ? '방금' : Math.floor(s / 60) + '분 전'; }
+function hhmm(t){ var d = new Date(t), h = d.getHours(), m = d.getMinutes(); return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + (m < 10 ? '0' : '') + m; }
+function paintInd(k){
+  var el = $(k + '-ind');
+  if (!saveAt[k]) { el.className = 'as-ind'; el.innerHTML = ''; return; }   // AI 피드백은 고치기 전엔 표시 없음
+  if (saveAt[k] === -1) { el.className = 'as-ind'; el.innerHTML = '<span class="ds-spinner"></span>저장 중'; return; }
+  el.className = 'as-ind saved'; el.innerHTML = '<i data-lucide="cloud-check"></i>자동 저장됨 · ' + agoText(saveAt[k]); lucide.createIcons();
+}
+function markEdit(k){
+  saveAt[k] = -1; paintInd(k);
+  clearTimeout(saveTm[k]);
+  saveTm[k] = setTimeout(function(){
+    saveAt[k] = Date.now();
+    if ((k === 'fb' || k === 'afb') && curStu) saveDraft(saveAt[k]);
+    paintInd(k);
+  }, 700);
+}
+function saveDraft(t){
+  var afb = {};
+  document.querySelectorAll('#pane-rubric .editable').forEach(function(el){ if (el.textContent !== el.dataset.original) afb[el.dataset.k] = el.textContent; });
+  drafts[curStu] = { text:$('fb-text').value, afb:afb, t:t };
+}
+setInterval(function(){ ['dz', 'fb', 'afb'].forEach(function(k){ if (saveAt[k] > 0) paintInd(k); }); }, 30000);
+function restoreBox(t, onOk){
+  return '<div class="ds-alert ds-alert--info restore"><span class="ds-alert__icon"><i data-lucide="info"></i></span>'
+    + '<div class="ds-alert__content"><div class="ds-alert__title">작성하던 내용을 불러왔어요</div>'
+    + '<div class="ds-alert__desc">화면이 닫히기 전 마지막으로 자동 저장된 내용이에요(오늘 ' + t + '). 이어서 쓰면 돼요.</div></div>'
+    + '<button class="ds-alert__action" onclick="' + onOk + '">확인</button></div>';
+}
+function openStudent(id){ go('feedback-' + id + (drafts[id] ? '-restore' : '')); }
+
+// ── 라우팅 (화면 · 단계마다 고유 해시) ──
+var curStu = null;
+function curRoute(){ return (location.hash || '#scoring').slice(1); }
+function go(r){ if (location.hash !== '#' + r) location.hash = r; else route(); }
+function setHash(r){ if (location.hash !== '#' + r) { quiet = true; location.hash = r; } }
+function route(){
+  if (quiet) { quiet = false; return; }
+  var r = curRoute(), m, screen = 'scoring';
+  stopTicker();
+  if (r === 'class-2') { screen = 'class'; phase = 'idle'; doneN = 0; retried = {}; resumedFlag = false; }
+  else if (r === 'run') { screen = 'class'; if (phase !== 'run' && phase !== 'confirm') { doneN = 3; retried = {}; resumedFlag = false; } phase = 'run'; startTicker(); }
+  else if (r === 'resumed') { screen = 'class'; if (phase !== 'resumed' && phase !== 'confirm') { doneN = 5; retried = {}; } phase = 'resumed'; resumedFlag = true; startTicker(); }
+  else if (r === 'stop-confirm') { screen = 'class'; if (phase !== 'run' && phase !== 'resumed' && phase !== 'confirm') { doneN = 5; retried = {}; resumedFlag = false; } phase = 'confirm'; }
+  else if (r === 'stopped') { screen = 'class'; if (phase !== 'confirm' && phase !== 'stopped') { doneN = 5; retried = {}; resumedFlag = false; } phase = 'stopped'; }
+  else if (r === 'hold') { screen = 'class'; phase = 'hold'; doneN = ORDER.length; retried = {}; resumedFlag = false; }
+  else if ((m = /^hold-retry-(\d{5})$/.exec(r)) && HOLD[m[1]]) { screen = 'class'; phase = 'hold'; doneN = ORDER.length; retried = {}; retried[m[1]] = 'done'; }
+  else if ((m = /^feedback-(\d{5})(-restore)?$/.exec(r)) && ORDER.indexOf(m[1]) > -1 && !HOLD[m[1]]) { screen = 'student'; openFeedback(m[1], !!m[2]); }
+  else if (r === 'design' || r === 'design-restore') { screen = 'design'; openDesign(r === 'design-restore'); }
+  else if (r !== 'scoring') { location.replace('#scoring'); return; }
+  // 학생 상세에 바로 들어오면 결과가 있어야 하므로 채점 끝난 상태로 맞춤
+  if (screen === 'student' && phase === 'idle') { phase = 'hold'; doneN = ORDER.length; }
+  // 진행 중이던 채점은 목록 · 설계 · 학생 화면에서도 계속 돈다
+  if (screen !== 'class' && (phase === 'run' || phase === 'resumed')) startTicker();
+  ['scoring', 'class', 'student', 'design'].forEach(function(k){ $('screen-' + k).classList.toggle('active', k === screen); });
+  document.body.classList.toggle('on-student', screen === 'student');   // 채점 상세는 기준 화면처럼 꽉 찬 고정 레이아웃
+  if (screen === 'student') renderStuBar();
+  window.scrollTo(0, 0);
+  render();
+  if (screen === 'student' && /-restore$/.test(r)) $('stu-restore').scrollIntoView({ block:'start' });
+}
+function openFeedback(id, restore){
+  curStu = id;
+  var d = drafts[id];
+  // 바로 복원 해시로 들어온 경우: 쓰다 나간 내용(마지막 문장 추가 + 1번 요소 피드백 한 줄 추가)을 저장본으로 둔다
+  if (restore && !d) d = drafts[id] = { text:FB_AI + FB_ADD, afb:{ f0:AFB_EL[0].f + ' 요약 첫 문장에 책의 핵심 개념을 먼저 쓰면 더 좋아요.' }, t:Date.now() - 4 * 60000 };
+  $('vfName').textContent = id + '_' + nameOf(id) + '.pdf';
+  $('fb-text').value = d ? d.text : FB_AI;
+  renderAfb(d ? d.afb : {});
+  renderRubric();
+  updateCharCount();
+  saveAt.fb = d ? d.t : Date.now();
+  saveAt.afb = d && Object.keys(d.afb || {}).length ? d.t : 0;
+  $('stu-restore').innerHTML = restore ? restoreBox(hhmm(d.t), "go('feedback-" + id + "')") : '';
+  paintInd('fb'); paintInd('afb');
+}
+
+// ── 학생 채점 상세 (scoring_secondary_v1_260708 동작 복제 — 데이터는 기준 화면 독후 활동 보고서 그대로) ──
+var RUBRIC = [
+  { n:'내용 이해와 요약', ai:8, g:'책을 고른 동기(원소에 얽힌 다양한 이야기)와 읽기 전 기대(화학에 대해 가져야 할 태도)가 분명히 제시됨. 요약에서는 주기율표의 탄생, 멘델레예프 이후의 원소 발견, 우라늄·플루토늄과 원자폭탄처럼 원소가 문명에 끼친 영향까지 큰 줄기를 잡고 ‘원소는 과학 지식에 그치지 않고 인간 문명에 큰 영향을 끼친다’는 핵심 개념을 문장으로 정리함. 다만 근거 사례가 원자폭탄 하나에 치우치고 ‘나타내고 있다’가 반복되어 요약의 폭이 한 단계 부족함.' },
+  { n:'생각의 변화와 진로 연계', ai:10, g:'읽기 전(외워야 하는 지식, 해만 끼치는 우라늄)과 읽은 후(역사적 이야기, 우연한 발견과 가설 입증, 납·우라늄으로 지구 나이 측정)의 인식 차이를 패터슨 사례 등 책 속 근거로 대비해 설명함. 화학공학과 진학 희망을 명시하고 원자폭탄 사례에서 윤리적 책임을, 바나듐·가돌리늄 사례에서 인간에게 이익이 되는 연구라는 진로 목표를 끌어냈으며, 모즐리 사례로 스스로 생각하는 태도까지 가치관과 연결함. 생각의 변화·진로·가치관 세 갈래 모두 근거가 구체적임.' },
+  { n:'후속 탐구 계획과 보고서 구성', ai:8, g:'책을 통한 깨달음을 한 문장으로 정리하고 후속 탐구 주제로 ‘사라진 스푼’인 갈륨과 반도체 활용을 분명히 제시함. 다섯 문항에 모두 답했고 문단 흐름도 논리적임. 다만 갈륨을 어떤 자료로 어떻게 알아볼지 탐구 방법이 없고, 문장부호 과다·오탈자(“이책”, “을을”, “추기율표” 등)·어색한 끊김이 여러 곳 있어 계획의 구체성과 형식 완성도가 부족함.' }
+];
+var AFB_EL = [
+  { g:RUBRIC[0].g, f:'고른 이유와 책의 핵심 개념을 잘 잡았어요. 요약에 사례를 한두 개 더 고르게 넣고 반복되는 표현을 줄이면 훨씬 단단해져요.' },
+  { g:RUBRIC[1].g, f:'읽기 전후의 생각 변화를 책 속 사례로 대비하고, 진로·가치관까지 구체적으로 이어 쓴 점이 인상적이에요.' },
+  { g:RUBRIC[2].g, f:'탐구 주제가 뚜렷하고 모든 문항을 충실히 채웠어요. 어떤 자료로 어떻게 알아볼지 계획을 덧붙이고 맞춤법·문장부호를 한 번 더 살펴보면 완성도가 올라가요.' }
+];
+var AFB_SUM = '『사라진 스푼』을 고른 이유부터 진로까지 다섯 문항을 모두 책 속 사례에 근거해 성실하게 썼어요. 읽기 전후의 생각 변화를 패터슨·우라늄 사례로 대비하고, 화학공학과 진로와 윤리적 책임까지 이어 쓴 점이 돋보여요. 다만 핵심 내용 요약은 사례가 원자폭탄 하나에 치우쳐 있고, 후속 탐구는 무엇을 어떻게 알아볼지 방법이 빠져 있어요.\n\n[잘한 점]\n- 읽기 전과 후의 생각 변화를 패터슨·우라늄 같은 책 속 사례로 구체적으로 설명함\n- 화학공학과라는 진로와 책의 내용을 윤리적 책임·기술 활용까지 연결함\n- 다섯 문항에 모두 답하고 문단 흐름이 논리적임\n\n[보완할 점]\n- 핵심 내용 요약에 사례를 한두 개 더 고르게 담고 반복 표현(\'나타내고 있다\')을 줄이기\n- 갈륨 탐구를 어떤 자료로 어떻게 할지 계획을 구체적으로 적기\n- 맞춤법·문장부호(“이책”, “을을”, “추기율표” 등)를 한 번 더 살펴보기';
+var scores = {};
+function esc(t){ return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function doneList(){ return ORDER.filter(function(id){ return stOf(id) === 'done'; }); }
+function renderStuBar(){
+  var s = stOf(curStu);
+  $('selectedStudent').innerHTML = curStu + ' ' + nameOf(curStu) + '<span class="st-status-done">(완료)</span>';
+  $('progressChip').textContent = CLASS2.length + '명 중 ' + doneList().length + '명 채점 완료';
+  $('studentDropdownList').innerHTML = CLASS2.map(function(c){
+    var st = stOf(c[0]), lab = { done:'완료', hold:'보류', absent:'미제출', wait:'대기', run:'채점 중', idle:'채점 전' }[st] || '';
+    return '<div class="sd-item' + (c[0] === curStu ? ' active' : '') + '" onclick="pickStu(\'' + c[0] + '\')"><span>' + c[0] + ' ' + c[1] + '</span>'
+      + '<span class="sd-status' + (st === 'done' ? ' done' : '') + '">' + lab + '</span></div>';
+  }).join('');
+}
+function toggleStuDd(e){ e.stopPropagation(); $('studentDropdownList').classList.toggle('show'); }
+document.addEventListener('click', function(){ var l = $('studentDropdownList'); if (l) l.classList.remove('show'); });
+function pickStu(id){ if (stOf(id) === 'done') openStudent(id); else notReady(); }
+function navStudent(dir){
+  var L = doneList(), i = L.indexOf(curStu) + dir;
+  if (i < 0 || i >= L.length) { showToast(dir > 0 ? '마지막 학생이에요.' : '첫 번째 학생이에요.'); return; }
+  openStudent(L[i]);
+}
+function saveAndNext(){
+  showToast('저장했어요.', 'success');
+  var L = doneList(), i = L.indexOf(curStu) + 1;
+  if (i < L.length) openStudent(L[i]);
+}
+function renderRubric(){
+  scores = {};
+  $('rubricBox').innerHTML = RUBRIC.map(function(r, i){
+    scores[i] = r.ai;
+    return '<div class="rubric-row"><span class="rubric-name">' + r.n + '</span><div class="score-btns" data-rubric="' + i + '">'
+      + [10, 8, 6].map(function(v){ return '<button class="score-btn' + (v === r.ai ? ' ai-suggest selected' : '') + '" onclick="selectScore(this,' + i + ',' + v + ')">' + v + '</button>'; }).join('')
+      + '</div><div class="rubric-ground">' + r.g + '</div></div>';
+  }).join('');
+  updateTotal();
+}
+function selectScore(btn, i, v){
+  btn.parentNode.querySelectorAll('.score-btn').forEach(function(b){ b.classList.remove('selected'); });
+  btn.classList.add('selected'); scores[i] = v; updateTotal();
+}
+function updateTotal(){
+  var k = Object.keys(scores);
+  $('totalScoreVal').textContent = (k.length ? k.reduce(function(a, x){ return a + scores[x]; }, 0) : '-') + ' / 30';
+}
+function applyAiScores(){ renderRubric(); showToast('AI 점수를 적용했어요.', 'success'); }
+function resetScores(){ document.querySelectorAll('#rubricBox .score-btn').forEach(function(b){ b.classList.remove('selected'); }); scores = {}; updateTotal(); showToast('점수를 초기화했어요.', 'success'); }
+function toggleGround(){ var on = $('btnGroundToggle').classList.toggle('on'); document.body.classList.toggle('vs-hide-ground', !on); }
+function selectStatus(el){ document.querySelectorAll('#screen-student .status-radios .radio-ring').forEach(function(r){ r.classList.remove('checked'); }); el.querySelector('.radio-ring').classList.add('checked'); }
+// AI 피드백 — 채점요소별 카드. 근거 · 피드백 칸을 클릭해서 바로 고치면 자동 저장(afb)
+function renderAfb(edited){
+  $('afbSum').textContent = AFB_SUM;
+  $('pane-rubric').innerHTML = RUBRIC.map(function(r, i){
+    function blk(cls, lbl, k, orig){
+      var cur = edited && edited[k] != null ? edited[k] : orig;
+      return '<div class="ec-block ec-block--' + cls + (cur !== orig ? ' dirty' : '') + '"><div class="ec-block-lbl">' + lbl + '</div>'
+        + '<div class="ec-block-content editable" contenteditable="true" data-k="' + k + '" data-original="' + esc(orig) + '">' + esc(cur) + '</div></div>';
+    }
+    return '<div class="eval-card ac-neutral" data-kind="element"><div class="ec-card-header readonly-header"><span class="ec-summary-wrap"><span class="ec-summary">' + r.n + '</span></span>'
+      + '<span class="ec-score-pill">' + r.ai + ' / 10</span></div><div class="ec-card-body">'
+      + blk('ground', '채점 근거', 'g' + i, AFB_EL[i].g) + blk('feedback', '피드백', 'f' + i, AFB_EL[i].f) + '</div></div>';
+  }).join('');
+  $('pane-rubric').querySelectorAll('.editable').forEach(function(el){
+    el.addEventListener('input', function(){ el.closest('.ec-block').classList.toggle('dirty', el.textContent !== el.dataset.original); markEdit('afb'); });
+  });
+}
+function switchAfbTab(t){
+  var doc = t !== 'rubric';
+  $('afbTabDoc').classList.toggle('on', doc); $('afbTabRubric').classList.toggle('on', !doc);
+  $('afbPaneDoc').style.display = doc ? '' : 'none'; $('afbPaneRubric').style.display = doc ? 'none' : '';
+}
+function setAfbMode(m){
+  var card = $('afbCard');
+  card.classList.toggle('mode-sum', m === 'sum'); card.classList.toggle('mode-el', m !== 'sum');
+  card.querySelectorAll('.afb-radio').forEach(function(r){ r.classList.toggle('on', r.dataset.mode === m); });
+}
+// 피드백 옮기기 — 잘한 점·보완할 점 초안을 선생님 직접 피드백 칸 아래에 붙인다 → 자동 저장
+function moveFeedbackToTeacher(){
+  var ta = $('fb-text');
+  ta.value = ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n\n' + AFB_SUM : AFB_SUM;
+  updateCharCount(); markEdit('fb');
+  showToast('선생님 직접 피드백에 옮겼어요. 자유롭게 고쳐 주세요.', 'success');
+}
+function updateCharCount(){ var t = $('fb-text').value; $('charCount').textContent = t.length + '자 / ' + new TextEncoder().encode(t).length + ' byte'; }
+function switchViewer(mode){
+  var txt = mode === 'text';
+  $('viewerText').style.display = txt ? 'flex' : 'none';
+  $('viewerPages').style.display = txt ? 'none' : 'flex';
+  $('viewerTopbar').style.display = txt ? 'none' : 'flex';
+  $('ve-tab-text').classList.toggle('on', txt); $('ve-tab-orig').classList.toggle('on', !txt);
+}
+function toggleSolveView(el){ document.body.classList.toggle('answers-only', !!el.checked); }
+function toggleHelpTip(btn, e){
+  e.stopPropagation();
+  var w = btn.closest('.help-tip'), open = w.classList.contains('open');
+  document.querySelectorAll('.help-tip.open').forEach(function(x){ x.classList.remove('open'); });
+  if (!open) w.classList.add('open');
+}
+document.addEventListener('click', function(e){ if (!e.target.closest('.help-tip')) document.querySelectorAll('.help-tip.open').forEach(function(x){ x.classList.remove('open'); }); });
+function openDesign(restore){
+  $('taskName').value = restore ? '임시저장 평가' : '';
+  saveAt.dz = Date.now();
+  $('dz-restore').innerHTML = restore ? restoreBox('오후 2:14', "go('design')") : '';
+  paintInd('dz');
+}
+window.addEventListener('hashchange', route);
+
+// ── 화면 그리기 ──
+function cellAi(id){
+  var s = stOf(id);
+  if (s === 'absent') return '<span class="muted">-</span>';
+  if (s === 'idle') return '<span class="muted">채점 전</span>';
+  if (s === 'run') return '<span class="run-st"><i data-lucide="loader-circle"></i>자동 채점 진행 중</span>';
+  if (s === 'done') return '<span class="done-st"><i data-lucide="circle-check"></i>AI 채점 완료</span>';
+  if (s === 'wait') return '<span class="ds-badge ds-badge--gray ds-badge--md">대기</span>';
+  return '<span class="ai-cell"><span class="ds-badge ds-badge--orange ds-badge--md">보류</span><span class="hold-why">' + HOLD[id] + '</span></span>';
+}
+function cellDetail(id){
+  var s = stOf(id);
+  if (s === 'done') return '<button class="link-btn" onclick="openStudent(\'' + id + '\')">보기<i data-lucide="chevron-right" style="width:15px;height:15px"></i></button>';
+  if (s === 'hold') return '<button class="pill-btn pill-btn-soft" onclick="retryOne(\'' + id + '\')"><i data-lucide="rotate-cw"></i>다시 채점</button>';
+  return '<span class="muted">-</span>';
+}
+function progHtml(){
+  var pct = Math.round(doneN / ORDER.length * 100);
+  return '<div class="ds-progress ds-progress--subtle" style="--ds-pg:' + pct + '%"><span class="ds-progress__track"></span><span class="ds-progress__value">' + doneN + '/' + ORDER.length + '명</span></div>';
+}
+function renderClass(){
+  var act = '', note = '', left = ORDER.length - doneN, scored = doneN;
+  if (phase === 'idle') act = '<button class="pill-btn pill-btn-primary" onclick="startRun()"><i data-lucide="sparkles"></i>AI 채점</button>';
+  else if (phase === 'run' || phase === 'resumed') act = progHtml() + '<button class="ds-btn ds-btn--outline-gray ds-btn--sm" onclick="askStop()"><i data-lucide="square" style="width:16px;height:16px"></i>정지</button>';
+  else if (phase === 'confirm') {
+    act = progHtml();
+    note = '<div class="stop-ask"><div><p class="stop-ask-t">AI 채점을 멈출까요?</p>'
+      + '<p class="stop-ask-d">채점된 ' + scored + '명 결과는 그대로 남아요. 남은 ' + left + '명은 크레딧이 차감되지 않고 기다려요.</p></div>'
+      + '<div class="stop-ask-act"><button class="ds-btn ds-btn--outline-gray ds-btn--sm" onclick="cancelStop()">취소</button><button class="ds-btn ds-btn--solid ds-btn--sm" onclick="doStop()">정지</button></div></div>';
+  }
+  else if (phase === 'stopped') {
+    act = progHtml() + '<button class="ds-btn ds-btn--solid ds-btn--sm" onclick="startResume()"><i data-lucide="play" style="width:16px;height:16px"></i>다시 시작</button>';
+    note = '<div class="ds-alert ds-alert--neutral card-alert"><span class="ds-alert__icon"><i data-lucide="circle-pause"></i></span><div class="ds-alert__content">'
+      + '<div class="ds-alert__title">AI 채점을 멈췄어요</div>'
+      + '<div class="ds-alert__desc">채점된 ' + scored + '명 결과는 지금 볼 수 있어요. 남은 ' + left + '명은 크레딧 차감 없이 기다리다가, 다시 시작하면 이어서 채점돼요.</div></div></div>';
+  }
+  else if (phase === 'hold') {
+    var n = holdLeft();
+    if (n) note = '<div class="ds-alert ds-alert--warning card-alert"><span class="ds-alert__icon"><i data-lucide="circle-alert"></i></span><div class="ds-alert__content">'
+      + '<div class="ds-alert__title">AI 채점 보류 ' + n + '명</div>'
+      + '<div class="ds-alert__desc">학생마다 보류된 이유를 보고, 그 학생만 다시 채점할 수 있어요. 나머지 학생 결과는 바로 볼 수 있어요.</div></div></div>';
+  }
+  $('class-act').innerHTML = act;
+  $('class-note').innerHTML = note;
+  $('tb-class').innerHTML = CLASS2.map(function(s){
+    var id = s[0];
+    return '<tr' + (stOf(id) === 'hold' ? ' class="is-hold"' : '') + '><td>' + id + '</td><td>' + s[1] + '</td><td>'
+      + (ABSENT[id] ? '<span class="ds-badge ds-badge--gray">미제출</span>' : '제출') + '</td><td>' + cellAi(id) + '</td><td>' + cellDetail(id) + '</td></tr>';
+  }).join('');
+}
+function renderList(){
+  var ai, res;
+  if (phase === 'idle') ai = '<button class="pill-btn pill-btn-primary" onclick="startRun()"><i data-lucide="wand-sparkles"></i>AI 채점 실행</button>';
+  else if (phase === 'run' || phase === 'resumed' || phase === 'confirm') ai = '<span class="run-st"><i data-lucide="loader-circle"></i>진행 중 ' + doneN + '/' + ORDER.length + '</span>';
+  else if (phase === 'stopped') ai = '<span class="ai-cell"><button class="pill-btn pill-btn-primary" onclick="startResume()"><i data-lucide="play"></i>다시 시작</button><span class="hold-why">대기 ' + (ORDER.length - doneN) + '명</span></span>';
+  else { var n = holdLeft(); ai = '<span class="ai-cell"><button class="pill-btn pill-btn-mid" onclick="notReady()"><i data-lucide="wand-sparkles"></i>재실행</button>' + (n ? '<button class="link-btn warn" onclick="go(\'hold\')">보류 ' + n + '명</button>' : '') + '</span>'; }
+  res = '<button class="pill-btn pill-btn-soft"' + (doneN ? ' onclick="go(classHash())"' : ' disabled') + '><i data-lucide="bar-chart-3"></i>결과 확인</button>';
+  $('c2-ai').innerHTML = ai; $('c2-res').innerHTML = res;
+}
+// ── 상단 AI 작업 안내 (ai_job_status_v3 복제) ──
+var popOpen = false;
+function togglePop(e){ e.stopPropagation(); popOpen = !popOpen; renderStatus(); lucide.createIcons(); }
+document.addEventListener('click', function(e){ if (popOpen && !$('ai-st').contains(e.target)) { popOpen = false; renderStatus(); lucide.createIcons(); } });
+function renderStatus(){
+  var el = $('ai-st');
+  if (phase === 'idle') { el.classList.remove('show'); el.innerHTML = ''; popOpen = false; return; }
+  el.classList.add('show');
+  var label, cls = '', row;
+  if (phase === 'run' || phase === 'resumed' || phase === 'confirm') {
+    label = '<i data-lucide="loader-circle" class="ic-spin"></i>AI 작업 1개 진행 중이에요';
+    row = '<span class="ai-row-st run"><i data-lucide="loader-circle" class="ic-spin"></i>진행 중 ' + doneN + '/' + ORDER.length + '</span>';
+  } else if (phase === 'stopped') {
+    cls = ' done'; label = '<i data-lucide="circle-pause" class="ic-pause"></i>AI 작업 1개를 멈췄어요.<span class="ai-st-sub">(대기 ' + (ORDER.length - doneN) + '명)</span>';
+    row = '<span class="ai-row-st pause">정지 · 대기 ' + (ORDER.length - doneN) + '명</span><button class="ai-go" onclick="go(\'stopped\')">바로 가기</button>';
+  } else {
+    var n = holdLeft();
+    cls = ' done';
+    label = n ? '<i data-lucide="circle-alert" class="ic-warn"></i>AI 작업 1개가 끝났어요.<span class="ai-st-sub">(학생 ' + n + '명 보류)</span>'
+              : '<i data-lucide="circle-check" class="ic-warn" style="color:#1ab864"></i>AI 작업 1개가 끝났어요.';
+    row = '<span class="ai-row-st warn">' + (n ? '완료 · 학생 ' + n + '명 보류' : '완료') + '</span><button class="ai-go" onclick="go(classHash())">바로 가기</button>';
+  }
+  el.innerHTML = '<button class="ai-st-btn' + cls + '" onclick="togglePop(event)" aria-expanded="' + popOpen + '">' + label + '<i data-lucide="' + (popOpen ? 'chevron-up' : 'chevron-down') + '" class="ic-chev"></i></button>'
+    + '<div class="ai-pop' + (popOpen ? ' open' : '') + '" onclick="event.stopPropagation()"><p class="ai-grp">AI 채점 · ' + COURSE + ' › ' + EVAL + '</p>'
+    + '<div class="ai-row"><span class="ai-row-t">1-2반 전체</span>' + row + '</div></div>';
+}
+function render(){ renderList(); renderClass(); renderStatus(); lucide.createIcons(); }
+
+route();
+</script>
+
+<!-- 목업 알약 (사용자 요청 12/7) — marketing_consent_v1_261130 #mkPill 복제, 데이터만 바꿈 -->
+<style>
+#mkPill{ position:fixed; right:24px; bottom:24px; z-index:5000; font-family:'Pretendard GOV',sans-serif; }
+#mkPill .mk-btn{ display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 14px 0 16px; border-radius:100px; background:#222736; color:#fff; border:none; font-size:13px; font-weight:800; letter-spacing:.06em; cursor:move; box-shadow:0 8px 24px rgba(0,0,0,.3); }
+#mkPill .mk-btn .dot{ width:7px; height:7px; border-radius:50%; background:#ffd479; }
+#mkPill .mk-btn .cur{ font-weight:600; letter-spacing:0; color:#c9cce0; font-size:13px; }
+#mkPill .mk-btn svg{ width:16px; height:16px; cursor:pointer; }
+#mkPill .mk-pan{ position:absolute; right:0; bottom:48px; display:none; width:520px; background:#222736; color:#c9cce0; border-radius:14px; padding:10px; box-shadow:0 12px 34px rgba(0,0,0,.38); }
+#mkPill.open .mk-pan{ display:flex; gap:8px; }
+#mkPill .mk-g{ width:190px; flex-shrink:0; display:flex; flex-direction:column; gap:2px; border-right:1px solid #343a4d; padding-right:8px; }
+#mkPill .mk-c{ flex:1; display:flex; flex-direction:column; gap:2px; }
+#mkPill button.it{ text-align:left; background:none; border:none; color:#c9cce0; font-size:14px; font-family:inherit; padding:9px 10px; border-radius:8px; cursor:pointer; line-height:1.35; }
+#mkPill button.it:hover{ background:#2e3447; }
+#mkPill button.it.on{ background:#416bff; color:#fff; }
+#mkPill button.it small{ display:block; font-size:12px; color:#8a8fb0; margin-top:2px; }
+#mkPill button.it.on small{ color:#dbe4ff; }
+#mkPill .mk-pan{ width:720px; }
+#mkPill.open .mk-pan{ flex-wrap:wrap; }
+#mkPill .mk-files{ width:100%; display:flex; flex-wrap:wrap; gap:4px; padding:2px 0 10px; margin-bottom:2px; border-bottom:1px solid #343a4d; }
+#mkPill .mk-files a{ font-size:13px; font-weight:600; color:#c9cce0; text-decoration:none; padding:6px 10px; border-radius:100px; background:#2e3447; white-space:nowrap; }
+#mkPill .mk-files a:hover{ background:#3a4158; }
+#mkPill .mk-files a.on{ background:#ffd479; color:#222736; }
+</style>
+<div id="mkPill">
+  <div class="mk-pan" onclick="event.stopPropagation()"><div class="mk-files"><a href="rubric_design_v1_261207.html#design">1 채점기준 설계</a><a href="scoring_accuracy_v1_261207.html#criteria">2 채점 정확도</a><a href="result_review_v1_261207.html#col-c3">3 결과 검토 · 수정</a><a href="student_access_v1_261207.html#t-collect">4 학생 이용 편의</a><a href="export_print_v1_261207.html#scoring">5 내보내기 · 출력</a><a href="stability_v1_261207.html#scoring" class="on">6 안정성</a></div><div class="mk-g" id="mkG"></div><div class="mk-c" id="mkC"></div></div>
+  <button class="mk-btn" id="mkBtn"><span class="dot"></span>MOCKUP <span class="cur" id="mkCur"></span><i data-lucide="chevron-up"></i></button>
+</div>
+<script>
+(function(){
+  var MK = [
+    { t:'6-1 채점 보류', items:[['hold','보류 학생 확인','이유 한 줄 · 다시 채점'], ['hold-retry-10203','한 학생만 다시 채점','배찬혁 완료 · 보류 5명']] },
+    { t:'6-2 채점 중 정지', items:[['scoring','채점 목록','1-2반 AI 채점 실행'], ['class-2','채점 전','학급 채점 현황'], ['run','채점 진행 중','진행 막대 · 정지'], ['stop-confirm','정지 확인',''], ['stopped','정지됨','남은 학생 대기'], ['resumed','다시 시작','남은 학생만 이어서']] },
+    { t:'6-3 자동 저장', items:[['design','평가 설계','자동 저장됨 · 방금'], ['design-restore','평가 설계 복원','다시 들어오면 복원 안내'], ['feedback-10201','피드백 작성','자동 저장됨 · 방금'], ['feedback-10201-restore','피드백 복원','다시 들어오면 복원 안내']] }
+  ];
+  var G = 0, el = document.getElementById('mkPill');
+  function gOf(h){ for (var i = 0; i < MK.length; i++) if (MK[i].items.some(function(it){ return it[0] === h; })) return i; return -1; }
+  function draw(){
+    var h = location.hash.slice(1) || 'scoring', cg = gOf(h);
+    document.getElementById('mkG').innerHTML = MK.map(function(g, i){ return '<button class="it' + (i === G ? ' on' : '') + '" data-g="' + i + '">' + g.t + '</button>'; }).join('');
+    document.getElementById('mkC').innerHTML = MK[G].items.map(function(it){ return '<button class="it' + (it[0] === h ? ' on' : '') + '" data-h="' + it[0] + '">' + it[1] + (it[2] ? '<small>' + it[2] + '</small>' : '') + '</button>'; }).join('');
+    var cur = cg > -1 ? MK[cg].t.split(' ')[0] + ' ' + MK[cg].items.filter(function(it){ return it[0] === h; })[0][1] : '';
+    document.getElementById('mkCur').textContent = cur;
+  }
+  document.getElementById('mkG').addEventListener('click', function(e){ var b = e.target.closest('[data-g]'); if (b) { G = +b.dataset.g; draw(); } });
+  document.getElementById('mkC').addEventListener('click', function(e){ var b = e.target.closest('[data-h]'); if (b) location.hash = b.dataset.h; });
+  /* 끌어서 옮기기 · 짧게 누르면 열고 닫기 */
+  var btn = document.getElementById('mkBtn'), sx, sy, moved = false, ox, oy;
+  btn.addEventListener('mousedown', function(e){ sx = e.clientX; sy = e.clientY; moved = false; var r = el.getBoundingClientRect(); ox = window.innerWidth - r.right; oy = window.innerHeight - r.bottom;
+    function mv(ev){ var dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; el.style.right = Math.max(0, ox - dx) + 'px'; el.style.bottom = Math.max(0, oy - dy) + 'px'; }
+    function up(){ document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); }
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up); });
+  btn.addEventListener('click', function(e){ e.stopPropagation(); if (moved) return; var g = gOf(location.hash.slice(1) || 'scoring'); if (g > -1) G = g; el.classList.toggle('open'); draw(); });
+  document.addEventListener('click', function(){ el.classList.remove('open'); });
+  window.addEventListener('hashchange', function(){ var g = gOf(location.hash.slice(1) || 'scoring'); if (g > -1) G = g; draw(); });
+  draw(); lucide.createIcons();
+})();
+</script>
+</body>
+</html>
