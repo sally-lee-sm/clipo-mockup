@@ -197,7 +197,7 @@
     .rl-card.green{ background:#c9eedb; }
     .rl-card.blue{ background:#dce8ff; }
     .rl-card.orange{ background:#ffedd5; }
-    .rl-t{ font-size:15px; font-weight:700; color:#18181b; line-height:1.5; margin:0 0 8px; max-width:200px; }
+    .rl-t{ font-size:15px; font-weight:700; color:#18181b; line-height:1.5; margin:0 0 8px; max-width:206px; }
     .rl-t em{ font-style:normal; color:#2f54d8; }
     .rl-l{ font-size:13px; font-weight:600; color:#3b3f4c; display:inline-flex; align-items:center; gap:2px; }
     .rl-art{ position:absolute; right:16px; top:50%; transform:translateY(-50%); width:56px; height:56px; border-radius:14px; display:inline-flex; align-items:center; justify-content:center; background:rgba(255,255,255,.55); }
@@ -336,6 +336,8 @@
     .mc-ic{ width:48px; height:48px; border-radius:50%; background:#416bff; box-shadow:0 0 0 6px #e9f2ff; display:inline-flex; align-items:center; justify-content:center; color:#fff; margin-bottom:20px; }
     .mc-ic svg{ width:22px; height:22px; }
     .mc-t{ font-size:20px; font-weight:700; color:#18181b; margin:0 0 18px; line-height:1.4; }
+    .mc-t-main{ margin-bottom:8px; }
+    .mc-sub{ font-size:15px; color:#52525b; line-height:1.55; margin:0 0 18px; }
     .mc-gift{ display:inline-flex; align-items:center; gap:14px; padding:12px 20px; border-radius:8px; background:#eef4ff; border:1px solid #ccdfff; text-align:left; margin-bottom:16px; }
     .mc-gift svg{ width:34px; height:34px; color:#5b82ff; }
     .mc-gift-l{ font-size:13px; color:#3b3f4c; margin:0; }
@@ -479,7 +481,7 @@
           <span class="rl-art" style="color:#1a8a55"><i data-lucide="presentation"></i></span>
         </div>
         <div class="rl-card blue" data-k="consent" onclick="openConsent()">
-          <p class="rl-t">클리포 새 소식 받고 <em>이벤트 크레딧 100개</em> 받아 가세요</p>
+          <p class="rl-t"><em>AI 크레딧 100개</em> 더 받고, 클리포의 새 소식도 만나 보세요!</p>
           <span class="rl-l" id="rlLink">동의하고 받기 <i data-lucide="chevron-right" style="width:13px;height:13px"></i></span>
           <span class="rl-art" style="color:#416bff"><i data-lucide="mail"></i></span>
         </div>
@@ -597,7 +599,7 @@
         </div>
         <div class="pl-line consent" id="planLine" onclick="openConsent()">
           <span class="pl-line-ic"><i data-lucide="mail"></i></span>
-          <div><p class="pl-line-t">새 소식 받고 <em>이벤트 크레딧 100개</em></p><p class="pl-line-d">마케팅 정보 수신에 동의하면 드려요</p></div>
+          <div><p class="pl-line-t"><em>AI 크레딧 100개</em> 더 받고, 클리포의 새 소식도 만나 보세요!</p><p class="pl-line-d">새로운 기능 업데이트부터 선생님을 위한 AI 활용 팁까지, 유용한 소식을 메일로 전해 드려요.</p></div>
           <i data-lucide="chevron-right" style="color:#52525b"></i>
         </div>
         <p style="margin:-6px 2px 0;font-size:13px;color:#71717a;display:flex;gap:6px;align-items:flex-start"><span class="ds-badge ds-badge--gray">안</span>12월에 배포되면 MGM 줄과 함께 보여요. 함께 둬도 되는지 개발팀 논의(5절 5번)</p>
@@ -1016,7 +1018,8 @@ document.querySelectorAll('.cf-bg').forEach(function(o){ o.addEventListener('cli
 <div class="mc-bg" id="mcConsent">
   <div class="mc" role="dialog" aria-label="마케팅 수신 동의">
     <span class="mc-ic"><i data-lucide="mail"></i></span>
-    <p class="mc-t">클리포 새 소식 받고 크레딧 받아 가세요</p>
+    <p class="mc-t mc-t-main">AI 크레딧 100개 더 받고,<br>클리포의 새 소식도 만나 보세요!</p>
+    <p class="mc-sub">새로운 기능 업데이트부터 선생님을 위한 AI 활용 팁까지, 유용한 소식을 메일로 전해 드려요.</p>
     <div class="mc-gift"><i data-lucide="gift"></i><div><p class="mc-gift-l">이벤트 크레딧</p><p class="mc-gift-n">+100개</p></div></div>
     <p class="mc-d" id="mcDesc">크레딧은 받은 날부터 6개월 동안 쓸 수 있어요.</p>
     <ul class="mc-info">
