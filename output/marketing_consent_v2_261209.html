@@ -336,6 +336,9 @@
     .mc-ic{ width:48px; height:48px; border-radius:50%; background:#416bff; box-shadow:0 0 0 6px #e9f2ff; display:inline-flex; align-items:center; justify-content:center; color:#fff; margin-bottom:20px; }
     .mc-ic svg{ width:22px; height:22px; }
     .mc-t{ font-size:20px; font-weight:700; color:#18181b; margin:0 0 18px; line-height:1.4; }
+    .ev-badge{ display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:100px; background:#ff6b35; color:#fff; font-size:12px; font-weight:800; letter-spacing:.06em; margin-bottom:8px; }
+    .mc-once{ font-size:13px; color:#52525b; margin:12px 0 0; display:inline-flex; align-items:center; gap:4px; }
+    .mc-once svg{ width:14px; height:14px; color:#ff6b35; }
     .mc-t-main{ margin-bottom:8px; }
     .mc-sub{ font-size:15px; color:#52525b; line-height:1.55; margin:0 0 18px; }
     .mc-gift{ display:inline-flex; align-items:center; gap:14px; padding:12px 20px; border-radius:8px; background:#eef4ff; border:1px solid #ccdfff; text-align:left; margin-bottom:16px; }
@@ -481,6 +484,7 @@
           <span class="rl-art" style="color:#1a8a55"><i data-lucide="presentation"></i></span>
         </div>
         <div class="rl-card blue" data-k="consent" onclick="openConsent()">
+          <span class="ev-badge">EVENT</span>
           <p class="rl-t"><em>AI 크레딧 100개</em> 더 받고, 클리포의 새 소식도 만나 보세요!</p>
           <span class="rl-l" id="rlLink">동의하고 받기 <i data-lucide="chevron-right" style="width:13px;height:13px"></i></span>
           <span class="rl-art" style="color:#416bff"><i data-lucide="mail"></i></span>
@@ -599,7 +603,7 @@
         </div>
         <div class="pl-line consent" id="planLine" onclick="openConsent()">
           <span class="pl-line-ic"><i data-lucide="mail"></i></span>
-          <div><p class="pl-line-t"><em>AI 크레딧 100개</em> 더 받고, 클리포의 새 소식도 만나 보세요!</p><p class="pl-line-d">새로운 기능 업데이트부터 선생님을 위한 AI 활용 팁까지, 유용한 소식을 메일로 전해 드려요.</p></div>
+          <div><span class="ev-badge">EVENT</span><p class="pl-line-t"><em>AI 크레딧 100개</em> 더 받고, 클리포의 새 소식도 만나 보세요!</p><p class="pl-line-d">새로운 기능 업데이트부터 선생님을 위한 AI 활용 팁까지, 유용한 소식을 메일로 전해 드려요.</p></div>
           <i data-lucide="chevron-right" style="color:#52525b"></i>
         </div>
         <p style="margin:-6px 2px 0;font-size:13px;color:#71717a;display:flex;gap:6px;align-items:flex-start"><span class="ds-badge ds-badge--gray">안</span>12월에 배포되면 MGM 줄과 함께 보여요. 함께 둬도 되는지 개발팀 논의(5절 5번)</p>
@@ -1018,6 +1022,7 @@ document.querySelectorAll('.cf-bg').forEach(function(o){ o.addEventListener('cli
 <div class="mc-bg" id="mcConsent">
   <div class="mc" role="dialog" aria-label="마케팅 수신 동의">
     <span class="mc-ic"><i data-lucide="mail"></i></span>
+    <span class="ev-badge">EVENT</span>
     <p class="mc-t mc-t-main">AI 크레딧 100개 더 받고,<br>클리포의 새 소식도 만나 보세요!</p>
     <p class="mc-sub">새로운 기능 업데이트부터 선생님을 위한 AI 활용 팁까지, 유용한 소식을 메일로 전해 드려요.</p>
     <div class="mc-gift"><i data-lucide="gift"></i><div><p class="mc-gift-l">이벤트 크레딧</p><p class="mc-gift-n">+100개</p></div></div>
@@ -1031,6 +1036,7 @@ document.querySelectorAll('.cf-bg').forEach(function(o){ o.addEventListener('cli
       <button class="mc-btn solid" id="mcAgree" onclick="agree()">동의하고 크레딧 받기</button>
       <button class="mc-btn line" onclick="closeConsent()">닫기</button>
     </div>
+    <p class="mc-once"><i data-lucide="gift"></i>계정당 한 번만 드리는 선물이에요</p>
   </div>
 </div>
 
