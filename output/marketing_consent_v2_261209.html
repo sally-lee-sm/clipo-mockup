@@ -194,6 +194,8 @@
     .rl-card.blue .rl-art{ top:auto; bottom:14px; transform:none; width:40px; height:40px; border-radius:10px; }
     .rl-card.blue .rl-art svg{ width:22px; height:22px; }
     .rl-t em{ font-style:normal; color:#2f54d8; }
+    .rl-s{ font-size:13px; color:#3b3f4c; line-height:1.5; margin:-2px 0 10px; }
+    .rl-s em, .mc-sub em, .pl-line-d em{ font-style:normal; font-weight:700; color:#2f54d8; }
     .rl-l{ font-size:13px; font-weight:600; color:#3b3f4c; display:inline-flex; align-items:center; gap:2px; }
     .rl-art{ position:absolute; right:16px; top:50%; transform:translateY(-50%); width:56px; height:56px; border-radius:14px; display:inline-flex; align-items:center; justify-content:center; background:rgba(255,255,255,.55); }
     .rl-art svg{ width:30px; height:30px; }
@@ -478,7 +480,8 @@
         </div>
         <div class="rl-card blue" data-k="consent" onclick="openConsent()">
           <span class="ev-badge">EVENT</span>
-          <p class="rl-t"><em>AI 크레딧 100개</em> 더 받고,<br>클리포의 새 소식도 만나 보세요!</p>
+          <p class="rl-t">채점 시간 줄여주는 클리포 소식,<br>메일로 받아보세요</p>
+          <p class="rl-s">지금 수신 동의하면 <em>AI 크레딧 100개</em>를 드려요<br>(학생 약 100명 채점분)</p>
           <span class="rl-l" id="rlLink">크레딧 받기 <i data-lucide="chevron-right" style="width:13px;height:13px"></i></span>
           <span class="rl-art" style="color:#416bff"><i data-lucide="mail"></i></span>
         </div>
@@ -597,7 +600,7 @@
         </div>
         <div class="pl-line consent" id="planLine" onclick="openConsent()">
           <span class="pl-line-ic"><i data-lucide="mail"></i></span>
-          <div><span class="ev-badge">EVENT</span><p class="pl-line-t"><em>AI 크레딧 100개</em> 더 받고,<br>클리포의 새 소식도 만나 보세요!</p><p class="pl-line-d">새로운 기능 업데이트부터<br>선생님을 위한 AI 활용 팁까지,<br>유용한 소식을 메일로 전해 드려요.</p></div>
+          <div><span class="ev-badge">EVENT</span><p class="pl-line-t">채점 시간 줄여주는 클리포 소식,<br>메일로 받아보세요</p><p class="pl-line-d">지금 수신 동의하면 <em>AI 크레딧 100개</em>를 드려요<br>(학생 약 100명 채점분)</p></div>
           <i data-lucide="chevron-right" style="color:#52525b"></i>
         </div>
       </div>
@@ -1016,8 +1019,8 @@ document.querySelectorAll('.cf-bg').forEach(function(o){ o.addEventListener('cli
   <div class="mc" role="dialog" aria-label="마케팅 수신 동의">
     <span class="mc-ic"><i data-lucide="mail"></i></span>
     <span class="ev-badge">EVENT</span>
-    <p class="mc-t mc-t-main">AI 크레딧 100개 더 받고,<br>클리포의 새 소식도 만나 보세요!</p>
-    <p class="mc-sub">새로운 기능 업데이트부터 선생님을 위한 AI 활용 팁까지,<br>유용한 소식을 메일로 전해 드려요.</p>
+    <p class="mc-t mc-t-main">채점 시간 줄여주는 클리포 소식,<br>메일로 받아보세요</p>
+    <p class="mc-sub">지금 수신 동의하면 <em>AI 크레딧 100개</em>를 드려요<br>(학생 약 100명 채점분)</p>
     <div class="mc-gift"><i data-lucide="gift"></i><div><p class="mc-gift-l">이벤트 크레딧</p><p class="mc-gift-n">+100개</p></div></div>
     <p class="mc-d" id="mcDesc">크레딧은 받은 날부터 6개월 동안 쓸 수 있어요.</p>
     <ul class="mc-info">
