@@ -1,29 +1,22 @@
 <!DOCTYPE html>
 <!--
-  C-2612 마케팅 수신 동의 프로모션 — PRD 3절 「노출 경로별 동의 방법」 v1 (2026-11-30)
-  기준 화면: 레퍼런스화면/home_v1_260612.html 통째 복제(헤더 · NB · 홈 본문 · 레일 · 기존 모달 그대로).
-    내 정보 = rep_teacher_succession_v1_260731.html 씬 7 「내 정보」 카드 모양.
-    이용권 관리 · 홈 상단 이용권 배너 · 크레딧 지급 모달 모양 = 실서버 캡처(11/30 사용자 제공)를 보고 맞춤.
-  동의 모달 문구 = PRD 3절 모달 구성 그림 그대로. 배너 · 메일 문구는 예시(PRD: 세부 기획에서 정함).
-  오늘 = 2026. 12. 1.(PRD 그림의 동의일), 만료 = 2027. 6. 1. 수신 이메일 abc@school.kr = PRD 그림 예시.
-  크레딧 숫자(데일리 750 · 온보딩 50 · 합계 800)와 이용권 카드 = 이용권 관리 캡처 값. 학교 · 이름은 기준 화면(경기도테스트중학교 · 최대표).
-
+  C-2612 메일 수신 동의 유도 — PRD V0.3(2026-12-10) 반영. 파일 이름은 V0.2 때 그대로(PRD 링크 유지).
+  기준 화면: home_v1_260612 통째 복제 · 내 정보 = rep_teacher_succession 씬 7 · 이용권 관리 = 실서버 캡처 + MGM 피그마.
+    롤링 카드 · MGM 배너 = MGM 하반기 Design 피그마 · 회원가입 = 기획 피그마 B1 약관 동의.
   케이스 → 해시
-  ① 홈 상단 배너      #home-banner (배너가 동의 안내 차례) → #home-banner-consent → #home-banner-done
-  ② 홈 진입 모달      #home-enter (홈에 들어오자마자 동의 모달) → #home-enter-done
-  ③ 내 정보 메일 수신  #me (토글 옆 혜택 안내) → 토글 켜기 → #me-done → #me-after
-  ④ 이용권 관리       #plan (같은 안내 배너) → #plan-consent → #plan-done → #plan-after (추가 크레딧에 이벤트 크레딧)
-  ⑤ 메일             메일 본문은 스티비에서 작성(목업에서 뺌). 메일 배너로 클리포가 열린 뒤만 → #mail-consent → #mail-done
-  받은 뒤 홈           #home-after (동의 안내 배너 빠짐)
-  [다음에] = 모달만 닫힘(홈 · 메일 → #home-banner, 이용권 관리 → #plan). 숨김 기간은 세부 기획.
-  목업 알약(오른쪽 아래 MOCKUP) = 사용자 요청(11/30)으로 ①~④ 케이스를 바로 고르게 함. 화면 안 버튼으로 움직여도 지금 케이스를 따라감.
+  ① 홈 우측 롤링 카드  #home-rail → #home-rail-consent → #home-rail-done → #home-after
+  ② 이용권 관리        #plan → #plan-consent → #plan-done → #plan-after
+  ③ 내 정보 메일 수신  #me → 토글 켜기 → #me-done → #me-after
+  ④ 회원가입           #signup · #signup-all (가입 완료 뒤 별도 안내 없음)
+  ⑤ 미인증 회원        #nv-home → #nv-consent → #nv-done → #nv-after (V0.3: 인증 여부 무관, 같은 흐름으로 바로 지급)
+  사전 고지 「동의를 철회하실 경우 지급 크레딧이 회수될 수 있습니다.」 = 동의 모달 · 내 정보 · 회원가입 동의 항목.
 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="../clipo/레퍼런스화면/clipo_favicon.png">
-  <title>V0.2 · 마케팅 수신 동의 — 노출 경로별 (CLIPO)</title>
+  <title>V0.3 · 메일 수신 동의 유도 — 노출 경로별 (CLIPO)</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
   <link rel="stylesheet" href="../clipo/ds/clipo_tokens.css">
   <link rel="stylesheet" href="../clipo/ds/clipo_components.css">
@@ -556,6 +549,7 @@
         <span class="me-perk" id="mePerk"><i data-lucide="gift"></i>수신 동의하시면 이벤트 크레딧 100개를 드려요</span>
         <span class="tgl me-tgl" id="mail-tgl" onclick="meToggle()"><span style="font-size:15px;color:#3b3f4c">메일 수신</span><span class="tgl-track"><span class="tgl-knob"></span></span></span>
       </div>
+      <p id="mePre" style="margin:2px 0 0 136px;font-size:13px;color:#71717a;display:flex;align-items:center;gap:4px"><i data-lucide="info" style="width:14px;height:14px"></i>동의를 철회하실 경우 지급 크레딧이 회수될 수 있습니다.</p>
     </div>
     <div style="padding:18px 4px 0"><button class="txt-btn" onclick="notReady('회원 탈퇴')">회원 탈퇴</button></div>
   </div></div>
@@ -606,7 +600,6 @@
           <div><span class="ev-badge">EVENT</span><p class="pl-line-t"><em>AI 크레딧 100개</em> 더 받고, 클리포의 새 소식도 만나 보세요!</p><p class="pl-line-d">새로운 기능 업데이트부터 선생님을 위한 AI 활용 팁까지, 유용한 소식을 메일로 전해 드려요.</p></div>
           <i data-lucide="chevron-right" style="color:#52525b"></i>
         </div>
-        <p style="margin:-6px 2px 0;font-size:13px;color:#71717a;display:flex;gap:6px;align-items:flex-start"><span class="ds-badge ds-badge--gray">안</span>12월에 배포되면 MGM 줄과 함께 보여요. 함께 둬도 되는지 개발팀 논의(5절 5번)</p>
       </div>
     </div>
     <div class="pl-card pl-hist"><span class="pl-ch-t">개인 이용권 구매 내역</span><button class="pl-hist-btn" onclick="notReady('구매 내역 상세')">구매 내역 상세 <i data-lucide="chevron-right" style="width:16px;height:16px"></i></button></div>
@@ -627,7 +620,7 @@
       <div class="su-li">
         <div class="su-row" id="suMk" onclick="suOne(this)"><span class="su-ck"><i data-lucide="check"></i></span>마케팅 정보 이메일 수신 <span class="su-opt">선택</span><span class="su-view">보기 <i data-lucide="chevron-down" style="width:15px;height:15px"></i></span></div>
         <p class="su-desc">과목별 채점 노하우, AI 활용 꿀팁 등 혜택 정보</p>
-        <div class="su-perk" id="suPerk"><i data-lucide="gift"></i>동의하면 이벤트 크레딧 100개를 드려요 <span class="ds-badge ds-badge--gray">안</span><small id="suPerkS">교사 인증이 승인되면 받아요. 받은 날부터 6개월 동안 쓸 수 있어요.</small></div>
+        <div class="su-perk" id="suPerk"><i data-lucide="gift"></i>동의하면 이벤트 크레딧 100개를 드려요 <span class="ds-badge ds-badge--gray">안</span><small id="suPerkS">가입을 마치면 바로 드려요. 받은 날부터 6개월 동안 쓸 수 있어요.<br>동의를 철회하실 경우 지급 크레딧이 회수될 수 있습니다.</small></div>
       </div>
       <button class="su-next" id="suNext" disabled onclick="toastMsg('이메일 인증 단계는 이 목업에서 제공하지 않습니다.', true)">다음</button>
     </div>
@@ -1031,6 +1024,7 @@ document.querySelectorAll('.cf-bg').forEach(function(o){ o.addEventListener('cli
       <li><span><b>수신 정보</b>: 새 기능, 연수·이벤트 등 광고성 정보</span></li>
       <li><span><b>수신 이메일</b>: abc@school.kr</span></li>
       <li><span>수신 동의는 [내 정보]에서 언제든 끌 수 있어요.</span></li>
+      <li><span>동의를 철회하실 경우 지급 크레딧이 회수될 수 있습니다.</span></li>
     </ul>
     <div class="mc-btns">
       <button class="mc-btn solid" id="mcAgree" onclick="agree()">동의하고 크레딧 받기</button>
@@ -1050,26 +1044,6 @@ document.querySelectorAll('.cf-bg').forEach(function(o){ o.addEventListener('cli
     <div class="mc-btns"><button class="mc-btn solid" onclick="doneOk()">확인</button></div>
     <p class="mc-foot">받은 크레딧은 [이용권 관리]에서 확인할 수 있어요.</p>
   </div>
-</div>
-
-<!-- ⑤ 미인증 회원 · 동의만 처리된 뒤 (인증 조건을 유지할 때) -->
-<div class="mc-bg" id="mcNvDone">
-  <div class="mc" role="dialog" aria-label="수신 동의 완료">
-    <span class="mc-ic"><i data-lucide="mail-check"></i></span>
-    <p class="mc-t">수신 동의를 마쳤어요 <span class="ds-badge ds-badge--gray" style="vertical-align:middle">안</span></p>
-    <div class="mc-gift"><i data-lucide="gift"></i><div><p class="mc-gift-l">교사 인증 승인 후 지급</p><p class="mc-gift-n">이벤트 크레딧 100개</p></div></div>
-    <p class="mc-d">2026.12.09에 마케팅 정보 수신에 동의하셨어요.<br>교사 인증이 승인되면 크레딧을 드려요.</p>
-    <div class="mc-btns"><button class="mc-btn solid" onclick="go('nv-agreed')">확인</button><button class="mc-btn line" onclick="toastMsg('교사 인증 화면은 이 목업에서 제공하지 않습니다.', true)">교사 인증하러 가기</button></div>
-  </div>
-</div>
-
-<!-- ⑤ 상단바 지급 팝오버 (MGM과 같은 모양) — 인증 승인 때 지급 -->
-<div class="pay-pop" id="payPop">
-  <span class="pay-pop-ic"><i data-lucide="gift"></i></span>
-  <button class="pay-pop-x" aria-label="닫기" onclick="document.getElementById('payPop').classList.remove('open')"><i data-lucide="x" style="width:17px;height:17px"></i></button>
-  <p class="pay-pop-t">마케팅 정보 수신 동의로 AI 크레딧 100개를 받았어요</p>
-  <p class="pay-pop-d">2027년 6월 12일까지 사용할 수 있어요</p>
-  <button class="pay-pop-l" onclick="go('plan-after')">AI 크레딧 내역 보기 <i data-lucide="chevron-right" style="width:15px;height:15px"></i></button>
 </div>
 
 <script>
@@ -1112,17 +1086,13 @@ function setState(got, nv, agreed){
   if (got && !ev) list.insertAdjacentHTML('afterbegin', '<div class="pl-li new" id="plEvent">• <b>이벤트 크레딧</b><span class="dt">' + exp + '</span><span class="n">100개</span></div>');
   if (!got && ev) ev.remove();
   document.getElementById('planLine').style.display = (got || agreed) ? 'none' : '';
-  document.getElementById('planLine').nextElementSibling.style.display = (got || agreed) ? 'none' : '';
   document.getElementById('mePerk').style.display = (got || agreed) ? 'none' : '';
+  document.getElementById('mePre').style.display = (got || agreed) ? 'none' : '';
   document.getElementById('mail-tgl').classList.toggle('on', got || agreed);
   /* 미인증 회원 헤더 · 문구 */
   document.getElementById('hdPlan').textContent = nv ? '무료 체험' : '학교 유료';
   document.getElementById('hdDday').textContent = nv ? 'D-60' : 'D-180';
-  document.getElementById('hdNv').style.display = (nv && !got) ? '' : 'none';
-  document.getElementById('mcDesc').innerHTML = nv
-    ? '교사 인증이 승인되면 크레딧을 드려요. <span class="ds-badge ds-badge--gray">안</span><br>받은 날부터 6개월 동안 쓸 수 있어요.'
-    : '크레딧은 받은 날부터 6개월 동안 쓸 수 있어요.';
-  document.getElementById('mcAgree').textContent = nv ? '동의하기' : '동의하고 크레딧 받기';
+  document.getElementById('hdNv').style.display = nv ? '' : 'none';
 }
 /* 해시 → 장면 · 모달 */
 var ROUTES = {
@@ -1131,8 +1101,8 @@ var ROUTES = {
   'plan':{ sc:'plan' }, 'plan-consent':{ sc:'plan', m:'consent' }, 'plan-done':{ sc:'plan', m:'done', got:1 }, 'plan-after':{ sc:'plan', got:1 },
   'me':{ sc:'me' }, 'me-done':{ sc:'me', m:'done', got:1 }, 'me-after':{ sc:'me', got:1 },
   'signup':{ sc:'signup' }, 'signup-all':{ sc:'signup', all:1 },
-  'nv-home':{ sc:'home', nv:1, rl:'consent' }, 'nv-consent':{ sc:'home', nv:1, rl:'consent', m:'consent' }, 'nv-agree-done':{ sc:'home', nv:1, agreed:1, m:'nvdone' },
-  'nv-agreed':{ sc:'home', nv:1, agreed:1 }, 'nv-approved':{ sc:'home', nv:1, got:1, pop:1 }
+  'nv-home':{ sc:'home', nv:1, rl:'consent' }, 'nv-consent':{ sc:'home', nv:1, rl:'consent', m:'consent' }, 'nv-done':{ sc:'home', nv:1, m:'done', got:1 },
+  'nv-after':{ sc:'home', nv:1, got:1 }
 };
 var CUR = 'home-rail';
 function route(){
@@ -1151,15 +1121,13 @@ function route(){
   if (r.sc === 'signup') suSet(!!r.all);
   document.getElementById('mcConsent').classList.toggle('open', r.m === 'consent');
   document.getElementById('mcDone').classList.toggle('open', r.m === 'done');
-  document.getElementById('mcNvDone').classList.toggle('open', r.m === 'nvdone');
-  document.getElementById('payPop').classList.toggle('open', !!r.pop);
   window.scrollTo(0, 0);
   lucide.createIcons();
 }
 function openConsent(){ go(NV ? 'nv-consent' : CUR.indexOf('plan') === 0 ? 'plan-consent' : 'home-rail-consent'); }
-function agree(){ go(NV ? 'nv-agree-done' : CUR.replace(/-consent$/, '') + '-done'); }
+function agree(){ go(CUR.replace(/-consent$/, '') + '-done'); }
 function closeConsent(){ go(NV ? 'nv-home' : CUR.indexOf('plan') === 0 ? 'plan' : 'home-rail'); }
-function doneOk(){ go(CUR.indexOf('me') === 0 ? 'me-after' : CUR.indexOf('plan') === 0 ? 'plan-after' : 'home-after'); }
+function doneOk(){ go(NV ? 'nv-after' : CUR.indexOf('me') === 0 ? 'me-after' : CUR.indexOf('plan') === 0 ? 'plan-after' : 'home-after'); }
 function meToggle(){
   var t = document.getElementById('mail-tgl');
   if (!GOT && !t.classList.contains('on')) { go('me-done'); return; }   /* 켜면 지급 조건대로 지급(인증 회원은 바로) */
@@ -1212,7 +1180,7 @@ route();
     { t:'② 이용권 관리', items:[['plan','안내 줄','MGM 줄 아래'], ['plan-consent','동의 모달',''], ['plan-done','지급 완료',''], ['plan-after','받은 뒤','추가 크레딧에 이벤트 크레딧']] },
     { t:'③ 내 정보 메일 수신', items:[['me','토글 꺼짐','옆에 혜택 안내'], ['me-done','토글 켬 · 지급 완료',''], ['me-after','받은 뒤','토글 켜짐 · 안내 빠짐']] },
     { t:'④ 회원가입', items:[['signup','약관 동의','마케팅 항목 아래 혜택 안내(안)'], ['signup-all','모두 동의','다음 버튼 켜짐']] },
-    { t:'⑤ 미인증 회원 (안)', items:[['nv-home','롤링 카드','인증 조건 유지 시'], ['nv-consent','동의 모달','「인증을 마치면 지급」'], ['nv-agree-done','동의만 완료',''], ['nv-agreed','동의한 뒤 홈','안내 장 빠짐'], ['nv-approved','인증 승인 · 지급','상단바 지급 팝오버']] }
+    { t:'⑤ 미인증 회원', items:[['nv-home','롤링 카드','인증 여부 무관하게 노출'], ['nv-consent','동의 모달','인증 회원과 같음'], ['nv-done','지급 완료','바로 지급(V0.3)'], ['nv-after','받은 뒤 홈','크레딧 50 → 150']] }
   ];
 
   var G = 0, el = document.getElementById('mkPill');
