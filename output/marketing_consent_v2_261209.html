@@ -15,7 +15,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="../clipo/레퍼런스화면/clipo_favicon.png">
-  <title>V0.3 · 메일 수신 동의 유도 — 노출 경로별 (CLIPO)</title>
+  <title>V0.4 · 메일 수신 동의 유도 — 노출 경로별 (CLIPO)</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
   <link rel="stylesheet" href="../clipo/ds/clipo_tokens.css">
   <link rel="stylesheet" href="../clipo/ds/clipo_components.css">
@@ -190,9 +190,6 @@
     .rl-card.blue{ background:#dce8ff; }
     .rl-card.orange{ background:#ffedd5; }
     .rl-t{ font-size:15px; font-weight:700; color:#18181b; line-height:1.5; margin:0 0 8px; max-width:206px; }
-    .rl-card.blue .rl-t{ max-width:none; letter-spacing:-.02em; }
-    .rl-card.blue .rl-art{ top:auto; bottom:14px; transform:none; width:40px; height:40px; border-radius:10px; }
-    .rl-card.blue .rl-art svg{ width:22px; height:22px; }
     .rl-t em{ font-style:normal; color:#2f54d8; }
     .rl-s{ font-size:13px; color:#3b3f4c; line-height:1.5; margin:-2px 0 10px; }
     .rl-s em, .mc-sub em, .pl-line-d em{ font-style:normal; font-weight:700; color:#2f54d8; }
@@ -336,7 +333,7 @@
     .mc-once{ font-size:13px; color:#52525b; margin:12px 0 0; display:inline-flex; align-items:center; gap:4px; }
     .mc-once svg{ width:14px; height:14px; color:#ff6b35; }
     .mc-t-main{ margin-bottom:8px; }
-    .mc-sub{ font-size:15px; color:#52525b; line-height:1.55; margin:0 0 18px; }
+    .mc-sub{ font-size:15px; color:#52525b; line-height:1.55; margin:0 0 24px; }
     .mc-gift{ display:inline-flex; align-items:center; gap:14px; padding:12px 20px; border-radius:8px; background:#eef4ff; border:1px solid #ccdfff; text-align:left; margin-bottom:16px; }
     .mc-gift svg{ width:34px; height:34px; color:#5b82ff; }
     .mc-gift-l{ font-size:13px; color:#3b3f4c; margin:0; }
@@ -352,6 +349,19 @@
     .mc-btn.solid:hover{ background:#3151c4; }
     .mc-btn.line{ background:#fff; color:#3151c4; border:1px solid #416bff; }
     .mc-btn.line:hover{ background:#f4f8ff; }
+    .lk-ben{ width:100%; margin:0 0 22px; padding:14px 18px; background:#f6f7f9; border-radius:8px; text-align:left; display:flex; flex-direction:column; gap:8px; }
+    .lk-ben li{ list-style:none; font-size:14px; color:#3b3f4c; display:flex; align-items:center; gap:8px; }
+    .lk-ben li svg{ width:16px; height:16px; color:#416bff; flex-shrink:0; }
+    .lk-ben b{ color:#2f54d8; }
+    .lk-btns{ width:100%; display:flex; gap:8px; }
+    .lk-btns .mc-btn{ flex:1; }
+    .lk-more{ width:100%; margin-top:18px; padding-top:14px; border-top:1px solid #eceef2; display:flex; flex-direction:column; gap:6px; }
+    .lk-row{ display:flex; align-items:center; justify-content:space-between; font-size:14px; color:#3b3f4c; padding:6px 2px; }
+    .lk-row > span{ display:inline-flex; align-items:center; gap:6px; }
+    .lk-row > span svg{ width:16px; height:16px; color:#71717a; }
+    .lk-row b{ color:#2f54d8; font-weight:700; }
+    .lk-row button{ background:none; border:none; font-family:inherit; font-size:14px; font-weight:600; color:#3151c4; cursor:pointer; display:inline-flex; align-items:center; gap:2px; padding:0; }
+    .lk-row button svg{ width:14px; height:14px; }
     .mc-foot{ font-size:13px; color:#52525b; margin:12px 0 0; }
   </style>
 </head>
@@ -479,9 +489,7 @@
           <span class="rl-art" style="color:#1a8a55"><i data-lucide="presentation"></i></span>
         </div>
         <div class="rl-card blue" data-k="consent" onclick="openConsent()">
-          <span class="ev-badge">EVENT</span>
-          <p class="rl-t">채점 시간 줄여주는 클리포 소식,<br>메일로 받아보세요</p>
-          <p class="rl-s">지금 수신 동의하면 <em>AI 크레딧 100개</em>를 드려요</p>
+          <p class="rl-t">[EVENT] 메일 수신 동의하면<br><em>AI 크레딧 100개</em>를 드려요</p>
           <span class="rl-l" id="rlLink">크레딧 받기 <i data-lucide="chevron-right" style="width:13px;height:13px"></i></span>
           <span class="rl-art" style="color:#416bff"><i data-lucide="mail"></i></span>
         </div>
@@ -552,7 +560,6 @@
         <span class="me-perk" id="mePerk"><i data-lucide="gift"></i>수신 동의하시면 이벤트 크레딧 100개를 드려요</span>
         <span class="tgl me-tgl" id="mail-tgl" onclick="meToggle()"><span style="font-size:15px;color:#3b3f4c">메일 수신</span><span class="tgl-track"><span class="tgl-knob"></span></span></span>
       </div>
-      <p id="mePre" style="margin:2px 0 0 136px;font-size:13px;color:#71717a;display:flex;align-items:center;gap:4px"><i data-lucide="info" style="width:14px;height:14px"></i>동의를 철회하실 경우 지급 크레딧이 회수될 수 있습니다.</p>
     </div>
     <div style="padding:18px 4px 0"><button class="txt-btn" onclick="notReady('회원 탈퇴')">회원 탈퇴</button></div>
   </div></div>
@@ -600,7 +607,7 @@
         </div>
         <div class="pl-line consent" id="planLine" onclick="openConsent()">
           <span class="pl-line-ic"><i data-lucide="mail"></i></span>
-          <div><span class="ev-badge">EVENT</span><p class="pl-line-t">채점 시간 줄여주는 클리포 소식,<br>메일로 받아보세요</p><p class="pl-line-d">지금 수신 동의하면 <em>AI 크레딧 100개</em>를 드려요</p></div>
+          <div><p class="pl-line-t" style="margin:0">[EVENT] 메일 수신 동의하면<br><em>AI 크레딧 100개</em>를 드려요</p></div>
           <i data-lucide="chevron-right" style="color:#52525b"></i>
         </div>
       </div>
@@ -1014,26 +1021,38 @@ document.querySelectorAll('.cf-bg').forEach(function(o){ o.addEventListener('cli
 </script>
 
 
+<!-- ⑤ 크레딧 부족 팝업 (V0.4 신규) — 이용권 미보유 회원이 크레딧 0에서 AI 실행. 추가안으로 교체 -->
+<div class="mc-bg" id="mcLack">
+  <div class="mc lk" role="dialog" aria-label="AI 크레딧 부족">
+    <span class="mc-ic"><i data-lucide="zap"></i></span>
+    <p class="mc-t mc-t-main">AI 크레딧이 부족해요</p>
+    <p class="mc-sub">이용권이 있으면 기다리지 않고 바로 이어서 할 수 있어요.</p>
+    <ul class="lk-ben">
+      <li><i data-lucide="check"></i>매일 AI 크레딧 <b>250개</b> 새로 지급</li>
+      <li><i data-lucide="check"></i>수업 · 과제 개수 제한 없이 만들기</li>
+    </ul>
+    <div class="lk-btns">
+      <button class="mc-btn line" onclick="go('lack-home')">다음에</button>
+      <button class="mc-btn solid" onclick="notReady('이용권 구매')">이용권 구매하기</button>
+    </div>
+    <div class="lk-more">
+      <div class="lk-row" id="lkConsent"><span><i data-lucide="mail"></i>메일 수신 동의하면 <b>크레딧 100개</b></span><button onclick="openConsent()">동의하기 <i data-lucide="chevron-right"></i></button></div>
+      <div class="lk-row"><span><i data-lucide="compass"></i>클리포 둘러보기 마치면 <b>최대 200개</b></span><button onclick="toastMsg('클리포 둘러보기(온보딩)로 이동합니다. 링크만 연결해요.', true)">둘러보기 <i data-lucide="chevron-right"></i></button></div>
+    </div>
+  </div>
+</div>
+
 <!-- 공통 ① 동의 요청 모달 — 롤링 카드 · 이용권 관리에서 같은 모달 -->
 <div class="mc-bg" id="mcConsent">
   <div class="mc" role="dialog" aria-label="마케팅 수신 동의">
-    <span class="mc-ic"><i data-lucide="mail"></i></span>
-    <span class="ev-badge">EVENT</span>
+    <span class="mc-ic"><i data-lucide="gift"></i></span>
     <p class="mc-t mc-t-main">채점 시간 줄여주는 클리포 소식,<br>메일로 받아보세요</p>
-    <p class="mc-sub">지금 수신 동의하면 <em>AI 크레딧 100개</em>를 드려요<br>(학생 약 100명 채점분)</p>
-    <div class="mc-gift"><i data-lucide="gift"></i><div><p class="mc-gift-l">이벤트 크레딧</p><p class="mc-gift-n">+100개</p></div></div>
-    <p class="mc-d" id="mcDesc">크레딧은 받은 날부터 6개월 동안 쓸 수 있어요.</p>
-    <ul class="mc-info">
-      <li><span><b>수신 정보</b>: 새 기능, 연수·이벤트 등 광고성 정보</span></li>
-      <li><span><b>수신 이메일</b>: abc@school.kr</span></li>
-      <li><span>수신 동의는 [내 정보]에서 언제든 끌 수 있어요.</span></li>
-      <li><span>동의를 철회하실 경우 지급 크레딧이 회수될 수 있습니다.</span></li>
-    </ul>
+    <p class="mc-sub">수신 동의하시면 <em>AI 크레딧 100개</em>를 선물로 드려요!<br>새 기능과 연수·이벤트 소식도 abc@school.kr로 전해 드릴게요.</p>
     <div class="mc-btns">
       <button class="mc-btn solid" id="mcAgree" onclick="agree()">동의하고 크레딧 받기</button>
       <button class="mc-btn line" onclick="closeConsent()">닫기</button>
     </div>
-    <p class="mc-once"><i data-lucide="gift"></i>계정당 1회만 받을 수 있어요</p>
+    <p class="mc-foot">크레딧은 계정당 1회 지급되며 6개월간 사용 가능<br>수신 동의는 [내 정보]에서 변경 가능</p>
   </div>
 </div>
 
@@ -1043,9 +1062,9 @@ document.querySelectorAll('.cf-bg').forEach(function(o){ o.addEventListener('cli
     <span class="mc-ic"><i data-lucide="thumbs-up"></i></span>
     <p class="mc-t">이벤트 크레딧을 받았어요!</p>
     <div class="mc-gift"><i data-lucide="gift"></i><div><p class="mc-gift-l">이벤트 크레딧</p><p class="mc-gift-n">+100개</p></div></div>
-    <p class="mc-d">2026.12.09에 마케팅 정보 수신에 동의하셨어요.<br>크레딧은 2027.06.09까지 쓸 수 있어요.</p>
+    <p class="mc-d">2026.12.10. 마케팅 정보 수신에 동의해<br>이벤트 크레딧 100개가 지급되었어요.<br>받은 크레딧은 [이용권 관리]에서 확인할 수 있어요.</p>
     <div class="mc-btns"><button class="mc-btn solid" onclick="doneOk()">확인</button></div>
-    <p class="mc-foot">받은 크레딧은 [이용권 관리]에서 확인할 수 있어요.</p>
+    <p class="mc-foot">동의를 철회하실 경우 지급 크레딧이 회수될 수 있습니다.</p>
   </div>
 </div>
 
@@ -1077,20 +1096,22 @@ function rlRoll(){ clearInterval(RL_TIMER); RL_TIMER = setInterval(function(){ r
 document.getElementById('homeRl').addEventListener('mouseenter', function(){ clearInterval(RL_TIMER); });
 document.getElementById('homeRl').addEventListener('mouseleave', rlRoll);
 
-function setState(got, agreed){
+function setState(got, agreed, zero){
   GOT = got; AGREED = agreed;
-  var base = 800, total = base + (got ? 100 : 0);
+  var base = zero ? 0 : 800, total = base + (got ? 100 : 0);
   document.getElementById('hdCredit').textContent = total.toLocaleString();
   document.getElementById('plTotal').textContent = total.toLocaleString();
   document.getElementById('plExtra').textContent = (got ? 150 : 50) + '개';
   var list = document.getElementById('plExtraList'), ev = document.getElementById('plEvent');
-  var exp = '~27.06.09';
+  var exp = '~27.06.10';
   if (got && !ev) list.insertAdjacentHTML('afterbegin', '<div class="pl-li new" id="plEvent">• <b>이벤트 크레딧</b><span class="dt">' + exp + '</span><span class="n">100개</span></div>');
   if (!got && ev) ev.remove();
   document.getElementById('planLine').style.display = (got || agreed) ? 'none' : '';
   document.getElementById('mePerk').style.display = (got || agreed) ? 'none' : '';
-  document.getElementById('mePre').style.display = (got || agreed) ? 'none' : '';
   document.getElementById('mail-tgl').classList.toggle('on', got || agreed);
+  document.getElementById('lkConsent').style.display = (got || agreed) ? 'none' : '';
+  document.getElementById('hdPlan').style.display = zero ? 'none' : '';
+  document.getElementById('hdDday').style.display = zero ? 'none' : '';
 }
 /* 해시 → 장면 · 모달 */
 var ROUTES = {
@@ -1098,14 +1119,17 @@ var ROUTES = {
   'home-after':{ sc:'home', got:1 },
   'plan':{ sc:'plan' }, 'plan-consent':{ sc:'plan', m:'consent' }, 'plan-done':{ sc:'plan', m:'done', got:1 }, 'plan-after':{ sc:'plan', got:1 },
   'me':{ sc:'me' }, 'me-done':{ sc:'me', m:'done', got:1 }, 'me-after':{ sc:'me', got:1 },
-  'signup':{ sc:'signup' }, 'signup-all':{ sc:'signup', all:1 }
+  'signup':{ sc:'signup' }, 'signup-all':{ sc:'signup', all:1 },
+  'lack':{ sc:'home', zero:1, m:'lack' }, 'lack-consent':{ sc:'home', zero:1, m:'consent' }, 'lack-done':{ sc:'home', zero:1, m:'done', got:1 },
+  'lack-home':{ sc:'home', zero:1 }, 'lack-after':{ sc:'home', zero:1, got:1 }, 'lack-hide':{ sc:'home', zero:1, agreed:1, used:1, m:'lack' }
 };
 var CUR = 'home-rail';
 function route(){
   var h = (location.hash || '#home-rail').slice(1);
   if (!ROUTES[h]) { history.replaceState(null, '', location.pathname + location.search + '#home-rail'); h = 'home-rail'; }
   CUR = h; var r = ROUTES[h];
-  setState(!!r.got, !!r.agreed);
+  setState(!!r.got, !!r.agreed, !!r.zero);
+  if (r.used) document.getElementById('hdCredit').textContent = '0';
   document.body.classList.toggle('bare', r.sc === 'signup');
   ['home', 'me', 'plan', 'signup'].forEach(function(k){ document.getElementById('scene-' + k).classList.toggle('on', r.sc === k); });
   document.getElementById('nbHome').classList.toggle('active', r.sc === 'home');
@@ -1117,13 +1141,14 @@ function route(){
   if (r.sc === 'signup') suSet(!!r.all);
   document.getElementById('mcConsent').classList.toggle('open', r.m === 'consent');
   document.getElementById('mcDone').classList.toggle('open', r.m === 'done');
+  document.getElementById('mcLack').classList.toggle('open', r.m === 'lack');
   window.scrollTo(0, 0);
   lucide.createIcons();
 }
-function openConsent(){ go(CUR.indexOf('plan') === 0 ? 'plan-consent' : 'home-rail-consent'); }
+function openConsent(){ go(CUR.indexOf('lack') === 0 ? 'lack-consent' : CUR.indexOf('plan') === 0 ? 'plan-consent' : 'home-rail-consent'); }
 function agree(){ go(CUR.replace(/-consent$/, '') + '-done'); }
-function closeConsent(){ go(CUR.indexOf('plan') === 0 ? 'plan' : 'home-rail'); }
-function doneOk(){ go(CUR.indexOf('me') === 0 ? 'me-after' : CUR.indexOf('plan') === 0 ? 'plan-after' : 'home-after'); }
+function closeConsent(){ go(CUR.indexOf('lack') === 0 ? 'lack' : CUR.indexOf('plan') === 0 ? 'plan' : 'home-rail'); }
+function doneOk(){ go(CUR.indexOf('lack') === 0 ? 'lack-after' : CUR.indexOf('me') === 0 ? 'me-after' : CUR.indexOf('plan') === 0 ? 'plan-after' : 'home-after'); }
 function meToggle(){
   var t = document.getElementById('mail-tgl');
   if (!GOT && !t.classList.contains('on')) { go('me-done'); return; }   /* 켜면 지급 조건대로 지급(인증 회원은 바로) */
@@ -1172,10 +1197,11 @@ route();
 <script>
 (function(){
   var MK = [
-    { t:'① 홈 우측 롤링 카드', items:[['home-rail','롤링 카드','공지사항 아래 · 연수 지원 카드와 롤링'], ['home-rail-consent','동의 모달','[닫기]는 닫기만'], ['home-rail-done','지급 완료','동의일 · 만료일'], ['home-after','받은 뒤 홈','동의 안내 장 빠짐']] },
+    { t:'① 홈 우측 롤링 카드', items:[['home-rail','롤링 카드','공지사항 아래 · 연수 지원 카드와 롤링'], ['home-rail-consent','동의 모달','[닫기]는 닫기만'], ['home-rail-done','지급 완료','아래 사전 고지'], ['home-after','받은 뒤 홈','동의 안내 장 빠짐']] },
     { t:'② 이용권 관리', items:[['plan','안내 줄','MGM 줄 아래'], ['plan-consent','동의 모달',''], ['plan-done','지급 완료',''], ['plan-after','받은 뒤','추가 크레딧에 이벤트 크레딧']] },
-    { t:'③ 내 정보 메일 수신', items:[['me','토글 꺼짐','옆에 혜택 안내'], ['me-done','토글 켬 · 지급 완료',''], ['me-after','받은 뒤','토글 켜짐 · 안내 빠짐']] },
-    { t:'④ 회원가입', items:[['signup','약관 동의','마케팅 항목 아래 혜택 안내'], ['signup-all','모두 동의','다음 버튼 켜짐']] }
+    { t:'③ 내 정보 메일 수신', items:[['me','토글 꺼짐','옆에 혜택 안내 (사전 고지 없음)'], ['me-done','토글 켬 · 지급 완료',''], ['me-after','받은 뒤','토글 켜짐 · 안내 빠짐']] },
+    { t:'④ 회원가입', items:[['signup','약관 동의','마케팅 항목 아래 혜택 안내'], ['signup-all','모두 동의','다음 버튼 켜짐']] },
+    { t:'⑤ 크레딧 부족 팝업', items:[['lack','크레딧 부족 팝업','이용권 미보유 · 크레딧 0 · 하단 동의 줄'], ['lack-consent','동의 모달','[동의하기 ›]'], ['lack-done','지급 완료',''], ['lack-after','받은 뒤 홈','크레딧 100'], ['lack-hide','동의 줄 숨김','수신 ON · 받은 계정이 크레딧 0일 때']] }
   ];
 
   var G = 0, el = document.getElementById('mkPill');
