@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<!--
+  로그인 회원 대상 온보딩 개선 제안 (초안, 2026-12-21) — 대략 목업
+  기준 화면: 레퍼런스화면/home_v1_260612.html(홈 틀) · co_teacher_review_v1_260611.html(수업 탭 · 배너 · 단계 칩 모양)
+  1단계 #pre · #pre-example / 2단계 #empty · #example / 3~5단계 #class-new → #class → #stu-saved → #design-saved → #score-off → #upload-saved → #score-ready → #score-done → #score-after
+-->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="../clipo/레퍼런스화면/clipo_favicon.png">
+  <title>초안 · 로그인 회원 온보딩 개선 — 단계별 (CLIPO)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    *{ font-family:'Pretendard GOV',-apple-system,sans-serif; box-sizing:border-box; }
+    body{ margin:0; background:#f6f7f9; color:#222631; font-size:16px; min-width:1280px; }
+    a{ text-decoration:none; color:inherit; }
+    button{ font-family:inherit; }
+
+    /* ===== Global Header (CLIPO 표준) ===== */
+    .g-hd { height:56px; background:#fff; border-bottom:1px solid #d9d9d9; display:flex; align-items:center; padding:0 20px 0 8px; position:fixed; top:0; left:0; right:0; z-index:200; }
+    .gh-menu-btn { width:36px; height:36px; border:none; background:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:#3b3f4c; margin-right:8px; line-height:1; }
+    .gh-logo { display:inline-flex; align-items:center; cursor:pointer; padding:4px; border-radius:4px; }
+    .g-hd-r { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:14px; color:#3b3f4c; }
+    .plan-badge { background:#eef3ff; color:#416bff; font-size:12px; font-weight:600; padding:3px 10px; border-radius:12px; }
+    .hd-div { width:1px; height:14px; background:#d9d9d9; margin:0 4px; }
+    .credit-wrap { display:flex; align-items:center; gap:4px; font-size:14px; font-weight:500; color:#3b3f4c; }
+    .user-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0; border:none; background:none; font-size:14px; color:#222631; cursor:pointer; line-height:1; font-weight:500; }
+
+    /* ===== Sidebar (CLIPO 표준 icon-sb) ===== */
+    .icon-sb { width:56px; background:#fff; border-right:1px solid #d9d9d9; position:fixed; top:56px; bottom:0; left:0; display:flex; flex-direction:column; padding:8px 0; z-index:150; transition:width .2s ease; }
+    .icon-sb.expanded { width:200px; }
+    .si { height:40px; display:flex; align-items:center; border-radius:8px; color:#6d7381; cursor:pointer; margin:0 8px 2px; position:relative; padding:0 4px 0 8px; gap:10px; white-space:nowrap; flex-shrink:0; }
+    .si:hover { background:#f1f3f5; }
+    .si.active { background:#e9f2ff; color:#416bff; }
+    .si-icon { width:24px; height:24px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .si-label { font-size:13px; font-weight:500; opacity:0; transition:opacity .1s; overflow:hidden; }
+    .icon-sb.expanded .si-label { opacity:1; }
+    .si-tip { position:absolute; left:48px; top:50%; transform:translateY(-50%); background:#222631; color:#fff; font-size:11px; padding:3px 8px; border-radius:4px; white-space:nowrap; display:none; z-index:300; pointer-events:none; }
+    .si:hover .si-tip { display:block; }
+    .icon-sb.expanded .si-tip { display:none !important; }
+    .nav-bottom { margin-top:auto; width:100%; }
+    .nav-div { height:1px; background:#f1f3f5; margin:4px 8px; }
+
+    /* ===== Layout ===== */
+    .main-wrap{ padding-top:56px; padding-left:56px; transition:padding-left .2s; min-height:100vh; display:flex; flex-direction:column; }
+    body.nav-expanded .main-wrap{ padding-left:200px; }
+    .page-wrap{ max-width:1320px; width:100%; margin:0 auto; padding:28px 32px 0; flex:1; display:flex; flex-direction:column; }
+    .home-cols{ display:flex; gap:24px; align-items:flex-start; }
+    .home-main{ flex:1; min-width:0; }
+    .home-rail{ width:320px; flex-shrink:0; display:flex; flex-direction:column; gap:20px; }
+
+    /* ===== 확인 요청 스트립 (공동교사) — 공지가 아닌 '내 할 일'이라 한 줄로 슬림하게 ===== */
+    .rv-strip{ background:#e9f2ff; border:1px solid #ccdfff; border-radius:10px; padding:10px 12px 10px 16px; margin-bottom:14px; }
+    .rv-row{ display:flex; align-items:center; gap:12px; min-height:36px; }
+    .rv-row + .rv-row{ border-top:1px solid #ccdfff; margin-top:8px; padding-top:8px; }
+    .rv-label{ display:inline-flex; align-items:center; gap:6px; font-size:15px; font-weight:700; color:#3151c4; flex-shrink:0; }
+    .rv-cnt{ min-width:20px; height:20px; border-radius:100px; background:#416bff; color:#fff; font-size:12px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; padding:0 6px; }
+    .rv-info{ flex:1; min-width:0; font-size:15px; color:#3b3f4c; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .rv-info strong{ color:#222631; font-weight:600; }
+    .rv-more-btn{ background:none; border:none; cursor:pointer; font-family:inherit; font-size:14px; font-weight:600; color:#3151c4; flex-shrink:0; display:inline-flex; align-items:center; gap:2px; padding:4px 6px; border-radius:4px; line-height:1; }
+    .rv-more-btn:hover{ background:#dbe8ff; }
+    .rv-go{ height:34px; padding:0 16px; border-radius:6px; background:#416bff; color:#fff; border:none; font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; flex-shrink:0; }
+    .rv-go:hover{ background:#365eef; }
+
+    /* ===== 온보딩 배너 ===== */
+    .ob-banner{ background:#e9f2ff; border:1px solid #ccdfff; border-radius:12px; padding:22px 24px; display:flex; gap:18px; align-items:flex-start; margin-bottom:28px; position:relative; }
+    .ob-emoji{ font-size:40px; line-height:1; flex-shrink:0; }
+    .ob-title{ font-size:18px; font-weight:700; color:#222631; margin:0 0 6px; }
+    .ob-desc{ font-size:15px; color:#3b3f4c; line-height:1.55; margin:0 0 14px; }
+    .ob-actions{ display:flex; gap:8px; }
+    .ob-meta{ position:absolute; top:16px; right:18px; display:flex; align-items:center; gap:14px; font-size:14px; color:#3b3f4c; }
+    .ob-meta label{ display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+    .ob-meta button{ background:none; border:none; cursor:pointer; color:#3b3f4c; font-size:14px; display:inline-flex; align-items:center; gap:2px; padding:2px 4px; line-height:1; }
+
+    /* ===== 내 수업 헤더 ===== */
+    .my-hd{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; }
+    .my-title{ font-size:26px; font-weight:700; margin:0; }
+    .my-tools{ display:flex; align-items:center; gap:14px; }
+    .tgl{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none; font-size:15px; color:#3b3f4c; }
+    .tgl-track{ width:40px; height:22px; border-radius:100px; background:#d9d9d9; position:relative; transition:background .15s; flex-shrink:0; }
+    .tgl-knob{ position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .15s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+    .tgl.on .tgl-track{ background:#416bff; }
+    .tgl.on .tgl-knob{ left:20px; }
+    .sort-sel{ height:38px; padding:0 10px; border:1px solid #d9d9d9; border-radius:6px; font-family:inherit; font-size:14px; color:#3b3f4c; background:#fff; cursor:pointer; }
+    .btn-make{ height:40px; border-radius:100px; padding:0 18px; background:#416bff; color:#fff; border:none; font-size:15px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; gap:6px; }
+    .btn-make:hover{ background:#365eef; }
+
+    /* ===== 학기 섹션 ===== */
+    .sem{ margin-bottom:10px; }
+    .sem-hd{ display:flex; align-items:center; gap:12px; padding:14px 0; cursor:pointer; user-select:none; }
+    .sem-title{ font-size:20px; font-weight:700; }
+    .sem-meta{ font-size:14px; color:#6d7381; }
+    .sem-chev{ margin-left:auto; color:#6d7381; transition:transform .15s; }
+    .sem.closed .sem-chev{ transform:rotate(180deg); }
+    .sem.closed .sem-body{ display:none; }
+    .sem-body{ padding-bottom:18px; }
+    .sem-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    /* 학기 내 서브 그룹 구분 (공유받은 수업 / 보관 중) */
+    .sub-div{ display:flex; align-items:center; gap:10px; margin:22px 0 14px; }
+    .sub-div-label{ font-size:15px; font-weight:600; color:#3b3f4c; display:inline-flex; align-items:center; gap:6px; flex-shrink:0; }
+    .sub-div-desc{ font-size:13px; color:#9ea3ad; flex-shrink:0; }
+    .sub-div-line{ flex:1; height:1px; background:#dde1e8; }
+
+    /* ===== 수업 카드 ===== */
+    .cc{ background:#fff; border-radius:12px; padding:20px; min-height:172px; display:flex; flex-direction:column; cursor:pointer; box-shadow:0 0 1px #2226314D, 0 2px 8px #0000000F; position:relative; transition:box-shadow .12s; }
+    .cc:hover{ box-shadow:0 0 0 1.5px #ccdfff, 0 4px 12px #0000001A; }
+    .cc.arch{ background:#fbfbfc; }
+    .cc.arch .cc-name, .cc.arch .cc-evals{ color:#9ea3ad; }
+    .cc-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .cc-name{ font-size:17px; font-weight:600; line-height:1.45; margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .cc-menu-btn{ width:30px; height:30px; border:none; background:none; border-radius:6px; cursor:pointer; color:#6d7381; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .cc-menu-btn:hover{ background:#f1f3f5; }
+    .cc-evals{ font-size:15px; color:#3b3f4c; margin-top:14px; }
+    .cc-tags{ display:flex; align-items:center; gap:6px; margin-top:auto; padding-top:16px; flex-wrap:wrap; }
+    .tag-subj{ display:inline-flex; align-items:center; justify-content:center; background:#e9f2ff; color:#3151c4; font-size:13px; font-weight:600; border-radius:6px; padding:3px 10px; }
+    .tag-shared{ display:inline-flex; align-items:center; justify-content:center; gap:4px; background:#eefcf4; color:#27724b; font-size:13px; font-weight:600; border-radius:6px; padding:3px 10px; }
+    .tag-arch{ display:inline-flex; align-items:center; justify-content:center; gap:4px; background:#f1f3f5; color:#6d7381; font-size:13px; font-weight:600; border-radius:6px; padding:3px 10px; }
+    .tag-owner{ display:inline-flex; align-items:center; justify-content:center; background:#ebdfff; color:#6f34db; font-size:13px; font-weight:600; border-radius:6px; padding:3px 10px; }
+    .cc-noti{ position:absolute; top:-9px; right:-9px; min-width:24px; height:24px; border-radius:100px; background:#f2525f; color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0 7px; box-shadow:0 1px 4px rgba(0,0,0,.2); z-index:5; }
+    .cc-pop{ position:absolute; top:46px; right:14px; background:#fff; border-radius:8px; box-shadow:0 0 1px #2226314D, 0 8px 24px #00000026; padding:6px; z-index:50; min-width:148px; display:none; }
+    .cc-pop.open{ display:block; }
+    .cc-pop button{ width:100%; display:flex; align-items:center; gap:8px; padding:9px 12px; border:none; background:none; border-radius:6px; font-size:14px; color:#222631; cursor:pointer; text-align:left; }
+    .cc-pop button:hover{ background:#f6f7f9; }
+    .cc-pop-div{ height:1px; background:#f1f3f5; margin:4px 6px; }
+    .cc-pop button.cc-del{ color:#f2525f; }
+    .cc-pop button.cc-del:hover{ background:#fdeef0; }
+
+    /* ===== 우측 레일 ===== */
+    .rail-card{ background:#fff; border-radius:12px; padding:20px; box-shadow:0 0 1px #2226314D, 0 2px 8px #0000000F; }
+    .rail-hd{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .rail-title{ font-size:17px; font-weight:700; }
+    .rail-more{ font-size:13px; color:#6d7381; background:none; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:2px; }
+    .notice-row{ display:flex; align-items:center; gap:8px; padding:7px 0; font-size:14px; color:#3b3f4c; cursor:pointer; }
+    .notice-row:hover{ color:#222631; }
+    .notice-txt{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .notice-date{ font-size:13px; color:#9ea3ad; flex-shrink:0; }
+    .event-card{ background:#ffedd5; border-radius:12px; padding:18px 20px; cursor:pointer; }
+    .event-title{ font-size:15px; font-weight:700; color:#7c2d12; line-height:1.5; margin:0 0 8px; }
+    .event-link{ font-size:13px; font-weight:600; color:#9a4806; display:inline-flex; align-items:center; gap:2px; }
+    .res-row{ display:flex; align-items:flex-start; gap:10px; border-radius:8px; padding:12px; cursor:pointer; }
+    .res-row:hover{ background:#f6f7f9; }
+    .res-name{ font-size:14px; font-weight:600; color:#222631; margin:0 0 3px; }
+    .res-desc{ font-size:13px; color:#6d7381; margin:0; line-height:1.45; }
+    .school-row{ display:flex; gap:10px; margin-top:10px; }
+    .school-stat{ flex:1; background:#f6f7f9; border-radius:8px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; font-size:14px; color:#3b3f4c; }
+    .school-stat strong{ font-size:16px; color:#222631; }
+
+    /* ===== Toast / Footer ===== */
+    .toast{ position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(12px); opacity:0; min-width:320px; max-width:520px; padding:14px 22px 14px 16px; border-radius:4px; display:flex; align-items:center; gap:12px; font-size:15px; font-weight:600; box-shadow:0 0 1px #2226314D, 0 4px 12px #00000026; z-index:9999; transition:opacity .2s, transform .2s; pointer-events:none; background:#319d64; color:#fff; }
+    .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+    .toast.info{ background:#416bff; }
+    .site-footer{ margin-top:auto; padding:48px 0 40px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+    .sf-links{ display:flex; align-items:center; }
+    .sf-links a{ font-size:14px; color:#3b3f4c; padding:0 16px; }
+    .sf-links a + a{ border-left:1px solid #dde1e8; }
+    .sf-copy{ font-size:14px; color:#9aa0ad; }
+    /* ===== 온보딩 초안 목업 ===== */
+    .scene{ display:none; } .scene.on{ display:block; }
+    .an{ display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:4px; background:#f1f3f5; color:#6d7381; font-size:12px; font-weight:600; vertical-align:middle; margin-left:4px; }
+    .btn-line{ height:40px; border-radius:100px; padding:0 18px; background:#fff; color:#3151c4; border:1px solid #416bff; font-size:15px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; line-height:1; white-space:nowrap; }
+    .btn-line:hover{ background:#f4f8ff; } .btn-line.sm{ height:32px; padding:0 12px; font-size:13px; }
+    .btn-make.big{ height:48px; padding:0 26px; font-size:16px; }
+    .btn-make:disabled{ background:#c5cad3; cursor:not-allowed; }
+    .note{ display:flex; align-items:center; gap:6px; font-size:13px; color:#6d7381; margin:14px 2px; }
+    .note svg{ width:14px; height:14px; flex-shrink:0; }
+    .card{ background:#fff; border-radius:12px; box-shadow:0 0 1px #2226314D, 0 4px 8px #0000001A; padding:24px 28px; }
+    .card-t{ font-size:18px; font-weight:700; margin:0 0 6px; } .card-d{ font-size:14px; color:#6d7381; margin:0 0 16px; line-height:1.55; }
+    /* 1단계 환영 */
+    .wel{ background:#fff; border-radius:12px; box-shadow:0 0 1px #2226314D, 0 4px 8px #0000001A; padding:28px 32px; }
+    .wel-hi{ font-size:24px; font-weight:700; margin:0 0 6px; } .wel-d{ font-size:15px; color:#6d7381; margin:0 0 20px; }
+    .wel-steps{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+    .wel-steps li{ display:flex; align-items:center; gap:14px; padding:16px 18px; border:1px solid #e4e7ec; border-radius:10px; }
+    .wel-steps li.now{ border-color:#416bff; background:#f4f8ff; }
+    .wel-steps li > div{ flex:1; } .wel-steps b{ display:block; font-size:16px; } .wel-steps small{ font-size:13px; color:#6d7381; }
+    .wel-steps .n{ width:28px; height:28px; border-radius:50%; background:#e9f2ff; color:#416bff; font-weight:700; font-size:14px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .wel-steps li.now .n{ background:#416bff; color:#fff; }
+    .wel-steps li.dim{ color:#9aa0ad; } .wel-steps li.dim .n{ background:#f1f3f5; color:#9aa0ad; }
+    .lock{ font-size:13px; color:#9aa0ad; display:inline-flex; align-items:center; gap:4px; } .lock svg{ width:14px; height:14px; }
+    .ex-card{ margin-top:16px; background:#fff; border-radius:12px; box-shadow:0 0 1px #2226314D, 0 4px 8px #0000001A; padding:18px 20px; display:flex; align-items:center; gap:14px; cursor:pointer; }
+    .ex-card:hover{ box-shadow:0 0 1px #2226314D, 0 8px 16px rgba(0,0,0,.12); }
+    .ex-card > div{ flex:1; min-width:0; }
+    .ex-ic{ width:44px; height:44px; border-radius:12px; background:#e9f2ff; color:#416bff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .ex-ic.vid{ background:#fff1f2; color:#e11d48; } .ex-ic svg{ width:22px; height:22px; }
+    .ex-t{ font-size:16px; font-weight:700; margin:0 0 3px; } .ex-d{ font-size:14px; color:#6d7381; margin:0; } .ex-d b{ color:#3151c4; }
+    .ex-go{ font-size:14px; font-weight:600; color:#3151c4; display:inline-flex; align-items:center; gap:2px; } .ex-go svg{ width:16px; height:16px; }
+    /* 2단계 빈 홈 */
+    .empty{ background:#fff; border-radius:12px; box-shadow:0 0 1px #2226314D, 0 4px 8px #0000001A; padding:44px 24px; text-align:center; margin-top:16px; }
+    .empty-ic{ width:64px; height:64px; border-radius:50%; background:#e9f2ff; color:#416bff; display:inline-flex; align-items:center; justify-content:center; } .empty-ic svg{ width:30px; height:30px; }
+    .empty-t{ font-size:20px; font-weight:700; margin:16px 0 6px; } .empty-d{ font-size:15px; color:#6d7381; margin:0 0 20px; } .empty-d b{ color:#3151c4; }
+    .two{ display:grid; grid-template-columns:1fr 1fr; gap:16px; } .two .ex-card{ margin-top:16px; }
+    .ob-prog{ margin-top:18px; background:#f4f8ff; border:1px solid #ccdfff; border-radius:10px; padding:12px 16px; display:flex; align-items:center; gap:12px; font-size:14px; color:#3b3f4c; }
+    .ob-prog b{ color:#3151c4; } .ob-prog .bar{ flex:1; height:6px; background:#dfe8ff; border-radius:100px; overflow:hidden; } .ob-prog .bar i{ display:block; height:100%; background:#416bff; }
+    /* 채점 예시 */
+    .ex-top{ display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+    .ex-top .back{ width:36px; height:36px; border-radius:50%; border:1px solid #dde1e8; background:#fff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; } .ex-top .back svg{ width:18px; height:18px; }
+    .ex-kicker{ font-size:13px; font-weight:600; color:#416bff; margin:0 0 2px; }
+    .ex-filter{ margin-left:auto; display:flex; align-items:center; gap:6px; }
+    .chip{ height:30px; padding:0 12px; border-radius:100px; background:#e9f2ff; color:#3151c4; font-size:13px; font-weight:600; display:inline-flex; align-items:center; }
+    .ex-grid{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .crit{ width:100%; border-collapse:collapse; font-size:14px; } .crit th{ text-align:left; font-weight:600; color:#6d7381; background:#f6f7f9; padding:9px 12px; } .crit td{ padding:10px 12px; border-bottom:1px solid #f1f3f5; }
+    .crit th:last-child, .crit td:last-child{ text-align:right; }
+    .sub-h{ font-size:14px; font-weight:700; margin:20px 0 8px; }
+    .ans{ background:#f6f7f9; border-radius:8px; padding:14px 16px; font-size:14px; line-height:1.7; color:#3b3f4c; } .ans.fb{ background:#f4f8ff; }
+    .sc-hd{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+    .sc-total{ font-size:30px; font-weight:800; color:#416bff; } .sc-total small{ font-size:15px; color:#9aa0ad; font-weight:600; }
+    .sc-row{ display:flex; gap:12px; padding:12px 0; border-bottom:1px solid #f1f3f5; } .sc-row > div{ flex:1; } .sc-row b{ font-size:15px; } .sc-row p{ font-size:13px; color:#6d7381; margin:4px 0 0; line-height:1.5; } .sc-row > span{ font-weight:700; color:#3151c4; }
+    .ex-cta{ margin-top:20px; padding:16px; border-radius:10px; background:#eef4ff; display:flex; align-items:center; gap:12px; } .ex-cta p{ flex:1; margin:0; font-size:14px; color:#3b3f4c; } .ex-cta b{ color:#3151c4; }
+    /* 수업 탭 · 배너 (co_teacher_review 모양) */
+    .class-tabs{ background:#fff; border-bottom:1px solid #dde1e8; display:flex; gap:8px; padding:0 20px; margin:-28px -32px 24px; }
+    .ct{ padding:18px 14px; font-size:16px; font-weight:500; color:#3b3f4c; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer; line-height:1; } .ct.active{ color:#416bff; border-bottom-color:#416bff; }
+    .class-banner{ background:#416bff; border-radius:12px; color:#fff; padding:24px 32px; display:flex; justify-content:space-between; align-items:center; }
+    .cb-meta{ font-size:14px; font-weight:500; opacity:.9; margin-bottom:8px; } .cb-title{ font-size:24px; font-weight:600; }
+    .cb-right{ display:flex; align-items:center; gap:10px; } .cb-stat{ font-size:15px; font-weight:500; display:inline-flex; align-items:center; gap:6px; margin-right:6px; }
+    .btn-banner{ height:40px; padding:10px 18px; border-radius:100px; border:1.5px solid rgba(255,255,255,.7); color:#fff; font-size:14px; font-weight:600; background:transparent; }
+    .grid-2{ display:grid; grid-template-columns:1fr 1.6fr; gap:24px; margin-top:20px; }
+    .ph{ height:120px; border-radius:8px; background:repeating-linear-gradient(45deg,#f6f7f9,#f6f7f9 10px,#f1f3f5 10px,#f1f3f5 20px); }
+    .steps{ display:flex; align-items:center; margin-top:14px; } .step{ height:30px; display:inline-flex; align-items:center; padding:0 12px; border-radius:100px; border:1px solid #ccdfff; color:#3151c4; background:#fff; font-size:13px; font-weight:500; } .step.dim{ border-color:#dde1e8; color:#b3b6bd; } .step-line{ width:16px; border-top:1px solid #dde1e8; }
+    /* 처음 시작 순서 */
+    .guide{ margin-top:20px; background:#fff; border:1px solid #ccdfff; border-radius:12px; padding:20px 24px; }
+    .g-hd2{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .g-t{ font-size:18px; font-weight:700; margin:0 0 4px; } .g-d{ font-size:14px; color:#6d7381; margin:0; }
+    .g-cnt{ font-size:14px; color:#3151c4; font-weight:600; background:#e9f2ff; border-radius:100px; padding:5px 12px; white-space:nowrap; }
+    .g-steps{ list-style:none; margin:18px 0 0; padding:0; display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+    .g-steps li{ position:relative; border-radius:10px; padding:12px 12px 12px 44px; background:#f6f7f9; font-size:14px; color:#6d7381; }
+    .g-steps li .n{ position:absolute; left:12px; top:12px; width:24px; height:24px; border-radius:50%; background:#dde1e8; color:#fff; font-size:13px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+    .g-steps li .n svg{ width:14px; height:14px; }
+    .g-steps li b{ display:block; color:#3b3f4c; font-size:14px; } .g-steps li small{ font-size:12px; }
+    .g-steps li.done{ background:#eefcf4; } .g-steps li.done .n{ background:#1ab864; } .g-steps li.done small{ color:#27724b; }
+    .g-steps li.now{ background:#f4f8ff; box-shadow:inset 0 0 0 1.5px #416bff; } .g-steps li.now .n{ background:#416bff; } .g-steps li.now small{ color:#3151c4; font-weight:600; }
+    .g-now{ margin-top:14px; display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:10px; background:#f4f8ff; }
+    .g-now p{ flex:1; margin:0; font-size:15px; } .g-now p small{ display:block; font-size:13px; color:#6d7381; margin-top:2px; }
+    .g-now a{ font-size:14px; color:#3151c4; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; } .g-now a svg{ width:15px; height:15px; }
+    .guide.fin{ border-color:#bfe8d2; background:#f6fdf9; }
+    /* 채점 탭 */
+    .sc-bar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .sel{ height:40px; padding:0 14px; border:1px solid #d9d9d9; border-radius:6px; display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:600; } .sel svg{ width:16px; height:16px; }
+    .why{ display:flex; align-items:center; gap:8px; padding:12px 14px; border-radius:8px; background:#fff7ed; color:#9a4806; font-size:14px; margin-bottom:14px; }
+    .why > svg{ width:16px; height:16px; flex-shrink:0; } .why span{ flex:1; }
+    .why button{ background:none; border:none; font-family:inherit; font-size:14px; font-weight:600; color:#c2410c; cursor:pointer; display:inline-flex; align-items:center; gap:2px; } .why button svg{ width:14px; height:14px; }
+    .stu td:nth-child(n+2), .stu th:nth-child(n+2){ text-align:center; }
+    .pill{ display:inline-flex; height:22px; align-items:center; padding:0 8px; border-radius:4px; font-size:12px; font-weight:600; background:#f1f3f5; color:#6d7381; } .pill.ok{ background:#eefcf4; color:#27724b; } .pill.blue{ background:#e9f2ff; color:#3151c4; }
+    /* 단계 완료 알림 · 마무리 */
+    .ob-bg{ position:fixed; inset:0; background:rgba(34,38,49,.45); z-index:800; display:none; align-items:center; justify-content:center; } .ob-bg.open{ display:flex; }
+    .ob-m{ background:#fff; border-radius:12px; width:440px; padding:30px 28px 22px; box-shadow:0 8px 16px #0000001A; display:flex; flex-direction:column; align-items:center; text-align:center; }
+    .ob-ic{ width:48px; height:48px; border-radius:50%; background:#1ab864; color:#fff; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 0 0 6px #e5f8ee; margin-bottom:16px; } .ob-ic svg{ width:24px; height:24px; }
+    .ob-ic.big{ background:none; box-shadow:none; font-size:40px; }
+    .ob-t{ font-size:20px; font-weight:700; margin:0 0 10px; }
+    .ob-cr{ display:inline-flex; align-items:center; gap:6px; font-size:14px; color:#3b3f4c; background:#eef4ff; border-radius:100px; padding:6px 14px; margin:0 0 14px; } .ob-cr svg{ width:16px; height:16px; color:#416bff; } .ob-cr b{ color:#3151c4; } .ob-cr small{ color:#6d7381; }
+    .ob-d{ font-size:15px; color:#52525b; line-height:1.55; margin:0 0 20px; }
+    .ob-btns{ width:100%; display:flex; gap:8px; } .ob-btns button{ flex:1; }
+    .ob-guide{ margin-top:14px; font-size:13px; color:#3151c4; cursor:pointer; display:inline-flex; align-items:center; gap:4px; } .ob-guide svg{ width:14px; height:14px; }
+    .done-steps{ display:flex; gap:6px; margin:0 0 18px; } .done-steps span{ font-size:12px; font-weight:600; color:#27724b; background:#eefcf4; border-radius:100px; padding:4px 10px; }
+    .nx{ width:100%; display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+    .nx button{ display:flex; align-items:center; gap:12px; text-align:left; padding:12px 14px; border:1px solid #e4e7ec; border-radius:10px; background:#fff; cursor:pointer; font-family:inherit; }
+    .nx button:hover{ border-color:#ccdfff; background:#f9fbff; } .nx button > svg{ width:18px; height:18px; color:#416bff; flex-shrink:0; } .nx button > svg:last-child{ color:#9aa0ad; margin-left:auto; }
+    .nx span b{ display:block; font-size:15px; color:#222631; } .nx span small{ font-size:13px; color:#6d7381; }
+
+  </style>
+</head>
+<body>
+
+<!-- ===== Global Header ===== -->
+<header class="g-hd">
+  <button class="gh-menu-btn" onclick="toggleNav()"><i data-lucide="menu" style="width:20px;height:20px"></i></button>
+  <a class="gh-logo" href="#" onclick="go('empty');return false;" title="홈으로">
+    <svg width="76" height="16" viewBox="0 0 76 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.3613 4.03516H4.09668V11.9629H8.88281L8.88086 11.9648H15.6016V16H4.02539C1.80242 15.9998 0 14.223 0 12.0322V3.96777C0 1.77696 1.80242 0.000177874 4.02539 0H15.4561L11.3613 4.03516ZM22.0703 11.9648H33.5781V16H22.002C19.7788 16 17.9756 14.2231 17.9756 12.0322V0H22.0703V11.9648ZM40.0459 16H35.9521V0H40.0459V16ZM54.5381 0C56.4564 0 58.0138 1.53228 58.0186 3.42285L58.0166 3.4248V8.54297C58.014 10.4333 56.4567 11.9648 54.5361 11.9648H46.5107L42.416 16V0H54.5381ZM71.9746 0C74.0086 0.000134956 75.6887 1.49046 75.958 3.42285H76V12.5771H75.958C75.6887 14.5095 74.011 15.9999 71.9746 16H64.4238C62.3897 16 60.7098 14.5096 60.4404 12.5771C60.4145 12.398 60.3984 12.2184 60.3984 12.0322V3.96777C60.3984 3.78159 60.4145 3.60205 60.4404 3.42285C60.7098 1.49037 62.3873 0 64.4238 0H71.9746ZM64.4922 12.5771H71.9062V3.42285H64.4922V12.5771ZM46.5107 3.42285V8.54004H53.9238V3.42285H46.5107Z" fill="#365EEF"/></svg>
+  </a>
+  <div class="g-hd-r">
+    <span class="plan-badge" id="hdBadge">무료</span>
+    <div class="hd-div"></div>
+    <i data-lucide="sparkles" style="width:18px;height:18px;color:#416bff"></i>
+    <div class="credit-wrap">AI 크레딧 <span id="hdCredit">0</span></div>
+    <div class="hd-div"></div>
+    <button class="user-btn">김새봄 선생님 <i data-lucide="chevron-down" style="width:16px;height:16px"></i></button>
+  </div>
+</header>
+
+<!-- ===== Sidebar ===== -->
+<nav class="icon-sb" id="icon-sb">
+  <div class="si active" id="nbHome" onclick="go(IS_PRE ? 'pre' : CLS_D ? 'empty' : 'empty')"><div class="si-icon"><i data-lucide="home" style="width:20px;height:20px"></i></div><span class="si-label">홈</span><span class="si-tip">홈</span></div>
+  <div class="si" onclick="location.href='eval_plan_v1_260619.html'"><div class="si-icon"><i data-lucide="scissors" style="width:20px;height:20px"></i></div><span class="si-label">평가 준비</span><span class="si-tip">평가 준비</span></div>
+  <div class="si" id="nbClass" onclick="go('class')"><div class="si-icon"><i data-lucide="layout-grid" style="width:20px;height:20px"></i></div><span class="si-label">수업</span><span class="si-tip">수업</span></div>
+  <div class="si" onclick="location.href='creative_activity_list_v6_260507.html'"><div class="si-icon"><i data-lucide="notebook-pen" style="width:20px;height:20px"></i></div><span class="si-label">창의적 체험활동 <span style="font-size:10px;background:#416bff;color:#fff;padding:1px 5px;border-radius:3px;margin-left:2px">Beta</span></span><span class="si-tip">창의적 체험활동</span></div>
+  <div class="si" onclick="location.href='quick_seteuk_dev_list_v1_260604.html'"><div class="si-icon"><i data-lucide="zap" style="width:20px;height:20px"></i></div><span class="si-label">세특 간편 생성기</span><span class="si-tip">세특 간편 생성기</span></div>
+  <div class="si" onclick="notReady('행동특성 및 종합기록')"><div class="si-icon"><i data-lucide="smile" style="width:20px;height:20px"></i></div><span class="si-label">행동특성 및 종합기록</span><span class="si-tip">행동특성 및 종합기록</span></div>
+  <div class="si" onclick="notReady('리포트')"><div class="si-icon"><i data-lucide="bar-chart-2" style="width:20px;height:20px"></i></div><span class="si-label">리포트</span><span class="si-tip">리포트</span></div>
+  <div class="si" onclick="notReady('학교 설정')"><div class="si-icon"><i data-lucide="building-2" style="width:20px;height:20px"></i></div><span class="si-label">학교 설정</span><span class="si-tip">학교 설정</span></div>
+  <div class="nav-bottom">
+    <div class="nav-div"></div>
+    <div class="si" onclick="notReady('매뉴얼 다운로드')"><div class="si-icon"><i data-lucide="file-down" style="width:20px;height:20px"></i></div><span class="si-label">매뉴얼 다운로드</span><span class="si-tip">매뉴얼 다운로드</span></div>
+    <div class="si" onclick="notReady('요금제')"><div class="si-icon"><i data-lucide="credit-card" style="width:20px;height:20px"></i></div><span class="si-label">요금제</span><span class="si-tip">요금제</span></div>
+    <div class="si" onclick="notReady('고객센터')"><div class="si-icon"><i data-lucide="help-circle" style="width:20px;height:20px"></i></div><span class="si-label">고객센터</span><span class="si-tip">고객센터</span></div>
+  </div>
+</nav>
+<div class="main-wrap">
+<div class="page-wrap">
+
+  <!-- ═══ 1단계 · 인증 전 홈 — 들어오자마자 뜨던 인증 모달 대신 환영 + 시작 순서 ═══ -->
+  <section class="scene" id="scene-pre">
+    <div class="home-cols">
+      <div class="home-main">
+        <div class="wel">
+          <p class="wel-hi">클리포에 오신 걸 환영해요, 김새봄 선생님 👋</p>
+          <p class="wel-d">세 단계만 지나면 내 수업의 첫 AI 채점 결과를 볼 수 있어요.</p>
+          <ol class="wel-steps">
+            <li class="now"><span class="n">1</span><div><b>교사 인증하기</b><small>인증하면 수업을 만들고 AI 채점을 쓸 수 있어요.</small></div><button class="btn-make" onclick="toastMsg('교사 인증 화면은 이 목업에서 제공하지 않습니다.', true)">인증하기</button></li>
+            <li><span class="n">2</span><div><b>채점 예시 보기</b><small>인증을 기다리는 동안에도 볼 수 있어요.</small></div><button class="btn-line" onclick="go('pre-example')">예시 보기</button></li>
+            <li class="dim"><span class="n">3</span><div><b>첫 수업 만들기</b><small>인증을 마치면 열려요.</small></div><span class="lock"><i data-lucide="lock"></i>인증 후</span></li>
+          </ol>
+        </div>
+        <div class="ex-card" onclick="go('pre-example')">
+          <span class="ex-ic"><i data-lucide="sparkles"></i></span>
+          <div><p class="ex-t">AI가 채점하면 이렇게 나와요</p><p class="ex-d">중학교 사회 · 「기후 변화 대응 방안」 논술 — 기준별 점수와 근거, 학생 피드백</p></div>
+          <span class="ex-go">예시 보기 <i data-lucide="chevron-right"></i></span>
+        </div>
+        <p class="note"><i data-lucide="info"></i>인증 전에는 다른 메뉴를 누르면 지금처럼 인증 안내 모달이 떠요. 채점 예시만 열어 둡니다.</p>
+      </div>
+      <div class="home-rail" data-rail></div>
+    </div>
+  </section>
+
+  <!-- ═══ 2단계 · 인증 직후 빈 홈 ═══ -->
+  <section class="scene" id="scene-empty">
+    <div class="home-cols">
+      <div class="home-main">
+        <div class="my-hd"><h1 class="my-title">내 수업</h1><div class="my-tools"><button class="btn-make" onclick="go('class-new')"><i data-lucide="plus" style="width:16px;height:16px"></i>수업 만들기</button></div></div>
+        <div class="ob-prog" data-prog></div>
+        <div class="empty">
+          <span class="empty-ic"><i data-lucide="book-open"></i></span>
+          <p class="empty-t">첫 수업을 만들어 볼까요?</p>
+          <p class="empty-d">수업을 만들면 <b>AI 크레딧 20개</b>를 드려요.</p>
+          <button class="btn-make big" onclick="go('class-new')"><i data-lucide="plus" style="width:18px;height:18px"></i>수업 만들기</button>
+        </div>
+        <div class="two">
+          <div class="ex-card" onclick="go('example')">
+            <span class="ex-ic"><i data-lucide="sparkles"></i></span>
+            <div><p class="ex-t">채점 예시 보기</p><p class="ex-d">가입 때 고른 <b>중학교 · 사회</b> 수행평가를 AI가 채점한 결과예요.</p></div>
+            <span class="ex-go"><i data-lucide="chevron-right"></i></span>
+          </div>
+          <div class="ex-card" onclick="toastMsg('가이드 사이트의 서비스 소개 영상으로 연결해요. 이 목업에서는 열지 않습니다.', true)">
+            <span class="ex-ic vid"><i data-lucide="play"></i></span>
+            <div><p class="ex-t">클리포 소개 영상 <span class="an">안</span></p><p class="ex-d">수업 만들기부터 AI 채점까지 한 번에 보기 (가이드 사이트)</p></div>
+            <span class="ex-go"><i data-lucide="external-link"></i></span>
+          </div>
+        </div>
+      </div>
+      <div class="home-rail" data-rail></div>
+    </div>
+  </section>
+
+  <!-- ═══ 채점 예시 (1 · 2단계에서 들어옴) ═══ -->
+  <section class="scene" id="scene-example">
+    <div class="ex-top">
+      <button class="back" onclick="go(FROM_PRE ? 'pre' : 'empty')"><i data-lucide="arrow-left"></i></button>
+      <div><p class="ex-kicker">채점 예시</p><h1 class="my-title">AI 채점 결과 미리 보기</h1></div>
+      <div class="ex-filter"><span class="chip on">중학교</span><span class="chip on">사회</span><button class="btn-line sm" onclick="toastMsg('학교급 · 교과를 바꾸는 선택창은 이 목업에서 제공하지 않습니다.', true)">바꾸기</button></div>
+    </div>
+    <p class="note" style="margin-top:0"><i data-lucide="info"></i>가입 때 고른 학교급 · 교과로 미리 골라 두었어요. 예시 학생 답안이라 실제 학생 정보는 없어요.</p>
+    <div class="ex-grid">
+      <div class="card">
+        <p class="card-t">수행평가 · 기후 변화 대응 방안 논술</p>
+        <p class="card-d">우리 지역에서 실천할 수 있는 기후 변화 대응 방안을 근거를 들어 제시하시오.</p>
+        <table class="crit"><thead><tr><th>채점 기준</th><th>배점</th></tr></thead><tbody>
+          <tr><td>문제 상황을 자료로 설명했는가</td><td>5</td></tr>
+          <tr><td>대응 방안이 구체적이고 실천 가능한가</td><td>8</td></tr>
+          <tr><td>근거가 타당하고 논리적으로 이어지는가</td><td>7</td></tr>
+        </tbody></table>
+        <p class="sub-h">학생 답안 (예시)</p>
+        <div class="ans">우리 지역은 여름철 폭염 일수가 10년 사이 두 배로 늘었다. 이를 줄이기 위해 학교 옥상 녹화와 자전거 등교 캠페인을 제안한다. 옥상 녹화는 건물 온도를 낮추고, 자전거 등교는 …</div>
+      </div>
+      <div class="card">
+        <div class="sc-hd"><p class="card-t" style="margin:0">AI 채점 결과</p><span class="sc-total">17<small> / 20</small></span></div>
+        <div class="sc-row"><div><b>문제 상황 설명</b><p>폭염 일수 변화를 수치로 제시해 상황을 분명히 설명함.</p></div><span>5/5</span></div>
+        <div class="sc-row"><div><b>대응 방안의 구체성</b><p>두 방안 모두 실천 가능하나, 실천 주체와 기간이 빠져 있음.</p></div><span>6/8</span></div>
+        <div class="sc-row"><div><b>근거와 논리</b><p>옥상 녹화의 효과는 설명했으나 자전거 등교의 효과 근거가 약함.</p></div><span>6/7</span></div>
+        <p class="sub-h">학생 피드백</p>
+        <div class="ans fb">자료를 들어 문제를 잘 짚었어요. 자전거 등교가 온도를 얼마나 낮추는지 근거를 하나 더 찾아 보면 주장이 더 단단해질 거예요.</div>
+        <div class="ex-cta" id="exCta"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 3~5단계 · 수업 안 (수업 홈 · 채점) ═══ -->
+  <section class="scene" id="scene-class">
+    <div class="class-tabs">
+      <div class="ct" data-tab="home" onclick="go(CLS_HOME)">수업 홈</div>
+      <div class="ct" onclick="notReady('설계')">설계</div>
+      <div class="ct" onclick="notReady('과제물 관리')">과제물 관리</div>
+      <div class="ct" data-tab="score" onclick="go('score-off')">채점</div>
+      <div class="ct" onclick="notReady('리포트')">리포트</div>
+      <div class="ct" onclick="notReady('세부능력 및 특기사항 지원')">세부능력 및 특기사항 지원</div>
+    </div>
+    <div class="class-banner">
+      <div><div class="cb-meta">2026학년도 2학기 ｜ 사회</div><div class="cb-title">2학년 1반 사회</div></div>
+      <div class="cb-right"><span class="cb-stat"><i data-lucide="users" style="width:18px;height:18px"></i> 참여 학생 <span id="cbStu">0</span>명</span><button class="btn-banner">관리</button></div>
+    </div>
+
+    <!-- 처음 시작 순서 — 전체 순서와 지금 위치 (학급 채점 현황의 1·2·3단계 형태를 확장) -->
+    <div class="guide" id="guide">
+      <div class="g-hd2"><div><p class="g-t">처음 시작 순서</p><p class="g-d">단계를 마칠 때마다 AI 크레딧 20개, 모두 마치면 100개를 드려요.</p></div><span class="g-cnt" id="gCnt"></span></div>
+      <ol class="g-steps" id="gSteps"></ol>
+      <div class="g-now" id="gNow"></div>
+    </div>
+
+    <div id="classHome">
+      <div class="grid-2">
+        <div class="card"><p class="card-t">관찰 기록</p><p class="card-d">학생 모습을 키워드로 남겨 두면 세특 쓸 때 도움이 돼요.</p><div class="ph"></div></div>
+        <div class="card"><p class="card-t">수행평가 목록</p><div id="evalList"></div></div>
+      </div>
+    </div>
+
+    <div id="classScore" style="display:none">
+      <div class="card">
+        <div class="sc-bar"><span class="sel">기후 변화 대응 방안 논술 <i data-lucide="chevron-down"></i></span>
+          <div class="sc-run"><button class="btn-make" disabled id="runBtn"><i data-lucide="sparkles" style="width:16px;height:16px"></i>AI 채점 실행</button></div>
+        </div>
+        <div class="why" id="why"><i data-lucide="info"></i><span>과제물을 먼저 올려 주세요. 올린 과제물이 있어야 AI가 채점할 수 있어요.</span><button onclick="notReady('과제물 관리')">과제물 올리러 가기 <i data-lucide="chevron-right"></i></button></div>
+        <table class="crit stu"><thead><tr><th>학생</th><th>과제물</th><th>AI 채점</th><th>점수</th></tr></thead><tbody id="stuRows"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="sf-links"><a href="#" onclick="return false;">회사소개</a><a href="#" onclick="return false;">이용약관</a><a href="#" onclick="return false;">개인정보처리방침</a><a href="#" onclick="return false;">고객센터</a></div>
+    <div class="sf-copy">© 2026. Datadriven Inc. All rights reserved.</div>
+  </footer>
+</div>
+</div>
+
+<!-- 단계 완료 알림 — 저장 직후 「다음 단계 버튼」과 크레딧 지급을 한 알림으로 묶음 -->
+<div class="ob-bg" id="obStep">
+  <div class="ob-m">
+    <span class="ob-ic"><i data-lucide="check"></i></span>
+    <p class="ob-t" id="obT"></p>
+    <p class="ob-cr"><i data-lucide="gift"></i>AI 크레딧 <b>20개</b>를 드렸어요 <small id="obSum"></small></p>
+    <p class="ob-d" id="obD"></p>
+    <div class="ob-btns"><button class="btn-line" onclick="closeStep()">나중에</button><button class="btn-make" id="obNext"></button></div>
+    <a class="ob-guide" onclick="toastMsg('가이드 사이트의 해당 단계 묶음으로 연결해요. 이 목업에서는 열지 않습니다.', true)"><i data-lucide="book-open"></i><span id="obGuide"></span></a>
+  </div>
+</div>
+
+<!-- 5단계 마무리 — 온보딩 완료 표시 + 다음 추천 -->
+<div class="ob-bg" id="obDone">
+  <div class="ob-m">
+    <span class="ob-ic big">🎉</span>
+    <p class="ob-t">첫 AI 채점을 마쳤어요!</p>
+    <p class="ob-cr"><i data-lucide="gift"></i>마지막 크레딧 <b>20개</b>까지, 모두 <b>100개</b>를 받았어요</p>
+    <div class="done-steps"><span>수업</span><span>학생</span><span>설계</span><span>과제물</span><span>AI 채점</span></div>
+    <p class="ob-d" style="text-align:left;width:100%;margin-bottom:8px;font-weight:600;color:#222631">이어서 해 보세요</p>
+    <div class="nx">
+      <button onclick="notReady('점수 검토 · 확정')"><i data-lucide="check-square"></i><span><b>점수 검토 · 확정</b><small>AI 점수를 보고 확정해요</small></span><i data-lucide="chevron-right"></i></button>
+      <button onclick="notReady('결과 공개')"><i data-lucide="send"></i><span><b>결과 공개</b><small>학생에게 점수 · 피드백 보내기</small></span><i data-lucide="chevron-right"></i></button>
+      <button onclick="notReady('세부능력 및 특기사항 지원')"><i data-lucide="file-text"></i><span><b>세특 초안 만들기</b><small>채점 결과로 기록 초안 받기</small></span><i data-lucide="chevron-right"></i></button>
+    </div>
+    <div class="ob-btns"><button class="btn-make" onclick="go('score-after')" style="flex:1">채점 결과 보기</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<script>
+function toggleNav(){ document.getElementById('icon-sb').classList.toggle('expanded'); document.body.classList.toggle('nav-expanded'); }
+function notReady(name){ toastMsg((name || '해당 화면') + ' 은(는) 이 목업에서 제공하지 않습니다.', true); }
+var _toastTimer = null;
+function toastMsg(msg, info){ var t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.toggle('info', !!info); t.classList.add('show'); clearTimeout(_toastTimer); _toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400); }
+function go(h){ location.hash = h; }
+
+/* 우측 레일 — home_v1 그대로, 자료실의 클리포 유튜브 자리에 가이드 사이트 */
+var RAIL = '<div class="rail-card"><div class="rail-hd"><span class="rail-title">공지사항</span><button class="rail-more" onclick="notReady(\'공지사항 목록\')">더보기 <i data-lucide="chevron-right" style="width:13px;height:13px"></i></button></div>'
+ + '<div class="notice-row">🔔 <span class="notice-txt">[1/2 적용] 채점 결과 화면이 바뀌어요</span><span class="notice-date">26/12/18</span></div>'
+ + '<div class="notice-row">🔔 <span class="notice-txt">겨울방학 연수 일정 안내</span><span class="notice-date">26/12/15</span></div>'
+ + '<div class="notice-row"><span style="width:18px;"></span><span class="notice-txt">2027학년도 신학기 설정 안내</span><span class="notice-date">26/12/10</span></div></div>'
+ + '<div class="rail-card" style="padding:14px;"><div class="rail-hd" style="padding:6px 6px 0;"><span class="rail-title">자료실</span></div>'
+ + '<div class="res-row" onclick="notReady(\'클리포 가이드\')"><span style="font-size:18px;">📘</span><div><p class="res-name">클리포 가이드</p><p class="res-desc">단계별 사용법과 영상을 한곳에서 보세요.</p></div></div>'
+ + '<div class="res-row" onclick="notReady(\'체크리스트\')"><span style="font-size:18px;">✅</span><div><p class="res-name">학습지원 소프트웨어 체크리스트</p><p class="res-desc">학운위 심의 참고 자료를 확인해 보세요.</p></div></div></div>';
+
+var STEPS = [
+  { t:'수업 만들기', next:'학생 등록하기', d:'이제 수업에 참여할 학생을 등록해요.', g:'가이드 · 참여 학생 등록하기' },
+  { t:'학생 등록', next:'수행평가 설계하기', d:'학생이 준비됐어요. 채점할 수행평가를 설계해요.', g:'가이드 · 채점기준 작성 안내' },
+  { t:'수행평가 설계', next:'과제물 올리기', d:'설계를 저장했어요. 학생 과제물을 올리면 AI가 채점할 수 있어요.', g:'가이드 · 과제물 올리기' },
+  { t:'과제물 올리기', next:'AI 채점하러 가기', d:'과제물이 모였어요. 이제 AI 채점을 실행해 보세요.', g:'가이드 · AI 채점 결과 보기' },
+  { t:'첫 AI 채점', next:'', d:'', g:'' }
+];
+var NOW_TXT = ['수업을 만들어 주세요', '수업에 참여할 학생을 등록해 주세요', '채점할 수행평가를 설계해 주세요', '학생 과제물을 올려 주세요', 'AI 채점을 실행해 보세요'];
+var NOW_SUB = ['수업을 만들면 크레딧 20개', '학급이 아직 없으면 테스트 학급으로 먼저 체험할 수 있어요 (2월 가상 학생 태스크)', '자료를 올려 설계를 만들 수도 있어요 (1월 설계 개선)', '과제물 관리 첫 화면에서 바로 올려요', '첫 채점을 마치면 마지막 크레딧 20개'];
+var NEXT_ROUTE = ['stu-saved', 'design-saved', 'upload-saved', 'score-ready'];
+
+/* sc: pre|empty|example|class   d: 마친 단계 수   tab: home|score   m: 1~4 단계 완료 알림, 'done' 마무리 */
+var R = {
+  'pre':{ sc:'pre', pre:1 }, 'pre-example':{ sc:'example', pre:1 },
+  'empty':{ sc:'empty', d:0 }, 'example':{ sc:'example', d:0 },
+  'class-new':{ sc:'class', d:1, tab:'home', m:1 }, 'class':{ sc:'class', d:1, tab:'home' },
+  'stu-saved':{ sc:'class', d:2, tab:'home', m:2 }, 'design-saved':{ sc:'class', d:3, tab:'home', m:3 },
+  'score-off':{ sc:'class', d:3, tab:'score' }, 'upload-saved':{ sc:'class', d:4, tab:'home', m:4 },
+  'score-ready':{ sc:'class', d:4, tab:'score' }, 'score-done':{ sc:'class', d:5, tab:'score', m:'done' }, 'score-after':{ sc:'class', d:5, tab:'score' }
+};
+var IS_PRE = false, CLS_D = 0, FROM_PRE = false, CLS_HOME = 'class', CUR = 'pre';
+function guide(d){
+  var g = document.getElementById('guide');
+  g.classList.toggle('fin', d >= 5);
+  document.getElementById('gCnt').textContent = d >= 5 ? '모두 마쳤어요 · 크레딧 100개' : d + ' / 5 · 받은 크레딧 ' + (d * 20) + '개';
+  document.getElementById('gSteps').innerHTML = STEPS.map(function(s, i){
+    var st = i < d ? 'done' : i === d ? 'now' : '';
+    return '<li class="' + st + '"><span class="n">' + (i < d ? '<i data-lucide="check"></i>' : i + 1) + '</span><b>' + s.t + '</b><small>' + (i < d ? '+20 받음' : i === d ? '지금 할 일 · +20' : '+20') + '</small></li>';
+  }).join('');
+  var now = document.getElementById('gNow');
+  if (d >= 5) { now.style.display = 'none'; return; }
+  now.style.display = '';
+  var btn = d === 4 ? '' : '<button class="btn-make" onclick="go(\'' + NEXT_ROUTE[d - 1 < 0 ? 0 : d - 1] + '\')">' + (d === 3 ? '과제물 올리기' : STEPS[d - 1] ? STEPS[d - 1].next : '수업 만들기') + '</button>';
+  if (d === 3) btn = '<button class="btn-make" onclick="go(\'upload-saved\')">과제물 올리기</button>';
+  if (d === 4) btn = '<button class="btn-make" onclick="go(\'score-ready\')">AI 채점하러 가기</button>';
+  now.innerHTML = '<p><b>' + NOW_TXT[d] + '</b><small>' + NOW_SUB[d] + '</small></p><a onclick="notReady(\'가이드 사이트\')"><i data-lucide="book-open"></i>가이드 보기</a>' + btn;
+}
+function classBody(d, tab){
+  document.querySelectorAll('.ct').forEach(function(t){ t.classList.toggle('active', t.dataset.tab === tab); });
+  document.getElementById('classHome').style.display = tab === 'home' ? '' : 'none';
+  document.getElementById('classScore').style.display = tab === 'score' ? '' : 'none';
+  document.getElementById('cbStu').textContent = d >= 2 ? 24 : 0;
+  document.getElementById('evalList').innerHTML = d >= 3
+    ? '<div style="padding:6px 0"><b style="font-size:17px">기후 변화 대응 방안 논술</b><div class="steps"><span class="step">수행평가 설계</span><span class="step-line"></span><span class="step' + (d >= 4 ? '' : ' dim') + '">과제물 제출</span><span class="step-line"></span><span class="step' + (d >= 5 ? '' : ' dim') + '">채점 진행</span><span class="step-line"></span><span class="step dim">평가 마감</span></div></div>'
+    : '<p class="card-d" style="margin:10px 0 0">아직 수행평가가 없어요.</p>';
+  var names = ['강하늘', '김도윤', '박서연', '이준호'], sc = [17, 15, 18, 14];
+  document.getElementById('stuRows').innerHTML = names.map(function(n, i){
+    return '<tr><td>' + n + '</td><td>' + (d >= 4 ? '<span class="pill ok">올림</span>' : '<span class="pill">없음</span>') + '</td><td>' + (d >= 5 ? '<span class="pill blue">완료</span>' : '<span class="pill">채점 전</span>') + '</td><td>' + (d >= 5 ? sc[i] + ' / 20' : '-') + '</td></tr>';
+  }).join('') + '<tr><td colspan="4" style="text-align:center;color:#9aa0ad">… 외 20명</td></tr>';
+  var run = document.getElementById('runBtn');
+  run.disabled = d < 4; run.onclick = function(){ go('score-done'); };
+  run.innerHTML = '<i data-lucide="sparkles" style="width:16px;height:16px"></i>' + (d >= 5 ? '다시 채점' : 'AI 채점 실행');
+  document.getElementById('why').style.display = d < 4 ? '' : 'none';
+}
+function stepModal(k){
+  var s = STEPS[k - 1];
+  document.getElementById('obT').textContent = (k === 1 ? '첫 수업을 만들었어요' : k === 2 ? '학생을 등록했어요' : k === 3 ? '수행평가 설계를 저장했어요' : '과제물을 올렸어요');
+  document.getElementById('obSum').textContent = '(지금까지 ' + (k * 20) + ' / 100)';
+  document.getElementById('obD').textContent = s.d;
+  var nx = document.getElementById('obNext'); nx.textContent = s.next; nx.onclick = function(){ go(NEXT_ROUTE[k - 1]); };
+  document.getElementById('obGuide').textContent = s.g;
+}
+function closeStep(){ var r = R[CUR]; go(r.d === 3 ? 'score-off' : 'class'); }
+function route(){
+  var h = (location.hash || '#pre').slice(1); if (!R[h]) h = 'pre';
+  CUR = h; var r = R[h];
+  IS_PRE = !!r.pre; CLS_D = r.d || 0; if (r.sc === 'example') FROM_PRE = !!r.pre;
+  ['pre', 'empty', 'example', 'class'].forEach(function(k){ document.getElementById('scene-' + k).classList.toggle('on', r.sc === k); });
+  document.querySelectorAll('[data-rail]').forEach(function(el){ el.innerHTML = RAIL; });
+  document.querySelectorAll('[data-prog]').forEach(function(el){ el.innerHTML = '<span>처음 시작 순서 <b>0 / 5</b></span><span class="bar"><i style="width:0"></i></span><span>단계마다 크레딧 <b>20개</b>, 모두 <b>100개</b></span>'; });
+  document.getElementById('hdCredit').textContent = (r.d || 0) * 20;
+  var bd = document.getElementById('hdBadge'); bd.textContent = r.pre ? '교사 인증 전' : '무료'; bd.style.background = r.pre ? '#f1f3f5' : ''; bd.style.color = r.pre ? '#6d7381' : '';
+  document.getElementById('nbHome').classList.toggle('active', r.sc !== 'class');
+  document.getElementById('nbClass').classList.toggle('active', r.sc === 'class');
+  document.getElementById('exCta').innerHTML = r.pre
+    ? '<p>교사 인증을 마치면 <b>내 수업</b>에서 직접 채점해 볼 수 있어요.</p><button class="btn-make" onclick="notReady(\'교사 인증\')">인증하기</button>'
+    : '<p>내 수업을 만들고 직접 채점해 보세요. 수업을 만들면 <b>크레딧 20개</b>.</p><button class="btn-make" onclick="go(\'class-new\')">수업 만들기</button>';
+  if (r.sc === 'class') { guide(r.d); classBody(r.d, r.tab); }
+  document.getElementById('obStep').classList.toggle('open', typeof r.m === 'number');
+  if (typeof r.m === 'number') stepModal(r.m);
+  document.getElementById('obDone').classList.toggle('open', r.m === 'done');
+  window.scrollTo(0, 0); lucide.createIcons();
+}
+window.addEventListener('hashchange', route); route();
+</script>
+
+<!-- 목업 알약 — 단계별 케이스 바로 보기 -->
+<style>
+#mkPill{ position:fixed; right:24px; bottom:24px; z-index:5000; }
+#mkPill .mk-btn{ display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 14px 0 16px; border-radius:100px; background:#222736; color:#fff; border:none; font-size:13px; font-weight:800; letter-spacing:.06em; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,.3); }
+#mkPill .mk-btn .dot{ width:7px; height:7px; border-radius:50%; background:#ffd479; }
+#mkPill .mk-btn .cur{ font-weight:600; letter-spacing:0; color:#c9cce0; }
+#mkPill .mk-pan{ position:absolute; right:0; bottom:48px; display:none; width:300px; background:#222736; border-radius:14px; padding:8px; box-shadow:0 12px 34px rgba(0,0,0,.38); max-height:70vh; overflow:auto; }
+#mkPill.open .mk-pan{ display:block; }
+#mkPill .g{ font-size:12px; color:#8a8fb0; padding:8px 10px 4px; font-weight:600; }
+#mkPill button.it{ display:block; width:100%; text-align:left; background:none; border:none; color:#c9cce0; font-size:14px; font-family:inherit; padding:8px 10px; border-radius:8px; cursor:pointer; }
+#mkPill button.it:hover{ background:#2e3447; } #mkPill button.it.on{ background:#416bff; color:#fff; }
+</style>
+<div id="mkPill"><div class="mk-pan" id="mkPan" onclick="event.stopPropagation()"></div><button class="mk-btn" id="mkBtn"><span class="dot"></span>MOCKUP <span class="cur" id="mkCur"></span></button></div>
+<script>
+(function(){
+  var MK = [
+    ['1단계 · 교사 인증 전', [['pre', '첫 화면 · 환영 + 시작 순서'], ['pre-example', '채점 예시 (인증 전)']]],
+    ['2단계 · 인증 직후 첫 홈', [['empty', '빈 홈'], ['example', '채점 예시']]],
+    ['3단계 · 첫 수업 · 학생', [['class-new', '수업 만든 직후 알림'], ['class', '수업 홈 · 처음 시작 순서'], ['stu-saved', '학생 등록 직후 알림']]],
+    ['4단계 · 수행평가 · 과제물', [['design-saved', '설계 저장 직후 알림'], ['score-off', '채점 탭 · 과제물 없음'], ['upload-saved', '과제물 올린 직후 알림']]],
+    ['5단계 · 첫 AI 채점', [['score-ready', '채점 탭 · 실행 가능'], ['score-done', '첫 채점 완료 · 다음 추천'], ['score-after', '마친 뒤 수업']]]
+  ];
+  var el = document.getElementById('mkPill');
+  function draw(){
+    var h = location.hash.slice(1) || 'pre', cur = '';
+    document.getElementById('mkPan').innerHTML = MK.map(function(g){ return '<div class="g">' + g[0] + '</div>' + g[1].map(function(it){ if (it[0] === h) cur = it[1]; return '<button class="it' + (it[0] === h ? ' on' : '') + '" data-h="' + it[0] + '">' + it[1] + '</button>'; }).join(''); }).join('');
+    document.getElementById('mkCur').textContent = cur;
+  }
+  document.getElementById('mkPan').addEventListener('click', function(e){ var b = e.target.closest('[data-h]'); if (b) location.hash = b.dataset.h; });
+  document.getElementById('mkBtn').addEventListener('click', function(e){ e.stopPropagation(); el.classList.toggle('open'); draw(); });
+  document.addEventListener('click', function(){ el.classList.remove('open'); });
+  window.addEventListener('hashchange', draw); draw();
+})();
+</script>
+</body>
+</html>
